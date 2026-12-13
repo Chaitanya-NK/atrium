@@ -4,7 +4,6 @@
     "tagline": "Everyone, in one open space."
   },
   "home": {
-    "getStarted": "Get started",
     "welcome": "Signed in as {name}"
   },
   "login": {
@@ -27,5 +26,17 @@
       "emailInvalid": "Enter a valid email.",
       "passwordRequired": "Enter your password."
     }
+  },
+  "nav": {
+    "sections": { "workspace": "Workspace", "me": "Me", "admin": "Admin" },
+    "home": "Home",
+    "people": "People",
+    "moments": "Moments",
+    "leaves": "Leaves",
+    "holidays": "Holidays",
+    "roles": "Roles & access"
+  },
+  "auth": {
+    "signOut": "Sign out"
   }
 }

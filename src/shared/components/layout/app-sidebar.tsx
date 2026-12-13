@@ -1,0 +1,75 @@
+'use client';
+
+import type { ReactNode } from 'react';
+import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { Sidebar, SidebarItem, SidebarSection } from '@kineticui/ui';
+import {
+  CalendarDaysIcon,
+  CalendarIcon,
+  HomeIcon,
+  ShieldIcon,
+  SparkleIcon,
+  UsersIcon,
+  type IconComponent,
+} from '@kineticui/icons';
+import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
+import type { RoleKey } from '@/shared/enums/role-key.enum';
+import { AtriumMark } from './atrium-mark';
+
+const NAV_ICONS: Record<NavKey, IconComponent> = {
+  home: HomeIcon,
+  people: UsersIcon,
+  moments: SparkleIcon,
+  leaves: CalendarIcon,
+  holidays: CalendarDaysIcon,
+  roles: ShieldIcon,
+};
+
+interface AppSidebarProps {
+  roles: readonly RoleKey[];
+  footer: ReactNode;
+}
+
+export function AppSidebar({ roles, footer }: AppSidebarProps) {
+  const t = useTranslations();
+  const pathname = usePathname();
+
+  const visible = NAV_ITEMS.filter(
+    (item) => item.roles.length === 0 || item.roles.some((role) => roles.includes(role)),
+  );
+
+  return (
+    <Sidebar
+      className="sticky top-0 h-dvh"
+      header={
+        <div className="flex items-center gap-2.5 px-2 py-1">
+          <AtriumMark size={32} />
+          <span className="font-display text-base font-semibold">{t('app.name')}</span>
+        </div>
+      }
+      footer={footer}
+    >
+      {NAV_SECTIONS.map((section) => {
+        const items = visible.filter((item) => item.section === section);
+        if (items.length === 0) return null;
+        return (
+          <SidebarSection key={section} title={t(`nav.sections.${section}`)}>
+            {items.map((item) => {
+              const Icon = NAV_ICONS[item.key];
+              return (
+                <SidebarItem
+                  key={item.key}
+                  href={item.href}
+                  label={t(`nav.${item.key}`)}
+                  icon={<Icon />}
+                  active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
+                />
+              );
+            })}
+          </SidebarSection>
+        );
+      })}
+    </Sidebar>
+  );
+}

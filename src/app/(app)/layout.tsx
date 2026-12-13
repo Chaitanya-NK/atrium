@@ -1,0 +1,32 @@
+import { Suspense, type ReactNode } from 'react';
+import { redirect } from 'next/navigation';
+import { UserCard } from '@/features/auth';
+import { getSession } from '@/server/auth/get-session';
+import { AppSidebar } from '@/shared/components/layout/app-sidebar';
+import { ROUTES } from '@/shared/constants/routes';
+
+async function ShellSidebar() {
+  const session = await getSession();
+  if (!session) redirect(ROUTES.login);
+  return (
+    <AppSidebar
+      roles={session.roles}
+      footer={<UserCard name={session.name} email={session.email} />}
+    />
+  );
+}
+
+interface AppLayoutProps {
+  children: ReactNode;
+}
+
+export default function AppLayout({ children }: Readonly<AppLayoutProps>) {
+  return (
+    <div className="flex min-h-dvh">
+      <Suspense fallback={<div className="border-border bg-surface w-64 border-r" />}>
+        <ShellSidebar />
+      </Suspense>
+      <div className="min-w-0 flex-1">{children}</div>
+    </div>
+  );
+}

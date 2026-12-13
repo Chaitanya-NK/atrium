@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { callFn, execFn } from '@/server/db/call';
 import { SESSION_TTL_MS } from './auth.constants';
 import { generateToken, hashToken } from './tokens';
+import { RoleKey } from '@/shared/enums/role-key.enum';
 
 const SessionRowSchema = z
   .object({
@@ -11,11 +12,13 @@ const SessionRowSchema = z
     expires_at: z.date(),
     email: z.email(),
     name: z.string(),
+    roles: z.array(z.enum(RoleKey)),
   })
   .transform((row) => ({
     userId: row.user_id,
     email: row.email,
     name: row.name,
+    roles: row.roles,
     expiresAt: row.expires_at,
   }));
 

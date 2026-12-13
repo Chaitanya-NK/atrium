@@ -1,5 +1,6 @@
-import { loginAction } from '../server/auth.actions';
+import { loginAction, logoutAction } from '../server/auth.actions';
 
 export const authApi = {
   login: loginAction,
+  logout: logoutAction,
 };
