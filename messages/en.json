@@ -38,5 +38,21 @@
   },
   "auth": {
     "signOut": "Sign out"
+  },
+  "people": {
+    "directory": {
+      "title": "People",
+      "description": "Everyone in your company, in one place.",
+      "searchPlaceholder": "Search by name, title or team",
+      "count": "{count, plural, one {# person} other {# people}}",
+      "department": "Department",
+      "location": "Location",
+      "manager": "Reports to",
+      "noManager": "No manager",
+      "emptyTitle": "No one found",
+      "emptyDescription": "Nobody matches “{search}”.",
+      "errorTitle": "Couldn't load people",
+      "errorDescription": "Check your connection and try again."
+    }
   }
 }
