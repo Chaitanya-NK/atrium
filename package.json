@@ -22,7 +22,8 @@
     "db:app": "docker compose -f docker/compose.yml exec db psql -U atrium_app -d atrium",
     "test": "vitest run",
     "user:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-user.ts",
-    "user:login": "tsx --conditions=react-server --env-file=.env.local scripts/try-login.ts"
+    "user:login": "tsx --conditions=react-server --env-file=.env.local scripts/try-login.ts",
+    "db:seed": "docker compose -f docker/compose.yml exec -T db psql -U atrium -f - < db/seeds/demo.sql"
   },
   "dependencies": {
     "@hookform/resolvers": "^7.0.16",

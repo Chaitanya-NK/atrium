@@ -1,0 +1,114 @@
+-- Demo company "Lumen": 30 people across 8 departments, plus you.
+-- Safe to re-run: it removes its own rows first.
+\set ON_ERROR_STOP on
+begin;
+
+-- 1. Clear previous demo rows (department heads first, because they point at employees).
+update departments set head_id = null;
+delete from user_roles where user_id in (select user_id from employees where emp_code like 'LUM%');
+delete from employees where emp_code like 'LUM%';
+delete from users where email like '%@lumen.example';
+
+-- 2. Places and teams.
+insert into locations (name) values ('Hyderabad'), ('Bengaluru'), ('Pune'), ('Remote')
+on conflict (name) do nothing;
+
+insert into departments (name) values
+  ('Leadership'), ('Engineering'), ('Design'), ('Product'), ('People'), ('IT'), ('Finance'), ('Sales')
+on conflict (name) do nothing;
+
+-- 3. The people. mgr = the idx of their manager.
+create temp table demo_people (
+  idx int, first_name text, last_name text, dept text, title text, loc text, mgr int
+) on commit drop;
+
+insert into demo_people values
+  (1,  'Meera',     'Iyer',        'Leadership',  'Chief Executive Officer',  'Bengaluru', null),
+  (2,  'Arjun',     'Rao',         'Engineering', 'Head of Engineering',      'Hyderabad', 1),
+  (3,  'Kavya',     'Menon',       'Design',      'Head of Design',           'Bengaluru', 1),
+  (4,  'Rohan',     'Desai',       'Product',     'Head of Product',          'Pune',      1),
+  (5,  'Ananya',    'Sharma',      'People',      'Head of People',           'Hyderabad', 1),
+  (6,  'Vikram',    'Singh',       'IT',          'IT Manager',               'Hyderabad', 1),
+  (7,  'Priya',     'Nair',        'Finance',     'Finance Manager',          'Bengaluru', 1),
+  (8,  'Siddharth', 'Kapoor',      'Sales',       'Head of Sales',            'Pune',      1),
+  (9,  'Neha',      'Gupta',       'Engineering', 'Engineering Manager',      'Hyderabad', 2),
+  (10, 'Aditya',    'Kulkarni',    'Engineering', 'Senior Engineer',          'Pune',      9),
+  (11, 'Sneha',     'Reddy',       'Engineering', 'Senior Engineer',          'Hyderabad', 9),
+  (12, 'Karthik',   'Subramanian', 'Engineering', 'Engineer',                 'Bengaluru', 9),
+  (13, 'Ishita',    'Banerjee',    'Engineering', 'Engineer',                 'Remote',    9),
+  (14, 'Rahul',     'Verma',       'Engineering', 'Engineer',                 'Hyderabad', 2),
+  (15, 'Pooja',     'Joshi',       'Engineering', 'QA Engineer',              'Pune',      2),
+  (16, 'Farhan',    'Sheikh',      'Engineering', 'DevOps Engineer',          'Hyderabad', 2),
+  (17, 'Divya',     'Pillai',      'Design',      'Product Designer',         'Bengaluru', 3),
+  (18, 'Aman',      'Malhotra',    'Design',      'Product Designer',         'Remote',    3),
+  (19, 'Tanvi',     'Shah',        'Design',      'UX Researcher',            'Pune',      3),
+  (20, 'Nikhil',    'Agarwal',     'Product',     'Product Manager',          'Pune',      4),
+  (21, 'Ritu',      'Saxena',      'Product',     'Product Manager',          'Bengaluru', 4),
+  (22, 'Deepika',   'Krishnan',    'People',      'HR Business Partner',      'Hyderabad', 5),
+  (23, 'Manish',    'Pandey',      'People',      'Talent Partner',           'Remote',    5),
+  (24, 'Sameer',    'Khan',        'IT',          'IT Support Engineer',      'Hyderabad', 6),
+  (25, 'Lakshmi',   'Venkat',      'IT',          'Systems Administrator',    'Bengaluru', 6),
+  (26, 'Gaurav',    'Mehta',       'Finance',     'Accountant',               'Bengaluru', 7),
+  (27, 'Shreya',    'Das',         'Finance',     'Payroll Specialist',       'Hyderabad', 7),
+  (28, 'Varun',     'Chatterjee',  'Sales',       'Account Executive',        'Pune',      8),
+  (29, 'Nandini',   'Bose',        'Sales',       'Account Executive',        'Remote',    8),
+  (30, 'Harsh',     'Tiwari',      'Sales',       'Sales Development Rep',    'Pune',      8);
+
+-- 4. Logins (no password: demo people sign in through the role picker later).
+insert into users (email, name, status)
+select lower(first_name || '.' || last_name) || '@lumen.example', first_name || ' ' || last_name, 'active'
+from demo_people;
+
+-- 5. Job records.
+insert into employees (user_id, emp_code, title, department_id, location_id, join_date)
+select u.id, 'LUM' || lpad(p.idx::text, 3, '0'), p.title, d.id, l.id, date '2021-01-04' + p.idx * 37
+from demo_people p
+join users u on u.email = lower(p.first_name || '.' || p.last_name) || '@lumen.example'
+join departments d on d.name = p.dept
+join locations l on l.name = p.loc;
+
+-- You, as a Staff Engineer reporting to the Head of Engineering.
+insert into employees (user_id, emp_code, title, department_id, location_id, join_date)
+select u.id, 'LUM031', 'Staff Engineer', d.id, l.id, date '2024-06-03'
+from users u, departments d, locations l
+where u.email = 'chaitanya.nk2002@gmail.com' and d.name = 'Engineering' and l.name = 'Hyderabad';
+
+-- 6. Managers (set after everyone exists).
+update employees e
+set manager_id = m.id
+from demo_people p
+join employees m on m.emp_code = 'LUM' || lpad(p.mgr::text, 3, '0')
+where e.emp_code = 'LUM' || lpad(p.idx::text, 3, '0');
+
+update employees set manager_id = (select id from employees where emp_code = 'LUM002')
+where emp_code = 'LUM031';
+
+-- 7. Department heads: people 1 to 8.
+update departments d
+set head_id = e.id
+from demo_people p
+join employees e on e.emp_code = 'LUM' || lpad(p.idx::text, 3, '0')
+where p.idx between 1 and 8 and d.name = p.dept;
+
+-- 8. Roles: everyone is an employee; extra roles by job.
+insert into user_roles (user_id, role_id)
+select e.user_id, r.id from employees e, roles r
+where e.emp_code like 'LUM%' and r.key = 'employee'
+on conflict do nothing;
+
+insert into user_roles (user_id, role_id)
+select distinct m.user_id, r.id
+from employees e join employees m on m.id = e.manager_id, roles r
+where r.key = 'manager'
+on conflict do nothing;
+
+insert into user_roles (user_id, role_id)
+select e.user_id, r.id
+from employees e
+join (values ('LUM001', 'ceo'), ('LUM005', 'hr'), ('LUM022', 'hr'), ('LUM006', 'it'),
+             ('LUM024', 'it'), ('LUM025', 'it'), ('LUM007', 'finance'), ('LUM026', 'finance'),
+             ('LUM027', 'finance'), ('LUM031', 'admin')) as x(code, role) on x.code = e.emp_code
+join roles r on r.key = x.role::role_key
+on conflict do nothing;
+
+commit;

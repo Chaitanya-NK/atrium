@@ -84,6 +84,12 @@ const eslintConfig = defineConfig([
     rules: { 'no-restricted-properties': 'off' },
   },
 
+  // 5. API route files only re-export handlers from features/*/server.
+  {
+    files: ['src/app/api/**/route.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+
   globalIgnores(['.next/**', 'out/**', 'build/**', 'next-env.d.ts']),
 ]);
 
