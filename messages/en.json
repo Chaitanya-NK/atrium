@@ -4,7 +4,8 @@
     "tagline": "Everyone, in one open space."
   },
   "home": {
-    "getStarted": "Get started"
+    "getStarted": "Get started",
+    "welcome": "Signed in as {name}"
   },
   "login": {
     "title": "Sign in to Atrium",
@@ -12,12 +13,16 @@
     "email": "Work email",
     "password": "Password",
     "submit": "Sign in",
+    "submitting": "Signing in…",
+    "submitted": "Welcome back",
     "google": "Continue with Google",
     "forgot": "Forgot password?",
+    "brandLine": "Your people, leave, projects and moments, in one open space.",
     "errors": {
       "invalid_credentials": "That email and password don't match.",
       "locked": "Too many attempts. Try again in {minutes} minutes.",
       "disabled": "This account has been disabled. Contact your admin.",
+      "invalid_input": "Check the form and try again.",
       "emailRequired": "Enter your email.",
       "emailInvalid": "Enter a valid email.",
       "passwordRequired": "Enter your password."
