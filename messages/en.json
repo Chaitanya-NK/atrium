@@ -53,6 +53,20 @@
       "emptyDescription": "Nobody matches “{search}”.",
       "errorTitle": "Couldn't load people",
       "errorDescription": "Check your connection and try again."
+    },
+    "profile": {
+      "back": "People",
+      "email": "Email",
+      "empCode": "Employee ID",
+      "joined": "Joined",
+      "department": "Department",
+      "location": "Location",
+      "manager": "Reports to",
+      "noManager": "Top of the organisation",
+      "reports": "Direct reports",
+      "noReports": "No direct reports",
+      "notFoundTitle": "Person not found",
+      "notFoundDescription": "They may have left, or the link is wrong."
     }
   }
 }

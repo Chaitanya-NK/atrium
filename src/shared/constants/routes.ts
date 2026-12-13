@@ -8,4 +8,5 @@ export const ROUTES = {
   people: '/people',
   moments: '/moments',
   roles: '/admin/roles',
+  person: (id: string) => `/people/${id}`,
 } as const;

@@ -37,3 +37,46 @@ export const DirectoryRowSchema = z.object({
   manager_name: z.string().nullable(),
   total_count: z.coerce.number().int(),
 });
+
+export const PersonSummarySchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  title: z.string(),
+});
+export type PersonSummary = z.infer<typeof PersonSummarySchema>;
+
+export const PersonProfileSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  email: z.email(),
+  title: z.string(),
+  department: z.string(),
+  location: z.string(),
+  empCode: z.string(),
+  joinDate: z.iso.date(),
+  manager: PersonSummarySchema.nullable(),
+  reports: z.array(PersonSummarySchema),
+});
+export type PersonProfile = z.infer<typeof PersonProfileSchema>;
+
+export const ProfileParamsSchema = z.object({ id: z.uuid() });
+
+export const ProfileRowSchema = z.object({
+  employee_id: z.uuid(),
+  name: z.string(),
+  email: z.email(),
+  title: z.string(),
+  department: z.string(),
+  location: z.string(),
+  emp_code: z.string(),
+  join_date: z.iso.date(),
+  manager_id: z.uuid().nullable(),
+  manager_name: z.string().nullable(),
+  manager_title: z.string().nullable(),
+});
+
+export const ReportRowSchema = z.object({
+  employee_id: z.uuid(),
+  name: z.string(),
+  title: z.string(),
+});

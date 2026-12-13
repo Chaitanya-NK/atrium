@@ -3,8 +3,11 @@ import { callFn } from '@/server/db/call';
 import { PEOPLE_PAGE_SIZE } from '../constants/people.constants';
 import {
   DirectoryRowSchema,
+  ProfileRowSchema,
+  ReportRowSchema,
   type DirectoryPage,
   type DirectoryQuery,
+  type PersonProfile,
 } from '../schemas/people.schema';
 
 export const peopleRepository = {
@@ -26,6 +29,30 @@ export const peopleRepository = {
         location: row.location,
         managerName: row.manager_name,
       })),
+    };
+  },
+
+  async getProfile(actorId: string, employeeId: string): Promise<PersonProfile | null> {
+    const [[row], reports] = await Promise.all([
+      callFn('people_get_profile', [actorId, employeeId], ProfileRowSchema),
+      callFn('people_list_reports', [actorId, employeeId], ReportRowSchema),
+    ]);
+    if (!row) return null;
+
+    return {
+      id: row.employee_id,
+      name: row.name,
+      email: row.email,
+      title: row.title,
+      department: row.department,
+      location: row.location,
+      empCode: row.emp_code,
+      joinDate: row.join_date,
+      manager:
+        row.manager_id && row.manager_name && row.manager_title
+          ? { id: row.manager_id, name: row.manager_name, title: row.manager_title }
+          : null,
+      reports: reports.map((r) => ({ id: r.employee_id, name: r.name, title: r.title })),
     };
   },
 };
