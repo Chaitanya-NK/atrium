@@ -1,0 +1,26 @@
+{
+  "app": {
+    "name": "Atrium",
+    "tagline": "Everyone, in one open space."
+  },
+  "home": {
+    "getStarted": "Get started"
+  },
+  "login": {
+    "title": "Sign in to Atrium",
+    "subtitle": "Use your work email or Google.",
+    "email": "Work email",
+    "password": "Password",
+    "submit": "Sign in",
+    "google": "Continue with Google",
+    "forgot": "Forgot password?",
+    "errors": {
+      "invalid_credentials": "That email and password don't match.",
+      "locked": "Too many attempts. Try again in {minutes} minutes.",
+      "disabled": "This account has been disabled. Contact your admin.",
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email.",
+      "passwordRequired": "Enter your password."
+    }
+  }
+}
