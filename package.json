@@ -20,7 +20,9 @@
     "db:psql": "docker compose -f docker/compose.yml exec db psql -U atrium",
     "db:roles": "docker compose -f docker/compose.yml exec -T db psql -U atrium -f - < db/seeds/dev_roles.sql",
     "db:app": "docker compose -f docker/compose.yml exec db psql -U atrium_app -d atrium",
-    "test": "vitest run"
+    "test": "vitest run",
+    "user:create": "tsx --conditions=react-server --env-file=.env.local scripts/create-user.ts",
+    "user:login": "tsx --conditions=react-server --env-file=.env.local scripts/try-login.ts"
   },
   "dependencies": {
     "@kineticui/core": "^0.4.0",

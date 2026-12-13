@@ -1,5 +1,5 @@
 import 'server-only';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { db } from './client';
 
 /** Values we allow as stored-function arguments. */
@@ -20,4 +20,9 @@ export async function callFn<TRow extends z.ZodType>(
   const placeholders = args.map((_, i) => `$${i + 1}`).join(', ');
   const rows = await db.unsafe(`select * from ${name}(${placeholders})`, [...args]);
   return rows.map((row) => rowSchema.parse(row));
+}
+
+/** Calls a stored function that returns nothing (void). */
+export async function execFn(name: string, args: readonly FnArg[]): Promise<void> {
+  await callFn(name, args, z.unknown());
 }

@@ -12,3 +12,7 @@ export const TOKEN_BYTES = 32;
 export const SESSION_TTL_DAYS = 30;
 export const MAX_FAILED_LOGINS = 5;
 export const LOCKOUT_MINUTES = 15;
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+export const SESSION_TTL_MS = SESSION_TTL_DAYS * MS_PER_DAY;
+export const SESSION_COOKIE_NAME = 'atrium_session';
