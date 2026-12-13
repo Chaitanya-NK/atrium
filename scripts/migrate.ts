@@ -3,27 +3,39 @@ import path from 'node:path';
 import postgres from 'postgres';
 
 const MIGRATIONS_DIR = path.join(process.cwd(), 'db', 'migrations');
+const FUNCTIONS_DIR = path.join(process.cwd(), 'db', 'functions');
+
+async function listSqlFiles(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { withFileTypes: true });
+  const nested = await Promise.all(
+    entries.map((entry) => {
+      const full = path.join(dir, entry.name);
+      if (entry.isDirectory()) return listSqlFiles(full);
+      return Promise.resolve(entry.name.endsWith('.sql') ? [full] : []);
+    }),
+  );
+  return nested.flat().sort();
+}
 
 async function main(): Promise<void> {
   const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set.');
+  if (!url) throw new Error('DATABASE_URL is not set');
 
   const sql = postgres(url, { max: 1, onnotice: () => {} });
 
   try {
+    // 1. Migrations: each file once, in order, each in its own transaction.
     await sql`
-            create table if not exists schema_migrations (
-                name text primary key,
-                applied_at timestamptz not null default now()
-            )
-        `;
-
+      create table if not exists schema_migrations (
+        name text primary key,
+        applied_at timestamptz not null default now()
+      )
+    `;
     const rows = await sql<{ name: string }[]>`select name from schema_migrations`;
     const applied = new Set(rows.map((row) => row.name));
 
-    const files = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
-
-    for (const file of files) {
+    const migrations = (await readdir(MIGRATIONS_DIR)).filter((f) => f.endsWith('.sql')).sort();
+    for (const file of migrations) {
       if (applied.has(file)) continue;
       const body = await readFile(path.join(MIGRATIONS_DIR, file), 'utf8');
       await sql.begin(async (tx) => {
@@ -33,7 +45,14 @@ async function main(): Promise<void> {
       console.log(`applied ${file}`);
     }
 
-    console.log('migrations up to date');
+    // 2. Functions: every file, every run, all in one transaction.
+    const functions = await listSqlFiles(FUNCTIONS_DIR);
+    await sql.begin(async (tx) => {
+      for (const file of functions) {
+        await tx.unsafe(await readFile(file, 'utf8'));
+      }
+    });
+    console.log(`loaded ${functions.length} function file(s)`);
   } finally {
     await sql.end();
   }

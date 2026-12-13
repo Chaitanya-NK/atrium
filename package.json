@@ -17,7 +17,9 @@
     "db:up": "docker compose -f docker/compose.yml up -d",
     "db:down": "docker compose -f docker/compose.yml down",
     "db:migrate": "tsx --env-file=.env.local scripts/migrate.ts",
-    "db:psql": "docker compose -f docker/compose.yml exec db psql -U atrium"
+    "db:psql": "docker compose -f docker/compose.yml exec db psql -U atrium",
+    "db:roles": "docker compose -f docker/compose.yml exec -T db psql -U atrium -f - < db/seeds/dev_roles.sql",
+    "db:app": "docker compose -f docker/compose.yml exec db psql -U atrium_app -d atrium"
   },
   "dependencies": {
     "@kineticui/core": "^0.4.0",
@@ -27,7 +29,9 @@
     "next": "16.5.1",
     "postgres": "^4.3.0",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
