@@ -3,12 +3,16 @@
 import { createAction } from '@/server/actions/action';
 import {
   CELEBRATION_WISH_RULES,
+  COMMENT_CREATE_RULES,
+  COMMENT_DELETE_RULES,
   MOMENT_CREATE_RULES,
   MOMENT_DELETE_RULES,
   MOMENT_LIKE_RULES,
   MOMENT_UPLOAD_RULES,
 } from '../constants/moments.constants';
 import {
+  CommentIdSchema,
+  CreateCommentSchema,
   CreateMomentSchema,
   MomentIdSchema,
   RequestUploadSchema,
@@ -45,4 +49,17 @@ export const toggleWishAction = createAction({
   input: WishInputSchema,
   rules: CELEBRATION_WISH_RULES,
   run: ({ session, input }) => momentsRepository.toggleWish(session.userId, input),
+});
+
+export const addCommentAction = createAction({
+  input: CreateCommentSchema,
+  rules: COMMENT_CREATE_RULES,
+  run: ({ session, input }) =>
+    momentsRepository.addComment(session.userId, input.momentId, input.body),
+});
+
+export const deleteCommentAction = createAction({
+  input: CommentIdSchema,
+  rules: COMMENT_DELETE_RULES,
+  run: ({ session, input }) => momentsRepository.deleteComment(session.userId, input.commentId),
 });

@@ -1,9 +1,10 @@
-drop function if exists moment_list_feed(uuid, timestamptz, uuid, int);
+drop function if exists moment_list_feed(uuid, text, text, timestamptz, uuid, int);
 
 create or replace function moment_list_feed(
   p_actor_id  uuid,
   p_filter    text,
   p_topic     text,
+  p_moment_id uuid,
   p_before    timestamptz,
   p_before_id uuid,
   p_limit     int
@@ -14,6 +15,7 @@ returns table (
   department_name text, location_name text,
   body text, created_at text,
   like_count int, liked_by_me boolean, liked_by text[], is_mine boolean,
+  comment_count int,
   image_keys text[], topics text[], tagged jsonb,
   kudos_to_id uuid, kudos_to_name text, kudos_value text
 )
@@ -43,7 +45,6 @@ begin
     to_char(m.created_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"'),
     (select count(*)::int from moment_likes l where l.moment_id = m.id),
     exists (select 1 from moment_likes l where l.moment_id = m.id and l.employee_id = v_me),
-    -- The two most recent other people who liked it, for "Vikram, Meera and 36 others".
     coalesce((select array_agg(x.name) from (
                 select lu.name
                 from moment_likes l
@@ -54,6 +55,7 @@ begin
                 limit 2
               ) x), '{}'),
     m.author_id = v_me,
+    (select count(*)::int from moment_comments c where c.moment_id = m.id),
     coalesce((select array_agg(up.storage_key order by mi.position)
               from moment_images mi join uploads up on up.id = mi.upload_id
               where mi.moment_id = m.id), '{}'),
@@ -70,10 +72,11 @@ begin
   join users u         on u.id = e.user_id
   join departments d   on d.id = e.department_id
   join locations loc   on loc.id = e.location_id
-  left join employees ke     on ke.id = m.kudos_to
-  left join users ku         on ku.id = ke.user_id
+  left join employees ke      on ke.id = m.kudos_to
+  left join users ku          on ku.id = ke.user_id
   left join company_values cv on cv.key = m.kudos_value
-  where (p_before is null or (m.created_at, m.id) < (p_before, p_before_id))
+  where (p_moment_id is null or m.id = p_moment_id)
+    and (p_before is null or (m.created_at, m.id) < (p_before, p_before_id))
     and case p_filter
           when 'my_teams'      then e.department_id = v_dept
           when 'kudos'         then m.kind = 'kudos'

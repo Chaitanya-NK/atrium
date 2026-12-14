@@ -20,6 +20,8 @@ export const MOMENT_ENDPOINTS = {
   feed: '/api/v1/moments',
   rail: '/api/v1/moments/rail',
   composer: '/api/v1/moments/composer',
+  detail: (id: string) => `/api/v1/moments/${id}`,
+  comments: (id: string) => `/api/v1/moments/${id}/comments`,
 } as const;
 
 export const momentKeys = {
@@ -29,6 +31,9 @@ export const momentKeys = {
     [...momentKeys.feeds(), filter, topic] as const,
   rail: () => [...momentKeys.all, 'rail'] as const,
   composer: () => [...momentKeys.all, 'composer'] as const,
+  details: () => [...momentKeys.all, 'detail'] as const,
+  detail: (id: string) => [...momentKeys.details(), id] as const,
+  comments: (id: string) => [...momentKeys.all, 'comments', id] as const,
 };
 
 export const MOMENT_CREATE_RULES = [
@@ -80,3 +85,11 @@ export const CROP_ASPECT_RATIOS = {
   [CropAspect.Landscape]: 4 / 3,
   [CropAspect.Wide]: 16 / 9,
 } as const;
+
+/** Must match the check constraint and moment_add_comment in SQL. */
+export const MOMENT_COMMENT_MAX_LENGTH = 1000;
+/** How many other posts "More from #topic" shows. */
+export const MORE_FROM_TOPIC_COUNT = 3;
+
+export const COMMENT_CREATE_RULES = ['not_found', 'empty_comment', 'too_long'] as const;
+export const COMMENT_DELETE_RULES = ['not_found'] as const;

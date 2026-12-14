@@ -1,6 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { callFn } from '@/server/db/call';
+import { callFn, execFn } from '@/server/db/call';
 import { storage } from '@/server/storage/s3';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { todayIn } from '@/shared/utils/date.utils';
@@ -10,15 +10,18 @@ import {
   MOMENT_PAGE_SIZE,
   MOMENT_STORAGE_PREFIX,
 } from '../constants/moments.constants';
-import type { MomentFeedFilter } from '../enums/moment.enums';
+import { MomentFeedFilter } from '../enums/moment.enums';
 import {
   CelebrationRowSchema,
+  CommentRowSchema,
   CompanyValueSchema,
   ComposerOptions,
   ComposerRowSchema,
   DeletedKeyRowSchema,
   IdRowSchema,
   LikeResultRowSchema,
+  Moment,
+  MomentComment,
   MomentRowSchema,
   TrendingRowSchema,
   WishInput,
@@ -31,6 +34,19 @@ import {
   type MomentRail,
   type MomentUploadTarget,
 } from '../schemas/moment.schema';
+import type { z } from 'zod';
+
+type MomentRow = z.output<typeof MomentRowSchema>;
+
+/** Swap raw storage keys for temporary signed links. */
+function withSignedImages(rows: MomentRow[]): Promise<Moment[]> {
+  return Promise.all(
+    rows.map(async ({ imageKeys, ...moment }) => ({
+      ...moment,
+      images: await Promise.all(imageKeys.map((key) => storage.signedUrl(key))),
+    })),
+  );
+}
 
 export const momentsRepository = {
   async listFeed(
@@ -41,21 +57,48 @@ export const momentsRepository = {
   ): Promise<MomentFeedPage> {
     const rows = await callFn(
       'moment_list_feed',
-      [actorId, filter, topic, cursor?.createdAt ?? null, cursor?.id ?? null, MOMENT_PAGE_SIZE + 1],
+      [
+        actorId,
+        filter,
+        topic,
+        null,
+        cursor?.createdAt ?? null,
+        cursor?.id ?? null,
+        MOMENT_PAGE_SIZE + 1,
+      ],
       MomentRowSchema,
     );
-    const items = await Promise.all(
-      rows.slice(0, MOMENT_PAGE_SIZE).map(async ({ imageKeys, ...moment }) => ({
-        ...moment,
-        images: await Promise.all(imageKeys.map((key) => storage.signedUrl(key))),
-      })),
-    );
+    const items = await withSignedImages(rows.slice(0, MOMENT_PAGE_SIZE));
     const last = items.at(-1);
     return {
       items,
       nextCursor:
         rows.length > MOMENT_PAGE_SIZE && last ? { createdAt: last.createdAt, id: last.id } : null,
     };
+  },
+
+  async getMoment(actorId: string, momentId: string): Promise<Moment | null> {
+    const rows = await callFn(
+      'moment_list_feed',
+      [actorId, MomentFeedFilter.Everyone, null, momentId, null, null, 1],
+      MomentRowSchema,
+    );
+    const [moment] = await withSignedImages(rows);
+    return moment ?? null;
+  },
+
+  listComments(actorId: string, momentId: string): Promise<MomentComment[]> {
+    return callFn('moment_list_comments', [actorId, momentId], CommentRowSchema);
+  },
+
+  async addComment(actorId: string, momentId: string, body: string): Promise<{ id: string }> {
+    const [row] = await callFn('moment_add_comment', [actorId, momentId, body], IdRowSchema);
+    if (!row) throw new Error('moment_add_comment returned no row');
+    return row;
+  },
+
+  deleteComment(actorId: string, commentId: string): Promise<void> {
+    return execFn('moment_delete_comment', [actorId, commentId]);
   },
 
   async getRail(actorId: string): Promise<MomentRail> {

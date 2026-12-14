@@ -6,6 +6,7 @@ import {
   MOMENT_MAX_LENGTH,
   MOMENT_MAX_TAGS,
   MOMENT_TOPIC_PATTERN,
+  MOMENT_COMMENT_MAX_LENGTH,
 } from '../constants/moments.constants';
 import { CelebrationKind, MomentFeedFilter, MomentKind } from '../enums/moment.enums';
 
@@ -31,6 +32,7 @@ export const MomentSchema = z.object({
   topics: z.array(z.string()),
   tagged: z.array(PersonRefSchema),
   kudos: z.object({ to: PersonRefSchema, value: z.string() }).nullable(),
+  commentCount: z.number().int(),
 });
 export type Moment = z.infer<typeof MomentSchema>;
 
@@ -143,6 +145,7 @@ export const MomentRowSchema = z
     kudos_to_id: z.uuid().nullable(),
     kudos_to_name: z.string().nullable(),
     kudos_value: z.string().nullable(),
+    comment_count: z.number().int(),
   })
   .transform((r) => ({
     id: r.id,
@@ -165,6 +168,7 @@ export const MomentRowSchema = z
       r.kudos_to_id && r.kudos_to_name && r.kudos_value
         ? { to: { id: r.kudos_to_id, name: r.kudos_to_name }, value: r.kudos_value }
         : null,
+    commentCount: r.comment_count,
   }));
 
 export const CelebrationRowSchema = z
@@ -218,3 +222,46 @@ export type ComposerOptions = z.infer<typeof ComposerOptionsSchema>;
 export const ComposerRowSchema = z
   .object({ employee_id: z.uuid(), name: z.string(), can_announce: z.boolean() })
   .transform((r) => ({ employeeId: r.employee_id, name: r.name, canAnnounce: r.can_announce }));
+
+export const MomentIdParamsSchema = z.object({ id: z.uuid() });
+
+export const CommentSchema = z.object({
+  id: z.uuid(),
+  authorEmployeeId: z.uuid(),
+  authorName: z.string(),
+  body: z.string(),
+  createdAt: z.iso.datetime(),
+  isMine: z.boolean(),
+});
+export type MomentComment = z.infer<typeof CommentSchema>;
+
+export const CommentBodySchema = z.object({
+  body: z
+    .string()
+    .max(MOMENT_COMMENT_MAX_LENGTH)
+    .refine((v) => v.trim().length > 0),
+});
+export type CommentBodyInput = z.infer<typeof CommentBodySchema>;
+
+export const CreateCommentSchema = CommentBodySchema.extend({ momentId: z.uuid() });
+export type CreateCommentInput = z.infer<typeof CreateCommentSchema>;
+
+export const CommentIdSchema = z.object({ commentId: z.uuid() });
+
+export const CommentRowSchema = z
+  .object({
+    id: z.uuid(),
+    author_employee_id: z.uuid(),
+    author_name: z.string(),
+    body: z.string(),
+    created_at: z.iso.datetime(),
+    is_mine: z.boolean(),
+  })
+  .transform((r) => ({
+    id: r.id,
+    authorEmployeeId: r.author_employee_id,
+    authorName: r.author_name,
+    body: r.body,
+    createdAt: r.created_at,
+    isMine: r.is_mine,
+  }));

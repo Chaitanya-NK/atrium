@@ -1,11 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Avatar } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
-import { HeartIcon, MegaphoneIcon, TrashIcon } from '@kineticui/icons';
+import { HeartIcon, MegaphoneIcon, TrashIcon, ChatIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
 import { MomentKind } from '../enums/moment.enums';
 import { useDeleteMoment, useToggleMomentLike } from '../hooks/use-moment-mutations';
@@ -20,9 +20,22 @@ interface MomentCardProps {
   moment: Moment;
   now: Date;
   onTopic: (topic: string) => void;
+  /** Called after the post is deleted (the post page goes back to the feed). */
+  onDeleted?: () => void;
+  /** On the post's own page, "Open post" would link to itself. */
+  hideOpenLink?: boolean;
+  /** Extra content inside the card, below the footer (the comment thread). */
+  children?: ReactNode;
 }
 
-export function MomentCard({ moment, now, onTopic }: MomentCardProps) {
+export function MomentCard({
+  moment,
+  now,
+  onTopic,
+  onDeleted,
+  hideOpenLink = false,
+  children,
+}: MomentCardProps) {
   const t = useTranslations('moments');
   const format = useFormatter();
   const toggleLike = useToggleMomentLike();
@@ -117,7 +130,7 @@ export function MomentCard({ moment, now, onTopic }: MomentCardProps) {
           <button
             type="button"
             disabled={remove.isPending}
-            onClick={() => remove.mutate(moment.id)}
+            onClick={() => remove.mutate(moment.id, { onSuccess: onDeleted })}
             className="text-danger px-2 font-medium disabled:opacity-50"
           >
             {t('delete')}
@@ -141,12 +154,27 @@ export function MomentCard({ moment, now, onTopic }: MomentCardProps) {
           <HeartIcon size={15} className={cn(moment.likedByMe && 'fill-current')} />
           {moment.likeCount}
         </button>
+        <Link
+          href={ROUTES.moment(moment.id)}
+          aria-label={t('commentsLabel', { count: moment.commentCount })}
+          className="text-muted hover:bg-surface-raised hover:text-foreground flex h-[34px] items-center gap-1.5 rounded-lg px-3 text-[13px]"
+        >
+          <ChatIcon size={15} />
+          {moment.commentCount}
+        </Link>
+        {hideOpenLink ? null : (
+          <Link href={ROUTES.moment(moment.id)} className="text-accent text-[13px] hover:underline">
+            {t('openPost')}
+          </Link>
+        )}
         {likedItems.length > 0 ? (
           <span className="text-muted ml-auto truncate text-xs">
             {format.list(likedItems, { type: 'conjunction' })}
           </span>
         ) : null}
       </footer>
+
+      {children}
     </article>
   );
 }

@@ -294,6 +294,24 @@
       "rotate": "Rotate",
       "cancel": "Cancel",
       "apply": "Apply"
+    },
+    "openPost": "Open post",
+    "commentsLabel": "{count, plural, one {# comment} other {# comments}}",
+    "detail": {
+      "breadcrumb": "Moments",
+      "title": "Post",
+      "notFound": "This post doesn't exist or was deleted.",
+      "back": "Back to Moments",
+      "tagged": "Tagged",
+      "moreFrom": "More from #{topic}",
+      "nothingMore": "No other posts with this topic yet.",
+      "commentLabel": "Write a comment",
+      "commentPlaceholder": "Write a comment…",
+      "send": "Send",
+      "noComments": "No comments yet. Start the conversation.",
+      "commentsFailed": "Couldn't load comments.",
+      "commentFailed": "Couldn't post your comment. Try again.",
+      "deleteComment": "Delete"
     }
   },
   "common": {

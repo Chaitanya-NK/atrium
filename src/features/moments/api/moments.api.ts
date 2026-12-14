@@ -3,9 +3,11 @@ import { httpClient } from '@/shared/lib/http-client';
 import { MOMENT_ENDPOINTS } from '../constants/moments.constants';
 import type { MomentFeedFilter } from '../enums/moment.enums';
 import {
+  CommentSchema,
   ComposerOptionsSchema,
   MomentFeedPageSchema,
   MomentRailSchema,
+  MomentSchema,
   type MomentCursor,
   type MomentUploadTarget,
 } from '../schemas/moment.schema';
@@ -53,4 +55,9 @@ export const momentsApi = {
       xhr.send(form);
     });
   },
+
+  getMoment: (id: string) => httpClient.get(MOMENT_ENDPOINTS.detail(id), {}, MomentSchema),
+
+  getComments: (id: string) =>
+    httpClient.get(MOMENT_ENDPOINTS.comments(id), {}, z.array(CommentSchema)),
 };

@@ -224,4 +224,14 @@ select c.id, 'birthday', extract(year from current_date)::smallint, w.id
 from employees c, employees w
 where c.emp_code = 'LUM007' and w.emp_code in ('LUM002', 'LUM003', 'LUM005', 'LUM011');
 
+-- 15. A short conversation on the launch post.
+insert into moment_comments (moment_id, author_id, body, created_at)
+select m.id, e.id, v.body, now() - v.ago
+from (values
+  ('LUM009', 'Huge! The new flow cut sign-up time in half in our tests.', interval '2 hours'),
+  ('LUM017', 'Loved working on the empty states for this one.', interval '1 hour')
+) as v(code, body, ago)
+join employees e on e.emp_code = v.code
+join moments m   on m.body like 'Shipped%';
+
 commit;
