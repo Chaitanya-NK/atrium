@@ -11,6 +11,10 @@ import {
   LeaveTypeRowSchema,
   RequestRowSchema,
   type LeaveOverview,
+  Approval,
+  ApprovalRowSchema,
+  DecideLeaveInput,
+  DecideResultSchema,
 } from '../schemas/leave.schema';
 
 const MYSELF = null;
@@ -79,5 +83,33 @@ export const leaveRepository = {
     );
     if (!row) throw new Error('leave_apply returned no row');
     return { requestId: row.request_id, days: row.days };
+  },
+
+  async listApprovals(actorId: string): Promise<Approval[]> {
+    const rows = await callFn('leave_list_approvals', [actorId], ApprovalRowSchema);
+    return rows.map((r) => ({
+      id: r.request_id,
+      employeeId: r.employee_id,
+      employeeName: r.employee_name,
+      employeeTitle: r.employee_title,
+      typeName: r.type_name,
+      typeColor: r.type_color,
+      startDate: r.start_date,
+      endDate: r.end_date,
+      days: r.days,
+      reason: r.reason,
+      requestedAt: r.requested_at,
+      balance: r.balance,
+    }));
+  },
+
+  async decide(actorId: string, input: DecideLeaveInput): Promise<{ status: string }> {
+    const [row] = await callFn(
+      'leave_decide',
+      [actorId, input.requestId, input.decision === 'approve', input.note ?? null],
+      DecideResultSchema,
+    );
+    if (!row) throw new Error('leave_decide returned no row');
+    return { status: row.status };
   },
 };

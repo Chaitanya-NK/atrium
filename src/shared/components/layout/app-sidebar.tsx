@@ -12,6 +12,7 @@ import {
   SparkleIcon,
   UsersIcon,
   type IconComponent,
+  CheckCircleIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -24,6 +25,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   leaves: CalendarIcon,
   holidays: CalendarDaysIcon,
   roles: ShieldIcon,
+  approvals: CheckCircleIcon,
 };
 
 interface AppSidebarProps {
@@ -38,6 +40,10 @@ export function AppSidebar({ roles, footer }: AppSidebarProps) {
   const visible = NAV_ITEMS.filter(
     (item) => item.roles.length === 0 || item.roles.some((role) => roles.includes(role)),
   );
+
+  const activeKey = visible
+    .filter((item) => pathname === item.href || pathname.startsWith(`${item.href}/`))
+    .sort((a, b) => b.href.length - a.href.length)[0]?.key;
 
   return (
     <Sidebar
@@ -63,7 +69,7 @@ export function AppSidebar({ roles, footer }: AppSidebarProps) {
                   href={item.href}
                   label={t(`nav.${item.key}`)}
                   icon={<Icon />}
-                  active={pathname === item.href || pathname.startsWith(`${item.href}/`)}
+                  active={item.key === activeKey}
                 />
               );
             })}

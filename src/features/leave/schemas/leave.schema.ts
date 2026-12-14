@@ -5,6 +5,8 @@ import {
   LEAVE_YEAR_MIN,
   LEAVE_REASON_MAX,
   LEAVE_REASON_MIN,
+  LEAVE_DECISIONS,
+  LEAVE_NOTE_MAX,
 } from '../constants/leave.constants';
 
 // ── What the browser receives ────────────────────────────────────────────
@@ -126,3 +128,43 @@ export const HolidayRowSchema = z.object({
   name: z.string(),
   is_optional: z.boolean(),
 });
+
+export const ApprovalSchema = z.object({
+  id: z.uuid(),
+  employeeId: z.uuid(),
+  employeeName: z.string(),
+  employeeTitle: z.string(),
+  typeName: z.string(),
+  typeColor: z.string(),
+  startDate: z.iso.date(),
+  endDate: z.iso.date(),
+  days: z.number(),
+  reason: z.string(),
+  requestedAt: z.coerce.date(),
+  balance: z.number().nullable(),
+});
+export type Approval = z.infer<typeof ApprovalSchema>;
+
+export const ApprovalRowSchema = z.object({
+  request_id: z.uuid(),
+  employee_id: z.uuid(),
+  employee_name: z.string(),
+  employee_title: z.string(),
+  type_name: z.string(),
+  type_color: z.string(),
+  start_date: z.iso.date(),
+  end_date: z.iso.date(),
+  days: z.coerce.number(),
+  reason: z.string(),
+  requested_at: z.date(),
+  balance: z.coerce.number().nullable(),
+});
+
+export const DecideLeaveSchema = z.object({
+  requestId: z.uuid(),
+  decision: z.enum(LEAVE_DECISIONS),
+  note: z.string().trim().max(LEAVE_NOTE_MAX).optional(),
+});
+export type DecideLeaveInput = z.infer<typeof DecideLeaveSchema>;
+
+export const DecideResultSchema = z.object({ request_id: z.uuid(), status: z.string() });

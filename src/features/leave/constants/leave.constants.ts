@@ -6,11 +6,13 @@ export const LEAVE_YEAR_MAX = 2100;
 
 export const LEAVE_ENDPOINTS = {
   overview: '/api/v1/leaves/overview',
+  approvals: '/api/v1/leaves/approvals',
 } as const;
 
 export const leaveKeys = {
   all: ['leave'] as const,
   overview: (year: number) => [...leaveKeys.all, 'overview', year] as const,
+  approvals: () => [...leaveKeys.all, 'approvals'] as const,
 };
 
 /** Kinetic colour tokens for each request status. */
@@ -35,3 +37,17 @@ export const LEAVE_APPLY_RULES = [
   'insufficient_balance',
 ] as const;
 export type LeaveApplyRule = (typeof LEAVE_APPLY_RULES)[number];
+
+export const LEAVE_NOTE_MAX = 300;
+
+export const LEAVE_DECISIONS = ['approve', 'reject'] as const;
+export type LeaveDecision = (typeof LEAVE_DECISIONS)[number];
+
+/** Codes leave_decide can raise. Keep in sync with the SQL. */
+export const LEAVE_DECIDE_RULES = [
+  'not_found',
+  'own_request',
+  'already_decided',
+  'note_required',
+  'insufficient_balance',
+] as const;

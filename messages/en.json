@@ -28,12 +28,13 @@
     }
   },
   "nav": {
-    "sections": { "workspace": "Workspace", "me": "Me", "admin": "Admin" },
+    "sections": { "workspace": "Workspace", "me": "Me", "manage": "Manage", "admin": "Admin" },
     "home": "Home",
     "people": "People",
     "moments": "Moments",
     "leaves": "Leaves",
     "holidays": "Holidays",
+    "approvals": "Approvals",
     "roles": "Roles & access"
   },
   "auth": {
@@ -130,6 +131,34 @@
         "unauthenticated": "Your session expired. Sign in again.",
         "forbidden": "You're not allowed to apply for leave.",
         "invalid_input": "Check the form and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "approvals": {
+      "title": "Approvals",
+      "description": "Leave requests waiting for your decision.",
+      "empty": "You're all caught up.",
+      "emptyDescription": "New requests from your team will show up here.",
+      "requested": "Requested {date}",
+      "balanceAfter": "{days} left after approval",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Approved {name}'s leave",
+      "rejected": "Rejected {name}'s leave",
+      "rejectTitle": "Reject {name}'s leave?",
+      "rejectNote": "Reason",
+      "rejectHint": "{name} will see this.",
+      "rejectConfirm": "Reject request",
+      "cancel": "Cancel",
+      "errors": {
+        "not_found": "That request no longer exists.",
+        "own_request": "You can't decide on your own leave.",
+        "already_decided": "Someone already decided this request.",
+        "note_required": "Add a reason for rejecting.",
+        "insufficient_balance": "They no longer have enough balance.",
+        "unauthenticated": "Your session expired. Sign in again.",
+        "forbidden": "You can't decide on this person's leave.",
+        "invalid_input": "Something's wrong with that request.",
         "server_error": "Something went wrong. Try again."
       }
     }
