@@ -8,6 +8,9 @@ update departments set head_id = null;
 delete from user_roles where user_id in (select user_id from employees where emp_code like 'LUM%');
 delete from employees where emp_code like 'LUM%';
 delete from users where email like '%@lumen.example';
+delete from leave_requests where employee_id in (select id from employees where emp_code like 'LUM%');
+delete from leave_balances where employee_id in (select id from employees where emp_code like 'LUM%');
+delete from holidays;
 
 -- 2. Places and teams.
 insert into locations (name) values ('Hyderabad'), ('Bengaluru'), ('Pune'), ('Remote')
@@ -90,6 +93,10 @@ from demo_people p
 join employees e on e.emp_code = 'LUM' || lpad(p.idx::text, 3, '0')
 where p.idx between 1 and 8 and d.name = p.dept;
 
+-- Two engineers report to you, so you can test approvals.
+update employees set manager_id = (select id from employees where emp_code = 'LUM031')
+where emp_code in ('LUM014', 'LUM016');
+
 -- 8. Roles: everyone is an employee; extra roles by job.
 insert into user_roles (user_id, role_id)
 select e.user_id, r.id from employees e, roles r
@@ -110,5 +117,55 @@ join (values ('LUM001', 'ceo'), ('LUM005', 'hr'), ('LUM022', 'hr'), ('LUM006', '
              ('LUM027', 'finance'), ('LUM031', 'admin')) as x(code, role) on x.code = e.emp_code
 join roles r on r.key = x.role::role_key
 on conflict do nothing;
+
+-- 9. Holidays (fixed-date national holidays, every location).
+--    Holidays that move each year (Holi, Diwali, Eid…) are added by HR yearly.
+insert into holidays (location_id, date, name, is_optional) values
+  (null, '2026-01-26', 'Republic Day', false),
+  (null, '2026-05-01', 'May Day', true),
+  (null, '2026-08-15', 'Independence Day', false),
+  (null, '2026-10-02', 'Gandhi Jayanti', false),
+  (null, '2026-12-25', 'Christmas', false),
+  (null, '2027-01-01', 'New Year''s Day', true),
+  (null, '2027-01-26', 'Republic Day', false),
+  (null, '2027-05-01', 'May Day', true),
+  (null, '2027-08-15', 'Independence Day', false),
+  (null, '2027-10-02', 'Gandhi Jayanti', false),
+  (null, '2027-12-25', 'Christmas', false);
+
+-- 10. Leave history: everyone took 2 days of casual leave in 2026 (Mondays + Tuesdays, approved).
+insert into leave_requests (employee_id, leave_type_id, start_date, end_date, days, reason,
+                            status, approver_id, decided_at)
+select e.id, lt.id,
+       date '2026-03-02' + (substr(e.emp_code, 4)::int * 7),
+       date '2026-03-02' + (substr(e.emp_code, 4)::int * 7) + 1,
+       2, 'Family function', 'approved', e.manager_id,
+       (date '2026-03-02' + (substr(e.emp_code, 4)::int * 7) - 3)::timestamptz
+from employees e, leave_types lt
+where e.emp_code like 'LUM%' and e.manager_id is not null and lt.code = 'casual';
+
+-- Pending requests waiting for decisions.
+insert into leave_requests (employee_id, leave_type_id, start_date, end_date, days, reason, approver_id)
+select e.id, lt.id, x.start_date::date, x.end_date::date, x.days, x.reason, e.manager_id
+from (values
+  ('LUM014', 'casual', '2027-01-11', '2027-01-12', 2, 'Moving house'),
+  ('LUM016', 'earned', '2027-02-15', '2027-02-19', 5, 'Trip to Goa'),
+  ('LUM031', 'earned', '2027-01-25', '2027-01-29', 4, 'Family visit')
+) as x(code, type, start_date, end_date, days, reason)
+join employees e    on e.emp_code = x.code
+join leave_types lt on lt.code = x.type;
+
+-- 11. Balances for 2026 and 2027: the full yearly quota, minus approved days.
+insert into leave_balances (employee_id, leave_type_id, year, accrued, used)
+select e.id, lt.id, y.year, lt.yearly_quota,
+       coalesce((
+         select sum(r.days) from leave_requests r
+         where r.employee_id = e.id and r.leave_type_id = lt.id
+           and r.status = 'approved' and extract(year from r.start_date) = y.year
+       ), 0)
+from employees e
+cross join leave_types lt
+cross join (values (2026), (2027)) as y(year)
+where e.emp_code like 'LUM%';
 
 commit;
