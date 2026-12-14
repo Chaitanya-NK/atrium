@@ -193,8 +193,15 @@
   },
   "moments": {
     "title": "Moments",
-    "subtitle": "Wins, news and small things worth sharing.",
-    "placeholder": "Share something with everyone…",
+    "tabsLabel": "Feed",
+    "tabs": {
+      "everyone": "Everyone",
+      "my_teams": "My teams",
+      "kudos": "Kudos",
+      "announcements": "Announcements"
+    },
+    "peopleWall": "People wall",
+    "placeholder": "Share a moment, give kudos, celebrate a win…",
     "post": "Post",
     "count": "{count} / {max}",
     "postFailed": "Couldn't post that. Try again.",
@@ -206,16 +213,54 @@
     "empty": "Nothing here yet. Be the first to share something.",
     "errorTitle": "Couldn't load Moments",
     "errorDescription": "Check your connection and try again.",
+    "announcement": "Announcement",
+    "withPeople": "with {name}{others, plural, =0 {} one { and # other} other { and # others}}",
+    "kudosLabel": "Kudos · {value}",
+    "kudosTo": "To <person>{name}</person>",
+    "you": "You",
+    "othersCount": "{count, plural, one {# other} other {# others}}",
+    "topicBanner": "Posts tagged <chip>#{topic}</chip>",
+    "clearTopic": "Show all",
     "images": {
       "add": "Add photos",
       "remove": "Remove photo",
       "failed": "Upload failed",
       "alt": "Photo {index} from {name}",
+      "progress": "Upload progress",
+      "ready": "Uploaded",
+      "retry": "Retry",
+      "uploading": "{count, plural, one {Uploading # photo} other {Uploading # photos}}",
+      "waiting": "Uploading…",
       "rejections": {
         "too_many": "You can add up to {max} photos.",
         "wrong_type": "Only JPEG, PNG or WebP images.",
         "too_large": "Each photo must be {size} MB or smaller."
       }
+    },
+    "rail": {
+      "today": "Today",
+      "birthday": "{name}'s birthday",
+      "anniversary": "{name} · {years, plural, one {# year} other {# years}}",
+      "joinsToday": "{name} joins today",
+      "joinsTomorrow": "{name} joins tomorrow",
+      "joinsOn": "{name} joins on {date}",
+      "wish": "Wish",
+      "cheer": "Cheer",
+      "welcome": "Welcome",
+      "nothingToday": "Nothing to celebrate today.",
+      "trending": "Trending",
+      "noTrending": "No topics yet. Add a #topic to your post.",
+      "guidelinesTitle": "Community guidelines",
+      "guidelines": "Posts are visible to everyone in the company. Be kind, and keep it work-appropriate."
+    }
+  },
+  "common": {
+    "photoViewer": {
+      "title": "Photo",
+      "close": "Close",
+      "previous": "Previous photo",
+      "next": "Next photo",
+      "position": "{current} / {total}"
     }
   }
 }

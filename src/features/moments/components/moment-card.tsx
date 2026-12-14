@@ -5,81 +5,99 @@ import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Avatar } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
-import { HeartIcon, TrashIcon } from '@kineticui/icons';
+import { HeartIcon, MegaphoneIcon, TrashIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
+import { MomentKind } from '../enums/moment.enums';
 import { useDeleteMoment, useToggleMomentLike } from '../hooks/use-moment-mutations';
 import type { Moment } from '../schemas/moment.schema';
-import Image from 'next/image';
+import { likedBySummary } from '../utils/moment.utils';
+import { KudosBlock } from './kudos-block';
+import { MomentBody } from './moment-body';
+import { MomentPhotos } from './moment-photos';
 
 interface MomentCardProps {
   moment: Moment;
   now: Date;
+  onTopic: (topic: string) => void;
 }
 
-export function MomentCard({ moment, now }: MomentCardProps) {
+export function MomentCard({ moment, now, onTopic }: MomentCardProps) {
   const t = useTranslations('moments');
   const format = useFormatter();
   const toggleLike = useToggleMomentLike();
   const remove = useDeleteMoment();
   const [confirming, setConfirming] = useState(false);
 
+  const isAnnouncement = moment.kind === MomentKind.Announcement;
+  const firstTagged = moment.tagged[0];
+  const liked = likedBySummary(moment);
+  const likedItems = [
+    ...(liked.includesMe ? [t('you')] : []),
+    ...liked.names,
+    ...(liked.others > 0 ? [t('othersCount', { count: liked.others })] : []),
+  ];
+
   return (
-    <article className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5">
-      <header className="flex items-center gap-3">
+    <article
+      className={cn(
+        'bg-surface flex flex-col gap-3 rounded-2xl border p-4',
+        isAnnouncement ? 'border-amber-400/50' : 'border-border',
+      )}
+    >
+      {isAnnouncement ? (
+        <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-amber-300 uppercase">
+          <MegaphoneIcon size={14} /> {t('announcement')}
+        </p>
+      ) : null}
+
+      <header className="flex items-center gap-2.5">
         <Avatar alt={moment.authorName} className="shrink-0" />
         <div className="min-w-0 flex-1">
-          <Link
-            href={ROUTES.person(moment.authorEmployeeId)}
-            className="block truncate text-sm font-medium hover:underline"
-          >
-            {moment.authorName}
-          </Link>
-          <span className="text-muted block truncate text-xs">
-            {moment.authorTitle} · {format.relativeTime(new Date(moment.createdAt), now)}
-          </span>
+          <p className="truncate text-sm font-semibold">
+            <Link href={ROUTES.person(moment.authorEmployeeId)} className="hover:underline">
+              {moment.authorName}
+            </Link>
+            {firstTagged ? (
+              <span className="text-muted font-normal">
+                {' '}
+                {t('withPeople', { name: firstTagged.name, others: moment.tagged.length - 1 })}
+              </span>
+            ) : null}
+          </p>
+          <p className="text-muted truncate text-xs">
+            {moment.departmentName} · {format.relativeTime(new Date(moment.createdAt), now)} ·{' '}
+            {moment.locationName}
+          </p>
         </div>
-
+        {moment.topics.slice(0, 2).map((topic) => (
+          <button
+            key={topic}
+            type="button"
+            onClick={() => onTopic(topic)}
+            className="bg-accent/15 text-accent hover:bg-accent/25 shrink-0 rounded-full px-2.5 py-0.5 text-[11px]"
+          >
+            #{topic}
+          </button>
+        ))}
         {moment.isMine && !confirming ? (
           <button
             type="button"
             aria-label={t('delete')}
             onClick={() => setConfirming(true)}
-            className="text-subtle hover:bg-surface-raised hover:text-foreground rounded-lg p-2"
+            className="text-subtle hover:bg-surface-raised hover:text-foreground shrink-0 rounded-lg p-2"
           >
-            <TrashIcon size={16} />
+            <TrashIcon size={15} />
           </button>
         ) : null}
       </header>
 
-      {moment.body ? (
-        <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{moment.body}</p>
+      {moment.kudos ? (
+        <KudosBlock kudos={moment.kudos} body={moment.body} onTopic={onTopic} />
+      ) : moment.body ? (
+        <MomentBody body={moment.body} onTopic={onTopic} />
       ) : null}
 
-      {moment.images.length > 0 ? (
-        <div className={cn('grid gap-2', moment.images.length > 1 && 'grid-cols-2')}>
-          {moment.images.map((src, index) => (
-            <a
-              key={src}
-              href={src}
-              target="_blank"
-              rel="noreferrer"
-              className={cn(
-                'bg-surface-raised relative overflow-hidden rounded-xl',
-                moment.images.length === 1 ? 'aspect-video' : 'aspect-square',
-              )}
-            >
-              <Image
-                src={src}
-                alt={t('images.alt', { index: index + 1, name: moment.authorName })}
-                fill
-                unoptimized
-                sizes="(min-width: 768px) 336px, 50vw"
-                className="object-cover"
-              />
-            </a>
-          ))}
-        </div>
-      ) : null}
+      <MomentPhotos images={moment.images} authorName={moment.authorName} />
 
       {confirming ? (
         <div className="bg-surface-raised flex items-center gap-2 rounded-xl p-3 text-sm">
@@ -102,20 +120,27 @@ export function MomentCard({ moment, now }: MomentCardProps) {
         </div>
       ) : null}
 
-      <footer>
+      <footer className="border-border flex items-center gap-2 border-t pt-2">
         <button
           type="button"
           aria-label={t('like')}
           aria-pressed={moment.likedByMe}
           onClick={() => toggleLike.mutate(moment.id)}
           className={cn(
-            'flex items-center gap-1.5 text-sm transition-colors',
-            moment.likedByMe ? 'text-accent' : 'text-muted hover:text-foreground',
+            'flex h-[34px] items-center gap-1.5 rounded-lg px-3 text-[13px] transition-colors',
+            moment.likedByMe
+              ? 'bg-accent/15 text-accent'
+              : 'text-muted hover:bg-surface-raised hover:text-foreground',
           )}
         >
-          <HeartIcon size={16} className={cn(moment.likedByMe && 'fill-current')} />
+          <HeartIcon size={15} className={cn(moment.likedByMe && 'fill-current')} />
           {moment.likeCount}
         </button>
+        {likedItems.length > 0 ? (
+          <span className="text-muted ml-auto truncate text-xs">
+            {format.list(likedItems, { type: 'conjunction' })}
+          </span>
+        ) : null}
       </footer>
     </article>
   );

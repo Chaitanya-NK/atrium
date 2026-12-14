@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
 import { momentsApi } from '../api/moments.api';
 import { MOMENT_IMAGE_MAX_BYTES, MOMENT_MAX_IMAGES } from '../constants/moments.constants';
 import { ImageRejection, PickedImageStatus } from '../enums/moment.enums';
@@ -12,37 +11,53 @@ export interface PickedImage {
   localId: string;
   previewUrl: string;
   status: PickedImageStatus;
+  /** 0–100 while uploading. */
+  progress: number;
   uploadId: string | null;
 }
 
 interface UploadJob {
   file: File;
   contentType: MomentImageType;
+  controller: AbortController;
 }
 
-/** Picks photos, uploads each one straight away, and tracks their progress. */
+/** Picks photos, uploads each one straight away with progress, and supports retry and cancel. */
 export function useMomentImagePicker() {
   const [images, setImages] = useState<PickedImage[]>([]);
   const [rejection, setRejection] = useState<ImageRejection | null>(null);
-
-  const upload = useMutation({
-    mutationFn: async ({ file, contentType }: UploadJob) => {
-      const result = await requestMomentImageUploadAction({ contentType, size: file.size });
-      if (!result.ok) throw new Error(result.code);
-      await momentsApi.uploadImage(result.data, file);
-      return result.data.uploadId;
-    },
-  });
-
-  // Free the preview memory if the screen goes away mid-way.
-  const imagesRef = useRef(images);
-  useEffect(() => {
-    imagesRef.current = images;
-  }, [images]);
-  useEffect(() => () => imagesRef.current.forEach((i) => URL.revokeObjectURL(i.previewUrl)), []);
+  // The File objects live outside state: they never affect what's drawn, and retry needs them.
+  const jobs = useRef(new Map<string, UploadJob>());
 
   const update = (localId: string, patch: Partial<PickedImage>) =>
     setImages((list) => list.map((img) => (img.localId === localId ? { ...img, ...patch } : img)));
+
+  async function start(localId: string) {
+    const job = jobs.current.get(localId);
+    if (!job) return;
+    job.controller = new AbortController();
+    const { signal } = job.controller;
+    update(localId, { status: PickedImageStatus.Uploading, progress: 0, uploadId: null });
+
+    try {
+      const result = await requestMomentImageUploadAction({
+        contentType: job.contentType,
+        size: job.file.size,
+      });
+      if (!result.ok) throw new Error(result.code);
+      await momentsApi.uploadImage(result.data, job.file, {
+        signal,
+        onProgress: (progress) => update(localId, { progress }),
+      });
+      update(localId, {
+        status: PickedImageStatus.Ready,
+        progress: 100,
+        uploadId: result.data.uploadId,
+      });
+    } catch {
+      if (!signal.aborted) update(localId, { status: PickedImageStatus.Failed });
+    }
+  }
 
   function add(files: FileList | null) {
     if (!files) return;
@@ -62,21 +77,29 @@ export function useMomentImagePicker() {
         continue;
       }
 
-      const image: PickedImage = {
-        localId: crypto.randomUUID(),
-        previewUrl: URL.createObjectURL(file),
-        status: PickedImageStatus.Uploading,
-        uploadId: null,
-      };
-      setImages((list) => [...list, image]);
-      upload.mutateAsync({ file, contentType: type.data }).then(
-        (uploadId) => update(image.localId, { status: PickedImageStatus.Ready, uploadId }),
-        () => update(image.localId, { status: PickedImageStatus.Failed }),
-      );
+      const localId = crypto.randomUUID();
+      jobs.current.set(localId, {
+        file,
+        contentType: type.data,
+        controller: new AbortController(),
+      });
+      setImages((list) => [
+        ...list,
+        {
+          localId,
+          previewUrl: URL.createObjectURL(file),
+          status: PickedImageStatus.Uploading,
+          progress: 0,
+          uploadId: null,
+        },
+      ]);
+      void start(localId);
     }
   }
 
   function remove(localId: string) {
+    jobs.current.get(localId)?.controller.abort();
+    jobs.current.delete(localId);
     setImages((list) => {
       const gone = list.find((i) => i.localId === localId);
       if (gone) URL.revokeObjectURL(gone.previewUrl);
@@ -85,10 +108,28 @@ export function useMomentImagePicker() {
   }
 
   function reset() {
+    jobs.current.forEach((job) => job.controller.abort());
+    jobs.current.clear();
     images.forEach((i) => URL.revokeObjectURL(i.previewUrl));
     setImages([]);
     setRejection(null);
   }
+
+  // On unmount: stop uploads and free preview memory.
+  const imagesRef = useRef(images);
+  useEffect(() => {
+    imagesRef.current = images;
+  }, [images]);
+  useEffect(() => {
+    const pending = jobs.current;
+    return () => {
+      pending.forEach((job) => job.controller.abort());
+      imagesRef.current.forEach((i) => URL.revokeObjectURL(i.previewUrl));
+    };
+  }, []);
+
+  const active = images.filter((i) => i.status !== PickedImageStatus.Failed);
+  const uploading = images.filter((i) => i.status === PickedImageStatus.Uploading);
 
   return {
     images,
@@ -96,8 +137,14 @@ export function useMomentImagePicker() {
     add,
     remove,
     reset,
+    retry: (localId: string) => void start(localId),
     isFull: images.length >= MOMENT_MAX_IMAGES,
-    isUploading: images.some((i) => i.status === PickedImageStatus.Uploading),
+    isUploading: uploading.length > 0,
+    uploadingCount: uploading.length,
+    /** Average progress of the photos that haven't failed. */
+    overallProgress: active.length
+      ? Math.round(active.reduce((sum, i) => sum + i.progress, 0) / active.length)
+      : 0,
     uploadIds: images.flatMap((i) =>
       i.status === PickedImageStatus.Ready && i.uploadId ? [i.uploadId] : [],
     ),

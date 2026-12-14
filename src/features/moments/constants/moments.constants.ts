@@ -1,4 +1,4 @@
-import type { MomentFeedFilter } from '../enums/moment.enums';
+import { MomentFeedFilter } from '../enums/moment.enums';
 
 /** Must match the check constraint and moment_create in SQL. */
 export const MOMENT_MAX_LENGTH = 2000;
@@ -50,3 +50,16 @@ export const MOMENT_IMAGE_EXTENSIONS = {
 export const MOMENT_STORAGE_PREFIX = 'moments';
 
 export const MOMENT_UPLOAD_RULES = ['too_many_pending'] as const;
+
+export const MOMENT_FEED_TABS = [
+  MomentFeedFilter.Everyone,
+  MomentFeedFilter.MyTeams,
+  MomentFeedFilter.Kudos,
+  MomentFeedFilter.Announcements,
+] as const;
+
+/** URL search params for the feed: /moments?tab=kudos&topic=launch */
+export const MOMENT_PARAMS = { tab: 'tab', topic: 'topic' } as const;
+
+/** A #topic inside post text. Mirrors moment_extract_topics in SQL. */
+export const MOMENT_TOPIC_IN_TEXT = /((?<=^|\s)#[A-Za-z0-9_]{1,40})/g;

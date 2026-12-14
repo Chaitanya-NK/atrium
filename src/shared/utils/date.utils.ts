@@ -47,3 +47,10 @@ export function localDateFromDateOnly(value: string): Date {
     Number(value.slice(8, 10)),
   );
 }
+
+/** 'YYYY-MM-DD' plus n days, as 'YYYY-MM-DD'. Pure calendar arithmetic, no time zones involved. */
+export function addDaysToDateOnly(value: string, days: number): string {
+  const date = parseDateOnly(value);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}

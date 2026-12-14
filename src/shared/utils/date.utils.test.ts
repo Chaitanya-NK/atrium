@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  addDaysToDateOnly,
   currentYearIn,
   fromDateOnly,
   localDateFromDateOnly,
@@ -41,5 +42,12 @@ describe('localDateFromDateOnly', () => {
   it('keeps the calendar day in local time', () => {
     const d = localDateFromDateOnly('2026-12-25');
     expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 11, 25]);
+  });
+});
+
+describe('addDaysToDateOnly', () => {
+  it('crosses month and year boundaries', () => {
+    expect(addDaysToDateOnly('2026-12-31', 1)).toBe('2027-01-01');
+    expect(addDaysToDateOnly('2028-02-28', 1)).toBe('2028-02-29');
   });
 });

@@ -4,7 +4,7 @@ import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
-import { Button, Textarea } from '@kineticui/ui';
+import { Button, Textarea, Progress } from '@kineticui/ui';
 import { ImageIcon } from '@kineticui/icons';
 import {
   MOMENT_IMAGE_MAX_MB,
@@ -62,7 +62,16 @@ export function MomentComposer() {
         placeholder={t('placeholder')}
       />
 
-      <PickedImageGrid images={picker.images} onRemove={picker.remove} />
+      <PickedImageGrid images={picker.images} onRemove={picker.remove} onRetry={picker.retry} />
+
+      {picker.isUploading ? (
+        <Progress
+          size="sm"
+          value={picker.overallProgress}
+          showValue
+          label={t('images.uploading', { count: picker.uploadingCount })}
+        />
+      ) : null}
 
       {picker.rejection ? (
         <p className="text-danger text-xs">
@@ -103,7 +112,7 @@ export function MomentComposer() {
           disabled={nothingToPost || picker.isUploading}
           loading={create.isPending}
         >
-          {t('post')}
+          {picker.isUploading ? t('images.waiting') : t('post')}
         </Button>
       </div>
     </form>
