@@ -322,5 +322,59 @@
       "next": "Next photo",
       "position": "{current} / {total}"
     }
+  },
+  "access": {
+    "title": "Roles & access",
+    "subtitle": "Who can do what in Atrium.",
+    "tabs": {
+      "people": "People",
+      "permissions": "Permissions",
+      "activity": "Activity"
+    },
+    "roles": {
+      "employee": "Employee",
+      "manager": "Manager",
+      "hr": "HR",
+      "ceo": "CEO",
+      "admin": "Admin",
+      "it": "IT",
+      "finance": "Finance"
+    },
+    "scopes": {
+      "own": "Own",
+      "team": "Team",
+      "department": "Dept",
+      "all": "All"
+    },
+    "search": "Search by name, email or code…",
+    "editRoles": "Edit roles",
+    "readOnly": "You can view roles but not change them.",
+    "noPeople": "No one matches that search.",
+    "holders": "{count, plural, one {# person} other {# people}}",
+    "permission": "Permission",
+    "dialog": {
+      "title": "Roles for {name}",
+      "baseRole": "Everyone has this role.",
+      "ownAdmin": "You can't remove your own admin role.",
+      "save": "Save",
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "not_found": "This person no longer exists.",
+      "unknown_role": "One of those roles doesn't exist.",
+      "employee_required": "Everyone must keep the Employee role.",
+      "own_admin": "You can't remove your own admin role.",
+      "last_admin": "This is the last admin. Make someone else admin first.",
+      "generic": "Couldn't save the roles. Try again."
+    },
+    "activity": {
+      "entry": "<b>{actor}</b> changed roles for <b>{target}</b>",
+      "added": "Added",
+      "removed": "Removed",
+      "someone": "Someone",
+      "empty": "No role changes yet."
+    },
+    "errorTitle": "Couldn't load roles",
+    "errorDescription": "Check your connection and try again."
   }
 }

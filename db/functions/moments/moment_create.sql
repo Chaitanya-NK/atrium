@@ -31,7 +31,7 @@ begin
   v_kind := p_kind::moment_kind;
 
   if v_kind = 'announcement' then
-    perform app_require_permission(p_actor_id, 'moment.announcement.create');
+    perform app_require_scope_all(p_actor_id, 'moment.announcement.create');
   end if;
 
   if v_kind = 'kudos' then

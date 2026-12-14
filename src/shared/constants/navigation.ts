@@ -20,7 +20,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'moments', href: ROUTES.moments, section: 'workspace', roles: [] },
   { key: 'leaves', href: ROUTES.leaves, section: 'me', roles: [] },
   { key: 'holidays', href: ROUTES.holidays, section: 'me', roles: [] },
-  { key: 'roles', href: ROUTES.roles, section: 'admin', roles: [RoleKey.Admin] },
+  { key: 'roles', href: ROUTES.roles, section: 'admin', roles: [RoleKey.Admin, RoleKey.Hr] },
   {
     key: 'approvals',
     href: ROUTES.approvals,
