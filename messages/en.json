@@ -205,6 +205,17 @@
     "loadMore": "Load more",
     "empty": "Nothing here yet. Be the first to share something.",
     "errorTitle": "Couldn't load Moments",
-    "errorDescription": "Check your connection and try again."
+    "errorDescription": "Check your connection and try again.",
+    "images": {
+      "add": "Add photos",
+      "remove": "Remove photo",
+      "failed": "Upload failed",
+      "alt": "Photo {index} from {name}",
+      "rejections": {
+        "too_many": "You can add up to {max} photos.",
+        "wrong_type": "Only JPEG, PNG or WebP images.",
+        "too_large": "Each photo must be {size} MB or smaller."
+      }
+    }
   }
 }

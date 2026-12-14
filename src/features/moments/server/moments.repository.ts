@@ -1,23 +1,51 @@
 import 'server-only';
-import { callFn, execFn } from '@/server/db/call';
-import { MOMENT_PAGE_SIZE } from '../constants/moments.constants';
+import { randomUUID } from 'node:crypto';
+import { callFn } from '@/server/db/call';
+import { storage } from '@/server/storage/s3';
+import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
+import { todayIn } from '@/shared/utils/date.utils';
 import {
-  CreatedMomentRowSchema,
+  MOMENT_IMAGE_EXTENSIONS,
+  MOMENT_IMAGE_MAX_BYTES,
+  MOMENT_PAGE_SIZE,
+  MOMENT_STORAGE_PREFIX,
+} from '../constants/moments.constants';
+import type { MomentFeedFilter } from '../enums/moment.enums';
+import {
+  CelebrationRowSchema,
+  CompanyValueSchema,
+  DeletedKeyRowSchema,
+  IdRowSchema,
   LikeResultRowSchema,
   MomentRowSchema,
+  TrendingRowSchema,
+  type CompanyValue,
+  type CreateMomentInput,
   type MomentCursor,
   type MomentFeedPage,
+  type MomentImageType,
+  type MomentRail,
+  type MomentUploadTarget,
 } from '../schemas/moment.schema';
 
 export const momentsRepository = {
-  async listFeed(actorId: string, cursor: MomentCursor | null): Promise<MomentFeedPage> {
-    // Ask for one extra row: if it comes back, there is another page.
+  async listFeed(
+    actorId: string,
+    filter: MomentFeedFilter,
+    topic: string | null,
+    cursor: MomentCursor | null,
+  ): Promise<MomentFeedPage> {
     const rows = await callFn(
       'moment_list_feed',
-      [actorId, cursor?.createdAt ?? null, cursor?.id ?? null, MOMENT_PAGE_SIZE + 1],
+      [actorId, filter, topic, cursor?.createdAt ?? null, cursor?.id ?? null, MOMENT_PAGE_SIZE + 1],
       MomentRowSchema,
     );
-    const items = rows.slice(0, MOMENT_PAGE_SIZE);
+    const items = await Promise.all(
+      rows.slice(0, MOMENT_PAGE_SIZE).map(async ({ imageKeys, ...moment }) => ({
+        ...moment,
+        images: await Promise.all(imageKeys.map((key) => storage.signedUrl(key))),
+      })),
+    );
     const last = items.at(-1);
     return {
       items,
@@ -26,8 +54,44 @@ export const momentsRepository = {
     };
   },
 
-  async create(actorId: string, body: string): Promise<{ id: string }> {
-    const [row] = await callFn('moment_create', [actorId, body], CreatedMomentRowSchema);
+  async getRail(actorId: string): Promise<MomentRail> {
+    const [celebrations, trending] = await Promise.all([
+      callFn('moment_list_celebrations', [actorId, todayIn(APP_TIME_ZONE)], CelebrationRowSchema),
+      callFn('moment_list_trending_topics', [actorId], TrendingRowSchema),
+    ]);
+    return { celebrations, trending };
+  },
+
+  listValues(actorId: string): Promise<CompanyValue[]> {
+    return callFn('moment_list_values', [actorId], CompanyValueSchema);
+  },
+
+  async requestImageUpload(
+    actorId: string,
+    contentType: MomentImageType,
+  ): Promise<MomentUploadTarget> {
+    // Never use the user's file name: it may contain paths, odd characters or personal details.
+    const key = `${MOMENT_STORAGE_PREFIX}/${randomUUID()}.${MOMENT_IMAGE_EXTENSIONS[contentType]}`;
+    const [row] = await callFn('upload_create', [actorId, key, contentType], IdRowSchema);
+    if (!row) throw new Error('upload_create returned no row');
+    const target = await storage.createUpload(key, contentType, MOMENT_IMAGE_MAX_BYTES);
+    return { uploadId: row.id, ...target };
+  },
+
+  async create(actorId: string, input: CreateMomentInput): Promise<{ id: string }> {
+    const [row] = await callFn(
+      'moment_create',
+      [
+        actorId,
+        input.kind,
+        input.body,
+        input.uploadIds,
+        input.taggedIds,
+        input.kudosToId,
+        input.kudosValue,
+      ],
+      IdRowSchema,
+    );
     if (!row) throw new Error('moment_create returned no row');
     return row;
   },
@@ -38,7 +102,11 @@ export const momentsRepository = {
     return row;
   },
 
-  remove(actorId: string, momentId: string): Promise<void> {
-    return execFn('moment_delete', [actorId, momentId]);
+  async remove(actorId: string, momentId: string): Promise<void> {
+    const rows = await callFn('moment_delete', [actorId, momentId], DeletedKeyRowSchema);
+    await storage.remove(rows.map((r) => r.storage_key)).catch((error: unknown) => {
+      // The post is already gone; a leftover file is harmless and will be cleaned up later.
+      console.error('Failed to delete moment images from storage', error);
+    });
   },
 };

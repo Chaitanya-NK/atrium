@@ -9,6 +9,7 @@ import { HeartIcon, TrashIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
 import { useDeleteMoment, useToggleMomentLike } from '../hooks/use-moment-mutations';
 import type { Moment } from '../schemas/moment.schema';
+import Image from 'next/image';
 
 interface MomentCardProps {
   moment: Moment;
@@ -50,7 +51,35 @@ export function MomentCard({ moment, now }: MomentCardProps) {
         ) : null}
       </header>
 
-      <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{moment.body}</p>
+      {moment.body ? (
+        <p className="text-sm leading-relaxed break-words whitespace-pre-wrap">{moment.body}</p>
+      ) : null}
+
+      {moment.images.length > 0 ? (
+        <div className={cn('grid gap-2', moment.images.length > 1 && 'grid-cols-2')}>
+          {moment.images.map((src, index) => (
+            <a
+              key={src}
+              href={src}
+              target="_blank"
+              rel="noreferrer"
+              className={cn(
+                'bg-surface-raised relative overflow-hidden rounded-xl',
+                moment.images.length === 1 ? 'aspect-video' : 'aspect-square',
+              )}
+            >
+              <Image
+                src={src}
+                alt={t('images.alt', { index: index + 1, name: moment.authorName })}
+                fill
+                unoptimized
+                sizes="(min-width: 768px) 336px, 50vw"
+                className="object-cover"
+              />
+            </a>
+          ))}
+        </div>
+      ) : null}
 
       {confirming ? (
         <div className="bg-surface-raised flex items-center gap-2 rounded-xl p-3 text-sm">

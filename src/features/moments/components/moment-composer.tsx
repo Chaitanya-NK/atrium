@@ -1,24 +1,53 @@
 'use client';
 
+import { useRef } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import { Button, Textarea } from '@kineticui/ui';
-import { MOMENT_MAX_LENGTH } from '../constants/moments.constants';
+import { ImageIcon } from '@kineticui/icons';
+import {
+  MOMENT_IMAGE_MAX_MB,
+  MOMENT_IMAGE_TYPES,
+  MOMENT_MAX_IMAGES,
+  MOMENT_MAX_LENGTH,
+} from '../constants/moments.constants';
+import { useMomentImagePicker } from '../hooks/use-moment-image-picker';
 import { useCreateMoment } from '../hooks/use-moment-mutations';
-import { CreateMomentSchema, type CreateMomentInput } from '../schemas/moment.schema';
+import { MomentBodySchema, type MomentBodyInput } from '../schemas/moment.schema';
+import { PickedImageGrid } from './picked-image-grid';
+import { MomentKind } from '../enums/moment.enums';
 
 export function MomentComposer() {
   const t = useTranslations('moments');
   const create = useCreateMoment();
-  const form = useForm<CreateMomentInput>({
-    resolver: zodResolver(CreateMomentSchema),
+  const picker = useMomentImagePicker();
+  const fileInput = useRef<HTMLInputElement>(null);
+  const form = useForm<MomentBodyInput>({
+    resolver: zodResolver(MomentBodySchema),
     defaultValues: { body: '' },
   });
   const body = useWatch({ control: form.control, name: 'body' });
 
+  const nothingToPost = body.trim() === '' && picker.uploadIds.length === 0;
+
   const onSubmit = form.handleSubmit((values) =>
-    create.mutate(values, { onSuccess: () => form.reset() }),
+    create.mutate(
+      {
+        kind: MomentKind.Post,
+        body: values.body,
+        uploadIds: picker.uploadIds,
+        taggedIds: [],
+        kudosToId: null,
+        kudosValue: null,
+      },
+      {
+        onSuccess: () => {
+          form.reset();
+          picker.reset();
+        },
+      },
+    ),
   );
 
   return (
@@ -32,7 +61,38 @@ export function MomentComposer() {
         maxLength={MOMENT_MAX_LENGTH}
         placeholder={t('placeholder')}
       />
+
+      <PickedImageGrid images={picker.images} onRemove={picker.remove} />
+
+      {picker.rejection ? (
+        <p className="text-danger text-xs">
+          {t(`images.rejections.${picker.rejection}`, {
+            max: MOMENT_MAX_IMAGES,
+            size: MOMENT_IMAGE_MAX_MB,
+          })}
+        </p>
+      ) : null}
+
       <div className="flex items-center gap-3">
+        <input
+          ref={fileInput}
+          type="file"
+          accept={MOMENT_IMAGE_TYPES.join(',')}
+          multiple
+          hidden
+          onChange={(event) => {
+            picker.add(event.target.files);
+            event.target.value = ''; // so picking the same file again still triggers onChange
+          }}
+        />
+        <button
+          type="button"
+          disabled={picker.isFull}
+          onClick={() => fileInput.current?.click()}
+          className="text-muted hover:bg-surface-raised hover:text-foreground flex items-center gap-1.5 rounded-lg px-2 py-1 text-sm disabled:opacity-40"
+        >
+          <ImageIcon size={16} /> {t('images.add')}
+        </button>
         <span className="text-subtle font-mono text-xs">
           {t('count', { count: body.length, max: MOMENT_MAX_LENGTH })}
         </span>
@@ -40,7 +100,7 @@ export function MomentComposer() {
         <Button
           type="submit"
           className="ml-auto"
-          disabled={body.trim() === ''}
+          disabled={nothingToPost || picker.isUploading}
           loading={create.isPending}
         >
           {t('post')}

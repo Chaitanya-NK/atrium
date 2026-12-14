@@ -5,7 +5,7 @@ import { getDb } from './client';
 const db = await getDb();
 
 /** Values we allow as stored-function arguments. */
-export type FnArg = string | number | boolean | null | Date;
+export type FnArg = string | number | boolean | null | Date | string[];
 
 const FUNCTION_NAME = /^[a-z][a-z0-9_]*$/;
 

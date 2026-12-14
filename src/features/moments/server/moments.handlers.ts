@@ -8,6 +8,16 @@ export const getFeedHandler = createHandler({
   run: ({ session, query }) =>
     momentsRepository.listFeed(
       session.userId,
+      query.filter,
+      query.topic ?? null,
       query.before && query.beforeId ? { createdAt: query.before, id: query.beforeId } : null,
     ),
+});
+
+export const getRailHandler = createHandler({
+  run: ({ session }) => momentsRepository.getRail(session.userId),
+});
+
+export const getValuesHandler = createHandler({
+  run: ({ session }) => momentsRepository.listValues(session.userId),
 });

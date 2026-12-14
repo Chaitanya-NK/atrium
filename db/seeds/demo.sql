@@ -176,21 +176,46 @@ cross join leave_types lt
 cross join (values (2026), (2027)) as y(year)
 where e.emp_code like 'LUM%';
 
--- 12. Moments: a few posts with likes, so the wall isn't empty.
-insert into moments (author_id, body, created_at)
-select e.id, v.body, now() - v.ago
+-- 12. Moments: posts, a kudos and an announcement, with topics, tags and likes.
+insert into moments (author_id, kind, body, kudos_to, kudos_value, created_at)
+select a.id, v.kind::moment_kind, v.body, k.id, v.kudos_value, now() - v.ago
 from (values
-  ('LUM002', 'Shipped the new onboarding flow today. Thanks to everyone who tested it over the weekend!', interval '3 hours'),
-  ('LUM005', 'Team lunch on Friday at 1 pm. Reply here if you are vegetarian.', interval '1 day'),
-  ('LUM014', 'Anyone up for badminton after work this week?', interval '2 days'),
-  ('LUM020', 'Welcome to our two new joiners in Design. Say hi when you see them!', interval '4 days')
-) as v(code, body, ago)
-join employees e on e.emp_code = v.code;
+  ('LUM002', 'post', 'Shipped the new onboarding flow today. Thanks to everyone who tested it over the weekend! #launch',
+     null, null, interval '3 hours'),
+  ('LUM003', 'kudos', 'For staying late to roll back Friday''s deploy cleanly. Zero customer impact.',
+     'LUM014', 'ownership', interval '5 hours'),
+  ('LUM005', 'announcement', 'The office closes at 4 pm on 24 Dec for the year-end party. See you there! #yearendparty',
+     null, null, interval '1 day'),
+  ('LUM005', 'post', 'Team lunch on Friday at 1 pm. Reply here if you are vegetarian. #potluck',
+     null, null, interval '1 day 2 hours'),
+  ('LUM014', 'post', 'Anyone up for badminton after work this week? #sports',
+     null, null, interval '2 days'),
+  ('LUM020', 'post', 'Welcome to our two new joiners in Design. Say hi when you see them! #newjoiner',
+     null, null, interval '4 days')
+) as v(author, kind, body, kudos_to, kudos_value, ago)
+join employees a      on a.emp_code = v.author
+left join employees k on k.emp_code = v.kudos_to;
+
+insert into moment_topics (moment_id, topic)
+select m.id, x.topic
+from moments m, moment_extract_topics(m.body) as x;
+
+insert into moment_tags (moment_id, employee_id)
+select m.id, e.id
+from moments m
+join employees e on e.emp_code in ('LUM011', 'LUM014')
+where m.body like 'Shipped%';
 
 insert into moment_likes (moment_id, employee_id)
 select m.id, e.id
 from moments m
 join employees e on e.emp_code in ('LUM003', 'LUM007', 'LUM012', 'LUM020')
 where m.body like 'Shipped%';
+
+-- 13. Celebrations: a birthday and a work anniversary today, and someone joining tomorrow.
+update employees set birth_date = (current_date - interval '32 years')::date where emp_code = 'LUM007';
+update employees set birth_date = date '1990-06-18' where emp_code in ('LUM002', 'LUM014');
+update employees set join_date  = (current_date - interval '3 years')::date where emp_code = 'LUM012';
+update employees set join_date  = current_date + 1 where emp_code = 'LUM030';
 
 commit;

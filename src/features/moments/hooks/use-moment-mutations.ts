@@ -19,7 +19,10 @@ export function useCreateMoment() {
       if (!result.ok) throw new Error(result.code);
       return result.data;
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: momentKeys.feed() }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: momentKeys.feeds() });
+      void queryClient.invalidateQueries({ queryKey: momentKeys.rail() }); // trending may change
+    },
   });
 }
 
@@ -30,7 +33,10 @@ export function useDeleteMoment() {
       const result = await deleteMomentAction({ momentId });
       if (!result.ok) throw new Error(result.code);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: momentKeys.feed() }),
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: momentKeys.feeds() });
+      void queryClient.invalidateQueries({ queryKey: momentKeys.rail() });
+    },
   });
 }
 
@@ -42,11 +48,11 @@ export function useToggleMomentLike() {
       if (!result.ok) throw new Error(result.code);
       return result.data;
     },
-    // Optimistic: flip the heart now, roll back if the server says no.
+    // Optimistic, in every cached tab: the same post can appear under Everyone and Kudos.
     onMutate: async (momentId) => {
-      await queryClient.cancelQueries({ queryKey: momentKeys.feed() });
-      const previous = queryClient.getQueryData<Feed>(momentKeys.feed());
-      queryClient.setQueryData<Feed>(momentKeys.feed(), (feed) =>
+      await queryClient.cancelQueries({ queryKey: momentKeys.feeds() });
+      const previous = queryClient.getQueriesData<Feed>({ queryKey: momentKeys.feeds() });
+      queryClient.setQueriesData<Feed>({ queryKey: momentKeys.feeds() }, (feed) =>
         feed
           ? {
               ...feed,
@@ -68,8 +74,8 @@ export function useToggleMomentLike() {
       return { previous };
     },
     onError: (_error, _momentId, context) => {
-      if (context?.previous) queryClient.setQueryData(momentKeys.feed(), context.previous);
+      context?.previous.forEach(([key, data]) => queryClient.setQueryData(key, data));
     },
-    onSettled: () => queryClient.invalidateQueries({ queryKey: momentKeys.feed() }),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: momentKeys.feeds() }),
   });
 }

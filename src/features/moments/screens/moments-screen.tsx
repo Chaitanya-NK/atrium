@@ -6,6 +6,7 @@ import { SparkleIcon } from '@kineticui/icons';
 import { MomentCard } from '../components/moment-card';
 import { MomentComposer } from '../components/moment-composer';
 import { useMomentFeed } from '../hooks/use-moment-feed';
+import { MomentFeedFilter } from '../enums/moment.enums';
 
 interface MomentsScreenProps {
   /** ISO timestamp from the server; used for "3 hours ago". */
@@ -14,7 +15,7 @@ interface MomentsScreenProps {
 
 export function MomentsScreen({ now }: MomentsScreenProps) {
   const t = useTranslations('moments');
-  const feed = useMomentFeed();
+  const feed = useMomentFeed(MomentFeedFilter.Everyone, null);
   const nowDate = new Date(now);
   const moments = feed.data?.pages.flatMap((page) => page.items) ?? [];
 
