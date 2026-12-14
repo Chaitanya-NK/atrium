@@ -1,5 +1,10 @@
 import 'server-only';
-import { DeleteObjectsCommand, GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
+import {
+  DeleteObjectsCommand,
+  GetObjectCommand,
+  ListObjectsV2Command,
+  S3Client,
+} from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { awsClientConfig } from '@/config/aws';
@@ -35,13 +40,29 @@ export const storage = {
     });
   },
 
-  async remove(keys: string[]): Promise<void> {
-    if (keys.length === 0) return;
-    await s3.send(
+  /** Deletes files (up to 1,000 per call). Returns the keys S3 could not delete. */
+  async remove(keys: string[]): Promise<string[]> {
+    if (keys.length === 0) return [];
+    const result = await s3.send(
       new DeleteObjectsCommand({
         Bucket: env.ATRIUM_S3_BUCKET,
-        Delete: { Objects: keys.map((Key) => ({ Key })) },
+        Delete: { Objects: keys.map((Key) => ({ Key })), Quiet: true },
       }),
     );
+    return (result.Errors ?? []).flatMap((error) => (error.Key ? [error.Key] : []));
+  },
+
+  /** Every file in the bucket older than `olderThan`, page by page. */
+  async *listOlderThan(olderThan: Date): AsyncGenerator<string[]> {
+    let token: string | undefined;
+    do {
+      const page = await s3.send(
+        new ListObjectsV2Command({ Bucket: env.ATRIUM_S3_BUCKET, ContinuationToken: token }),
+      );
+      yield (page.Contents ?? []).flatMap((o) =>
+        o.Key && o.LastModified && o.LastModified < olderThan ? [o.Key] : [],
+      );
+      token = page.IsTruncated ? page.NextContinuationToken : undefined;
+    } while (token);
   },
 };

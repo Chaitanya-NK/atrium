@@ -24,7 +24,8 @@
     "user:login": "tsx --conditions=react-server --env-file=.env.local scripts/try-login.ts",
     "db:seed": "docker compose -f docker/compose.yml exec -T db psql -U atrium -f - < db/seeds/demo.sql",
     "test": "vitest run --project unit",
-    "test:db": "vitest run --project db"
+    "test:db": "vitest run --project db",
+    "jobs:cleanup-uploads": "tsx --conditions=react-server --env-file=.env.local scripts/cleanup-uploads.ts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1189.0",
