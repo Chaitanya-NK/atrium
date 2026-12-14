@@ -2,8 +2,6 @@ import 'server-only';
 import { z } from 'zod';
 import { getDb } from './client';
 
-const db = await getDb();
-
 /** Values we allow as stored-function arguments. */
 export type FnArg = string | number | boolean | null | Date | string[];
 
@@ -18,6 +16,8 @@ export async function callFn<TRow extends z.ZodType>(
   args: readonly FnArg[],
   rowSchema: TRow,
 ): Promise<z.infer<TRow>[]> {
+  const db = await getDb();
+
   if (!FUNCTION_NAME.test(name)) throw new Error(`Invalid function name: ${name}`);
   const placeholders = args.map((_, i) => `$${i + 1}`).join(', ');
   const rows = await db.unsafe(`select * from ${name}(${placeholders})`, [...args]);
