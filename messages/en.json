@@ -68,5 +68,36 @@
       "notFoundTitle": "Person not found",
       "notFoundDescription": "They may have left, or the link is wrong."
     }
+  },
+  "leave": {
+    "title": "Leaves",
+    "description": "Your balances, requests and holidays.",
+    "apply": "Apply for leave",
+    "yearPicker": "Choose year",
+    "balance": {
+      "available": "available",
+      "used": "{days} used",
+      "pending": "{days} pending",
+      "of": "of {total}"
+    },
+    "requests": {
+      "title": "Your requests",
+      "empty": "No leave requests in {year}.",
+      "days": "{days, plural, one {# day} other {# days}}",
+      "approver": "Approver: {name}"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "cancelled": "Cancelled"
+    },
+    "holidays": {
+      "title": "Upcoming holidays",
+      "optional": "Optional",
+      "empty": "No upcoming holidays."
+    },
+    "errorTitle": "Couldn't load your leave",
+    "errorDescription": "Check your connection and try again."
   }
 }

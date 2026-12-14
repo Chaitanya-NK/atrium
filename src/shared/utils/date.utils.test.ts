@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseDateOnly } from './date.utils';
+import { currentYearIn, parseDateOnly, todayIn } from './date.utils';
 
 describe('parseDateOnly', () => {
   it('keeps the calendar day in UTC', () => {
@@ -7,5 +7,19 @@ describe('parseDateOnly', () => {
     expect(date.getUTCFullYear()).toBe(2021);
     expect(date.getUTCMonth()).toBe(1); // months start at 0, so 1 = February
     expect(date.getUTCDate()).toBe(10);
+  });
+});
+
+describe('todayIn', () => {
+  // 31 Dec 2026, 20:00 UTC is already 1 Jan 2027, 01:30 in India.
+  const newYearsEveUtc = new Date('2026-12-31T20:00:00Z');
+
+  it('uses the given time zone, not the server one', () => {
+    expect(todayIn('Asia/Kolkata', newYearsEveUtc)).toBe('2027-01-01');
+    expect(todayIn('UTC', newYearsEveUtc)).toBe('2026-12-31');
+  });
+
+  it('gives the year in that time zone', () => {
+    expect(currentYearIn('Asia/Kolkata', newYearsEveUtc)).toBe(2027);
   });
 });
