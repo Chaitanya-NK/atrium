@@ -3,6 +3,12 @@
 \set ON_ERROR_STOP on
 begin;
 
+-- Your own login row. Locally it already exists (npm run user:create sets the password);
+-- in CI this creates it so LUM031 can be attached.
+insert into users (email, name, status)
+values ('chaitanya.nk2002@gmail.com', 'Chaitanya', 'active')
+on conflict (email) do nothing;
+
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
 update departments set head_id = null;

@@ -15,6 +15,16 @@ export type AppSecrets = z.infer<typeof SecretsSchema>;
 let cached: Promise<AppSecrets> | undefined;
 
 async function load(): Promise<AppSecrets> {
+  if (env.ATRIUM_SECRET_SOURCE === 'env') {
+    // Never in the app: a misconfigured server must not quietly fall back to plain env vars.
+    if (env.NODE_ENV !== 'test')
+      throw new Error('ATRIUM_SECRET_SOURCE=env is only allowed in tests');
+    return SecretsSchema.parse({
+      DATABASE_URL: process.env.DATABASE_URL,
+      APP_DATABASE_URL: process.env.APP_DATABASE_URL,
+    });
+  }
+
   try {
     const client = new SecretsManagerClient(awsClientConfig());
     const result = await client.send(new GetSecretValueCommand({ SecretId: env.ATRIUM_SECRET_ID }));

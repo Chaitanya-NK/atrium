@@ -1,0 +1,73 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_requests:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: atrium
+          POSTGRES_PASSWORD: atrium
+          POSTGRES_DB: atrium
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U atrium"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # A throwaway database that only exists for this run: these are not real secrets.
+      ATRIUM_SECRET_SOURCE: env
+      DATABASE_URL: postgres://atrium:atrium@localhost:5432/atrium
+      APP_DATABASE_URL: postgres://atrium_app:atrium_app@localhost:5432/atrium
+      ATRIUM_SECRET_ID: ci-unused
+      ATRIUM_AWS_REGION: ap-south-1
+      ATRIUM_S3_BUCKET: ci-unused
+      PGHOST: localhost
+      PGUSER: atrium
+      PGPASSWORD: atrium
+      PGDATABASE: atrium
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Typecheck
+        run: npm run typecheck
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Database (migrate, app role, demo seed)
+        run: |
+          NODE_ENV=test npx tsx --conditions=react-server scripts/migrate.ts
+          psql -v ON_ERROR_STOP=1 -f db/seeds/dev_roles.sql
+          psql -v ON_ERROR_STOP=1 -f db/seeds/demo.sql
+
+      - name: Permission tests
+        run: npm run test:db
+
+      - name: Build
+        run: npm run build
