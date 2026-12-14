@@ -176,5 +176,19 @@
         "server_error": "Something went wrong. Try again."
       }
     }
+  },
+  "holidays": {
+    "title": "Holidays",
+    "subtitle": "Company holidays and your leave, month by month.",
+    "legend": {
+      "holiday": "Holiday",
+      "approved": "Approved leave",
+      "pending": "Pending leave"
+    },
+    "pendingTitle": "{type} (pending)",
+    "yearList": "Holidays in {year}",
+    "none": "No holidays this year.",
+    "errorTitle": "Couldn't load the calendar",
+    "errorDescription": "Check your connection and try again."
   }
 }

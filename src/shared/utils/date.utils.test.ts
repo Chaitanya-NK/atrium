@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { currentYearIn, fromDateOnly, parseDateOnly, toDateOnly, todayIn } from './date.utils';
+import {
+  currentYearIn,
+  fromDateOnly,
+  localDateFromDateOnly,
+  parseDateOnly,
+  toDateOnly,
+  todayIn,
+} from './date.utils';
 
 describe('parseDateOnly', () => {
   it('keeps the calendar day in UTC', () => {
@@ -27,5 +34,12 @@ describe('todayIn', () => {
 describe('toDateOnly / fromDateOnly', () => {
   it('round-trips a calendar date', () => {
     expect(toDateOnly(fromDateOnly('2027-01-25'))).toBe('2027-01-25');
+  });
+});
+
+describe('localDateFromDateOnly', () => {
+  it('keeps the calendar day in local time', () => {
+    const d = localDateFromDateOnly('2026-12-25');
+    expect([d.getFullYear(), d.getMonth(), d.getDate()]).toEqual([2026, 11, 25]);
   });
 });

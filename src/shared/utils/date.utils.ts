@@ -34,3 +34,16 @@ export function fromDateOnly(value: string): Date {
   const [year = 0, month = 1, day = 1] = value.split('-').map(Number);
   return new Date(year, month - 1, day);
 }
+
+/**
+ * 'YYYY-MM-DD' → Date at LOCAL midnight.
+ * Only for components that read local date parts (getDate/getMonth), like Kinetic's MonthCalendar.
+ * For formatting with Intl, keep using parseDateOnly + DATE_ONLY_TIME_ZONE.
+ */
+export function localDateFromDateOnly(value: string): Date {
+  return new Date(
+    Number(value.slice(0, 4)),
+    Number(value.slice(5, 7)) - 1,
+    Number(value.slice(8, 10)),
+  );
+}
