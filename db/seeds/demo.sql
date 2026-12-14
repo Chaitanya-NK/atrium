@@ -176,4 +176,21 @@ cross join leave_types lt
 cross join (values (2026), (2027)) as y(year)
 where e.emp_code like 'LUM%';
 
+-- 12. Moments: a few posts with likes, so the wall isn't empty.
+insert into moments (author_id, body, created_at)
+select e.id, v.body, now() - v.ago
+from (values
+  ('LUM002', 'Shipped the new onboarding flow today. Thanks to everyone who tested it over the weekend!', interval '3 hours'),
+  ('LUM005', 'Team lunch on Friday at 1 pm. Reply here if you are vegetarian.', interval '1 day'),
+  ('LUM014', 'Anyone up for badminton after work this week?', interval '2 days'),
+  ('LUM020', 'Welcome to our two new joiners in Design. Say hi when you see them!', interval '4 days')
+) as v(code, body, ago)
+join employees e on e.emp_code = v.code;
+
+insert into moment_likes (moment_id, employee_id)
+select m.id, e.id
+from moments m
+join employees e on e.emp_code in ('LUM003', 'LUM007', 'LUM012', 'LUM020')
+where m.body like 'Shipped%';
+
 commit;

@@ -190,5 +190,21 @@
     "none": "No holidays this year.",
     "errorTitle": "Couldn't load the calendar",
     "errorDescription": "Check your connection and try again."
+  },
+  "moments": {
+    "title": "Moments",
+    "subtitle": "Wins, news and small things worth sharing.",
+    "placeholder": "Share something with everyone…",
+    "post": "Post",
+    "count": "{count} / {max}",
+    "postFailed": "Couldn't post that. Try again.",
+    "like": "Like",
+    "delete": "Delete",
+    "confirmDelete": "Delete this post?",
+    "cancel": "Cancel",
+    "loadMore": "Load more",
+    "empty": "Nothing here yet. Be the first to share something.",
+    "errorTitle": "Couldn't load Moments",
+    "errorDescription": "Check your connection and try again."
   }
 }
