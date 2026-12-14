@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import postgres from 'postgres';
+import { getSecrets } from '@/config/secrets';
 
 const MIGRATIONS_DIR = path.join(process.cwd(), 'db', 'migrations');
 const FUNCTIONS_DIR = path.join(process.cwd(), 'db', 'functions');
@@ -18,10 +19,9 @@ async function listSqlFiles(dir: string): Promise<string[]> {
 }
 
 async function main(): Promise<void> {
-  const url = process.env.DATABASE_URL;
-  if (!url) throw new Error('DATABASE_URL is not set');
+  const { DATABASE_URL } = await getSecrets();
 
-  const sql = postgres(url, { max: 1, onnotice: () => {} });
+  const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
 
   try {
     // 1. Migrations: each file once, in order, each in its own transaction.

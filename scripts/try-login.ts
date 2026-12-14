@@ -1,6 +1,6 @@
 import { loginWithPassword } from '@/server/auth/login';
 import { validateSessionToken } from '@/server/auth/session';
-import { db } from '@/server/db/client';
+import { getDb } from '@/server/db/client';
 
 async function main(): Promise<void> {
   const [email, password] = process.argv.slice(2);
@@ -13,7 +13,7 @@ async function main(): Promise<void> {
     const session = await validateSessionToken(result.token);
     console.log('session:', session);
   }
-  await db.end();
+  await (await getDb()).end();
 }
 
 main().catch((error: unknown) => {

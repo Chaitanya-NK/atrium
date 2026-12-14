@@ -1,6 +1,8 @@
 import 'server-only';
 import { z } from 'zod';
-import { db } from './client';
+import { getDb } from './client';
+
+const db = await getDb();
 
 /** Values we allow as stored-function arguments. */
 export type FnArg = string | number | boolean | null | Date;
