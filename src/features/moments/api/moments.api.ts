@@ -3,7 +3,7 @@ import { httpClient } from '@/shared/lib/http-client';
 import { MOMENT_ENDPOINTS } from '../constants/moments.constants';
 import type { MomentFeedFilter } from '../enums/moment.enums';
 import {
-  CompanyValueSchema,
+  ComposerOptionsSchema,
   MomentFeedPageSchema,
   MomentRailSchema,
   type MomentCursor,
@@ -25,7 +25,7 @@ export const momentsApi = {
 
   getRail: () => httpClient.get(MOMENT_ENDPOINTS.rail, {}, MomentRailSchema),
 
-  getValues: () => httpClient.get(MOMENT_ENDPOINTS.values, {}, z.array(CompanyValueSchema)),
+  getComposer: () => httpClient.get(MOMENT_ENDPOINTS.composer, {}, ComposerOptionsSchema),
 
   /** Sends the file straight to S3. Uses XMLHttpRequest because fetch can't report upload progress. */
   uploadImage(

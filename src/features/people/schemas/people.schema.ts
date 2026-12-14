@@ -80,3 +80,6 @@ export const ReportRowSchema = z.object({
   name: z.string(),
   title: z.string(),
 });
+
+export const PersonOptionSchema = z.object({ id: z.uuid(), name: z.string(), title: z.string() });
+export type PersonOption = z.infer<typeof PersonOptionSchema>;

@@ -18,6 +18,6 @@ export const getRailHandler = createHandler({
   run: ({ session }) => momentsRepository.getRail(session.userId),
 });
 
-export const getValuesHandler = createHandler({
-  run: ({ session }) => momentsRepository.listValues(session.userId),
+export const getComposerHandler = createHandler({
+  run: ({ session }) => momentsRepository.getComposerOptions(session.userId),
 });

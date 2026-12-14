@@ -29,3 +29,10 @@ export enum CelebrationKind {
   Anniversary = 'anniversary',
   NewJoiner = 'new_joiner',
 }
+
+export enum CropAspect {
+  Original = 'original',
+  Square = 'square',
+  Landscape = 'landscape',
+  Wide = 'wide',
+}

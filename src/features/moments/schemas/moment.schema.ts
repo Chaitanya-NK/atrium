@@ -188,3 +188,14 @@ export const DeletedKeyRowSchema = z.object({ storage_key: z.string() });
 export const LikeResultRowSchema = z
   .object({ liked: z.boolean(), like_count: z.number().int() })
   .transform((r) => ({ liked: r.liked, likeCount: r.like_count }));
+
+export const ComposerOptionsSchema = z.object({
+  me: PersonRefSchema,
+  canAnnounce: z.boolean(),
+  values: z.array(CompanyValueSchema),
+});
+export type ComposerOptions = z.infer<typeof ComposerOptionsSchema>;
+
+export const ComposerRowSchema = z
+  .object({ employee_id: z.uuid(), name: z.string(), can_announce: z.boolean() })
+  .transform((r) => ({ employeeId: r.employee_id, name: r.name, canAnnounce: r.can_announce }));

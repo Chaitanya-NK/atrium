@@ -14,6 +14,8 @@ import type { MomentFeedFilter } from '../enums/moment.enums';
 import {
   CelebrationRowSchema,
   CompanyValueSchema,
+  ComposerOptions,
+  ComposerRowSchema,
   DeletedKeyRowSchema,
   IdRowSchema,
   LikeResultRowSchema,
@@ -108,5 +110,14 @@ export const momentsRepository = {
       // The post is already gone; a leftover file is harmless and will be cleaned up later.
       console.error('Failed to delete moment images from storage', error);
     });
+  },
+
+  async getComposerOptions(actorId: string): Promise<ComposerOptions> {
+    const [[row], values] = await Promise.all([
+      callFn('moment_composer_options', [actorId], ComposerRowSchema),
+      callFn('moment_list_values', [actorId], CompanyValueSchema),
+    ]);
+    if (!row) throw new Error('moment_composer_options returned no row');
+    return { me: { id: row.employeeId, name: row.name }, canAnnounce: row.canAnnounce, values };
   },
 };

@@ -235,7 +235,8 @@
         "too_many": "You can add up to {max} photos.",
         "wrong_type": "Only JPEG, PNG or WebP images.",
         "too_large": "Each photo must be {size} MB or smaller."
-      }
+      },
+      "edit": "Edit photo"
     },
     "rail": {
       "today": "Today",
@@ -252,6 +253,32 @@
       "noTrending": "No topics yet. Add a #topic to your post.",
       "guidelinesTitle": "Community guidelines",
       "guidelines": "Posts are visible to everyone in the company. Be kind, and keep it work-appropriate."
+    },
+    "kudosPlaceholder": "for… what did they do, and why did it matter?",
+    "kudosRecipient": "Kudos to",
+    "kudosToPlaceholder": "Who are you thanking?",
+    "kudosValue": "Company value",
+    "tagPlaceholder": "Tag people…",
+    "searchPeople": "Search people…",
+    "noPeople": "No one found.",
+    "announcing": "Posting as an announcement",
+    "dropHere": "Drop photos to add them",
+    "tools": {
+      "photo": "Photo",
+      "kudos": "Kudos",
+      "tag": "Tag people",
+      "announcement": "Announcement"
+    },
+    "crop": {
+      "title": "Edit photo",
+      "aspect": "Aspect ratio",
+      "original": "Original",
+      "square": "Square",
+      "landscape": "4:3",
+      "wide": "16:9",
+      "rotate": "Rotate",
+      "cancel": "Cancel",
+      "apply": "Apply"
     }
   },
   "common": {

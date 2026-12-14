@@ -1,4 +1,4 @@
-import { MomentFeedFilter } from '../enums/moment.enums';
+import { CropAspect, MomentFeedFilter } from '../enums/moment.enums';
 
 /** Must match the check constraint and moment_create in SQL. */
 export const MOMENT_MAX_LENGTH = 2000;
@@ -14,7 +14,7 @@ export const MOMENT_TOPIC_PATTERN = /^[a-z0-9_]{1,40}$/;
 export const MOMENT_ENDPOINTS = {
   feed: '/api/v1/moments',
   rail: '/api/v1/moments/rail',
-  values: '/api/v1/moments/values',
+  composer: '/api/v1/moments/composer',
 } as const;
 
 export const momentKeys = {
@@ -23,7 +23,7 @@ export const momentKeys = {
   feed: (filter: MomentFeedFilter, topic: string | null) =>
     [...momentKeys.feeds(), filter, topic] as const,
   rail: () => [...momentKeys.all, 'rail'] as const,
-  values: () => [...momentKeys.all, 'values'] as const,
+  composer: () => [...momentKeys.all, 'composer'] as const,
 };
 
 export const MOMENT_CREATE_RULES = [
@@ -63,3 +63,15 @@ export const MOMENT_PARAMS = { tab: 'tab', topic: 'topic' } as const;
 
 /** A #topic inside post text. Mirrors moment_extract_topics in SQL. */
 export const MOMENT_TOPIC_IN_TEXT = /((?<=^|\s)#[A-Za-z0-9_]{1,40})/g;
+
+export const CROP_ASPECTS = [
+  CropAspect.Original,
+  CropAspect.Square,
+  CropAspect.Landscape,
+  CropAspect.Wide,
+] as const;
+export const CROP_ASPECT_RATIOS = {
+  [CropAspect.Square]: 1,
+  [CropAspect.Landscape]: 4 / 3,
+  [CropAspect.Wide]: 16 / 9,
+} as const;

@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { ProgressRing } from '@kineticui/ui';
-import { CheckIcon, XIcon } from '@kineticui/icons';
+import { CheckIcon, XIcon, PencilIcon } from '@kineticui/icons';
 import { PickedImageStatus } from '../enums/moment.enums';
 import type { PickedImage } from '../hooks/use-moment-image-picker';
 
@@ -10,9 +10,10 @@ interface PickedImageGridProps {
   images: PickedImage[];
   onRemove: (localId: string) => void;
   onRetry: (localId: string) => void;
+  onEdit: (localId: string) => void;
 }
 
-export function PickedImageGrid({ images, onRemove, onRetry }: PickedImageGridProps) {
+export function PickedImageGrid({ images, onRemove, onRetry, onEdit }: PickedImageGridProps) {
   const t = useTranslations('moments.images');
   if (images.length === 0) return null;
 
@@ -60,6 +61,15 @@ export function PickedImageGrid({ images, onRemove, onRetry }: PickedImageGridPr
               <CheckIcon size={12} />
             </span>
           ) : null}
+
+          <button
+            type="button"
+            aria-label={t('edit')}
+            onClick={() => onEdit(image.localId)}
+            className="absolute top-1 left-1 rounded-full bg-black/60 p-1 text-white hover:bg-black/80"
+          >
+            <PencilIcon size={12} />
+          </button>
 
           <button
             type="button"

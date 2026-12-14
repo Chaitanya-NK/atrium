@@ -3,6 +3,8 @@ import { callFn } from '@/server/db/call';
 import { PEOPLE_PAGE_SIZE } from '../constants/people.constants';
 import {
   DirectoryRowSchema,
+  PersonOption,
+  PersonOptionSchema,
   ProfileRowSchema,
   ReportRowSchema,
   type DirectoryPage,
@@ -54,5 +56,9 @@ export const peopleRepository = {
           : null,
       reports: reports.map((r) => ({ id: r.employee_id, name: r.name, title: r.title })),
     };
+  },
+
+  listOptions(actorId: string): Promise<PersonOption[]> {
+    return callFn('people_list_options', [actorId], PersonOptionSchema);
   },
 };

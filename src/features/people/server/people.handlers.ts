@@ -12,3 +12,7 @@ export const getProfileHandler = createHandler({
   params: ProfileParamsSchema,
   run: ({ session, params }) => peopleRepository.getProfile(session.userId, params.id),
 });
+
+export const getOptionsHandler = createHandler({
+  run: ({ session }) => peopleRepository.listOptions(session.userId),
+});

@@ -59,7 +59,21 @@ export function useMomentImagePicker() {
     }
   }
 
-  function add(files: FileList | null) {
+  /** Returns the image type if the file is allowed, otherwise records why not. */
+  function check(file: File): MomentImageType | null {
+    const type = MomentImageTypeSchema.safeParse(file.type);
+    if (!type.success) {
+      setRejection(ImageRejection.WrongType);
+      return null;
+    }
+    if (file.size > MOMENT_IMAGE_MAX_BYTES) {
+      setRejection(ImageRejection.TooLarge);
+      return null;
+    }
+    return type.data;
+  }
+
+  function add(files: FileList | File[] | null) {
     if (!files) return;
     setRejection(null);
     const room = MOMENT_MAX_IMAGES - images.length;
@@ -67,22 +81,10 @@ export function useMomentImagePicker() {
     if (picked.length > room) setRejection(ImageRejection.TooMany);
 
     for (const file of picked.slice(0, Math.max(room, 0))) {
-      const type = MomentImageTypeSchema.safeParse(file.type);
-      if (!type.success) {
-        setRejection(ImageRejection.WrongType);
-        continue;
-      }
-      if (file.size > MOMENT_IMAGE_MAX_BYTES) {
-        setRejection(ImageRejection.TooLarge);
-        continue;
-      }
-
+      const contentType = check(file);
+      if (!contentType) continue;
       const localId = crypto.randomUUID();
-      jobs.current.set(localId, {
-        file,
-        contentType: type.data,
-        controller: new AbortController(),
-      });
+      jobs.current.set(localId, { file, contentType, controller: new AbortController() });
       setImages((list) => [
         ...list,
         {
@@ -106,6 +108,20 @@ export function useMomentImagePicker() {
       return list.filter((i) => i.localId !== localId);
     });
   }
+
+  /** Swap a photo for an edited version and upload it again. */
+  function replace(localId: string, file: File) {
+    const contentType = check(file);
+    if (!contentType) return;
+    jobs.current.get(localId)?.controller.abort();
+    jobs.current.set(localId, { file, contentType, controller: new AbortController() });
+    const old = images.find((i) => i.localId === localId);
+    if (old) URL.revokeObjectURL(old.previewUrl);
+    update(localId, { previewUrl: URL.createObjectURL(file) });
+    void start(localId);
+  }
+
+  const fileOf = (localId: string): File | undefined => jobs.current.get(localId)?.file;
 
   function reset() {
     jobs.current.forEach((job) => job.controller.abort());
@@ -148,5 +164,7 @@ export function useMomentImagePicker() {
     uploadIds: images.flatMap((i) =>
       i.status === PickedImageStatus.Ready && i.uploadId ? [i.uploadId] : [],
     ),
+    replace,
+    fileOf,
   };
 }
