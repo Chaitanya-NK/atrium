@@ -18,7 +18,7 @@ export function MomentsRail({ today, activeTopic, onTopic }: MomentsRailProps) {
   const rail = useMomentRail();
 
   return (
-    <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4 lg:max-w-[360px]">
+    <aside className="flex min-w-0 flex-[1_1_280px] flex-col gap-4 lg:max-w-[340px]">
       {rail.isPending ? (
         <>
           <Skeleton className="h-44 rounded-2xl" />
@@ -31,7 +31,7 @@ export function MomentsRail({ today, activeTopic, onTopic }: MomentsRailProps) {
         </>
       ) : null}
       <RailCard title={t('guidelinesTitle')}>
-        <p className="text-muted text-xs leading-relaxed">{t('guidelines')}</p>
+        <p className="text-muted text-[13px] leading-relaxed">{t('guidelines')}</p>
       </RailCard>
     </aside>
   );

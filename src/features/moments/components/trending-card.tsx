@@ -24,10 +24,10 @@ export function TrendingCard({ trending, activeTopic, onTopic }: TrendingCardPro
                 aria-pressed={topic === activeTopic}
                 onClick={() => onTopic(topic === activeTopic ? null : topic)}
                 className={cn(
-                  'rounded-full px-3 py-1 text-xs transition-colors',
+                  'rounded-full border px-2.5 py-1 text-xs transition-colors',
                   topic === activeTopic
-                    ? 'bg-accent text-accent-foreground'
-                    : 'bg-accent/15 text-accent hover:bg-accent/25',
+                    ? 'border-accent bg-accent text-accent-foreground'
+                    : 'border-border bg-surface-raised text-foreground hover:border-accent/50',
                 )}
               >
                 #{topic}

@@ -14,6 +14,7 @@ import { likedBySummary } from '../utils/moment.utils';
 import { KudosBlock } from './kudos-block';
 import { MomentBody } from './moment-body';
 import { MomentPhotos } from './moment-photos';
+import { avatarColor } from '@/shared/utils/avatar.utils';
 
 interface MomentCardProps {
   moment: Moment;
@@ -51,7 +52,11 @@ export function MomentCard({ moment, now, onTopic }: MomentCardProps) {
       ) : null}
 
       <header className="flex items-center gap-2.5">
-        <Avatar alt={moment.authorName} className="shrink-0" />
+        <Avatar
+          alt={moment.authorName}
+          color={avatarColor(moment.authorEmployeeId)}
+          className="shrink-0"
+        />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">
             <Link href={ROUTES.person(moment.authorEmployeeId)} className="hover:underline">

@@ -6,6 +6,9 @@ import { addDaysToDateOnly, DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/
 import { CelebrationKind } from '../enums/moment.enums';
 import type { Celebration } from '../schemas/moment.schema';
 import { RailCard } from './rail-card';
+import { firstName } from '@/shared/utils/string.utils';
+import { avatarColor } from '@/shared/utils/avatar.utils';
+import { GiftIcon } from '@kineticui/icons';
 
 const ACTION_KEY = {
   [CelebrationKind.Birthday]: 'wish',
@@ -28,7 +31,7 @@ export function CelebrationsCard({ celebrations, today }: CelebrationsCardProps)
       case CelebrationKind.Birthday:
         return t('birthday', { name: c.name });
       case CelebrationKind.Anniversary:
-        return t('anniversary', { name: c.name, years: c.years ?? 0 });
+        return t('anniversary', { name: firstName(c.name), years: c.years ?? 0 });
       case CelebrationKind.NewJoiner:
         if (c.onDate === today) return t('joinsToday', { name: c.name });
         if (c.onDate === tomorrow) return t('joinsTomorrow', { name: c.name });
@@ -44,15 +47,15 @@ export function CelebrationsCard({ celebrations, today }: CelebrationsCardProps)
   }
 
   return (
-    <RailCard title={t('today')}>
+    <RailCard title={t('today')} icon={<GiftIcon size={16} className="text-accent" />}>
       {celebrations.length === 0 ? (
         <p className="text-muted text-sm">{t('nothingToday')}</p>
       ) : (
         <ul className="flex flex-col gap-2.5">
           {celebrations.map((c) => (
             <li key={`${c.kind}-${c.employeeId}`} className="flex items-center gap-2.5">
-              <Avatar alt={c.name} className="shrink-0" />
-              <span className="min-w-0 flex-1 truncate text-sm">{label(c)}</span>
+              <Avatar alt={c.name} size="sm" color={avatarColor(c.employeeId)} />
+              <span className="min-w-0 flex-1 truncate text-[13px]">{label(c)}</span>
               <Link
                 href={ROUTES.person(c.employeeId)}
                 className="border-border hover:bg-surface-raised shrink-0 rounded-lg border px-2.5 py-1 text-xs"

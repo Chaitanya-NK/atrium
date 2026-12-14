@@ -182,7 +182,7 @@ select a.id, v.kind::moment_kind, v.body, k.id, v.kudos_value, now() - v.ago
 from (values
   ('LUM002', 'post', 'Shipped the new onboarding flow today. Thanks to everyone who tested it over the weekend! #launch',
      null, null, interval '3 hours'),
-  ('LUM003', 'kudos', 'For staying late to roll back Friday''s deploy cleanly. Zero customer impact.',
+  ('LUM003', 'kudos', 'for staying late to roll back Friday''s deploy cleanly. Zero customer impact.',
      'LUM014', 'ownership', interval '5 hours'),
   ('LUM005', 'announcement', 'The office closes at 4 pm on 24 Dec for the year-end party. See you there! #yearendparty',
      null, null, interval '1 day'),
