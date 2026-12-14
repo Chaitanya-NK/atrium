@@ -98,6 +98,40 @@
       "empty": "No upcoming holidays."
     },
     "errorTitle": "Couldn't load your leave",
-    "errorDescription": "Check your connection and try again."
+    "errorDescription": "Check your connection and try again.",
+    "form": {
+      "title": "Apply for leave",
+      "type": "Leave type",
+      "typePlaceholder": "Choose a type",
+      "unpaid": "Unpaid",
+      "dates": "Dates",
+      "datesPlaceholder": "Pick start and end",
+      "reason": "Reason",
+      "reasonHint": "Your approver sees this.",
+      "submit": "Submit request",
+      "submitting": "Submitting…",
+      "submitted": "Submitted",
+      "success": "Leave requested: {days, plural, one {# working day} other {# working days}}",
+      "validation": {
+        "typeRequired": "Choose a leave type.",
+        "datesRequired": "Pick your dates.",
+        "endBeforeStart": "The end date is before the start date.",
+        "reasonTooShort": "Add a short reason.",
+        "reasonTooLong": "Keep it under 500 characters."
+      },
+      "errors": {
+        "unknown_type": "That leave type doesn't exist.",
+        "invalid_dates": "The end date is before the start date.",
+        "in_the_past": "You can't apply for days that have passed.",
+        "cross_year": "Split leave that crosses into a new year into two requests.",
+        "no_working_days": "Those dates are all weekends or holidays.",
+        "overlap": "You already have leave on some of these days.",
+        "insufficient_balance": "Not enough balance for this leave type.",
+        "unauthenticated": "Your session expired. Sign in again.",
+        "forbidden": "You're not allowed to apply for leave.",
+        "invalid_input": "Check the form and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    }
   }
 }

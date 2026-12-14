@@ -20,3 +20,18 @@ export const LEAVE_STATUS_STYLES: Record<LeaveRequestStatus, string> = {
   [LeaveRequestStatus.Rejected]: 'bg-danger-soft text-danger',
   [LeaveRequestStatus.Cancelled]: 'bg-surface-raised text-muted',
 };
+
+export const LEAVE_REASON_MIN = 3;
+export const LEAVE_REASON_MAX = 500;
+
+/** Codes leave_apply can raise. Keep in sync with the SQL. */
+export const LEAVE_APPLY_RULES = [
+  'unknown_type',
+  'invalid_dates',
+  'in_the_past',
+  'cross_year',
+  'no_working_days',
+  'overlap',
+  'insufficient_balance',
+] as const;
+export type LeaveApplyRule = (typeof LEAVE_APPLY_RULES)[number];

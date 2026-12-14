@@ -1,6 +1,11 @@
 import { z } from 'zod';
 import { LeaveRequestStatus } from '../enums/leave.enums';
-import { LEAVE_YEAR_MAX, LEAVE_YEAR_MIN } from '../constants/leave.constants';
+import {
+  LEAVE_YEAR_MAX,
+  LEAVE_YEAR_MIN,
+  LEAVE_REASON_MAX,
+  LEAVE_REASON_MIN,
+} from '../constants/leave.constants';
 
 // ── What the browser receives ────────────────────────────────────────────
 export const LeaveBalanceSchema = z.object({
@@ -36,9 +41,54 @@ export const HolidaySchema = z.object({
 });
 export type Holiday = z.infer<typeof HolidaySchema>;
 
+export const LeaveTypeSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  color: z.string(),
+  isPaid: z.boolean(),
+});
+export type LeaveType = z.infer<typeof LeaveTypeSchema>;
+
+export const LeaveTypeRowSchema = z.object({
+  leave_type_id: z.uuid(),
+  name: z.string(),
+  color: z.string(),
+  is_paid: z.boolean(),
+});
+
+export interface ApplyLeaveMessages {
+  typeRequired: string;
+  datesRequired: string;
+  endBeforeStart: string;
+  reasonTooShort: string;
+  reasonTooLong: string;
+}
+
+export function createApplyLeaveSchema(messages: ApplyLeaveMessages) {
+  return z
+    .object({
+      leaveTypeId: z.uuid(messages.typeRequired),
+      startDate: z.iso.date(messages.datesRequired),
+      endDate: z.iso.date(messages.datesRequired),
+      reason: z
+        .string()
+        .trim()
+        .min(LEAVE_REASON_MIN, messages.reasonTooShort)
+        .max(LEAVE_REASON_MAX, messages.reasonTooLong),
+    })
+    .refine((v) => v.endDate >= v.startDate, {
+      message: messages.endBeforeStart,
+      path: ['startDate'],
+    });
+}
+export type ApplyLeaveInput = z.infer<ReturnType<typeof createApplyLeaveSchema>>;
+
+export const ApplyLeaveResultSchema = z.object({ request_id: z.uuid(), days: z.coerce.number() });
+
 export const LeaveOverviewSchema = z.object({
   balances: z.array(LeaveBalanceSchema),
   requests: z.array(LeaveRequestSchema),
+  types: z.array(LeaveTypeSchema),
   holidays: z.array(HolidaySchema),
 });
 export type LeaveOverview = z.infer<typeof LeaveOverviewSchema>;

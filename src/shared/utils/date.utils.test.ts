@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentYearIn, parseDateOnly, todayIn } from './date.utils';
+import { currentYearIn, fromDateOnly, parseDateOnly, toDateOnly, todayIn } from './date.utils';
 
 describe('parseDateOnly', () => {
   it('keeps the calendar day in UTC', () => {
@@ -21,5 +21,11 @@ describe('todayIn', () => {
 
   it('gives the year in that time zone', () => {
     expect(currentYearIn('Asia/Kolkata', newYearsEveUtc)).toBe(2027);
+  });
+});
+
+describe('toDateOnly / fromDateOnly', () => {
+  it('round-trips a calendar date', () => {
+    expect(toDateOnly(fromDateOnly('2027-01-25'))).toBe('2027-01-25');
   });
 });

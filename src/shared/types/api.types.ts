@@ -4,3 +4,6 @@ export type ActionResult<TData = undefined, TCode extends string = string> =
 
 /** The JSON shape every /api route returns. */
 export type ApiResponse<TData> = { ok: true; data: TData } | { ok: false; code: string };
+
+/** Failures any server action can return, on top of its own business-rule codes. */
+export type CommonActionCode = 'unauthenticated' | 'forbidden' | 'invalid_input' | 'server_error';

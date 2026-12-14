@@ -21,3 +21,16 @@ export function todayIn(timeZone: string, now: Date = new Date()): string {
 export function currentYearIn(timeZone: string, now: Date = new Date()): number {
   return Number(todayIn(timeZone, now).slice(0, 4));
 }
+
+const pad = (n: number) => String(n).padStart(2, '0');
+
+/** A local calendar Date (from a date picker) as 'YYYY-MM-DD'. */
+export function toDateOnly(date: Date): string {
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+}
+
+/** 'YYYY-MM-DD' as a local calendar Date (for a date picker). */
+export function fromDateOnly(value: string): Date {
+  const [year = 0, month = 1, day = 1] = value.split('-').map(Number);
+  return new Date(year, month - 1, day);
+}

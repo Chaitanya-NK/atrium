@@ -8,6 +8,10 @@ import { BalanceCard } from '../components/balance-card';
 import { HolidayList } from '../components/holiday-list';
 import { LeaveRequestRow } from '../components/leave-request-row';
 import { useLeaveOverview } from '../hooks/use-leave-overview';
+import { toast } from '@kineticui/ui';
+import { ApplyLeaveDialog } from '../components/apply-leave-dialog';
+import { useApplyLeave } from '../hooks/use-apply-leave';
+import type { ApplyLeaveInput } from '../schemas/leave.schema';
 
 const BALANCE_SKELETONS = 3;
 
@@ -22,13 +26,26 @@ export function LeavesScreen({ initialYear }: LeavesScreenProps) {
   const [year, setYear] = useState(initialYear);
   const overview = useLeaveOverview(year);
 
+  const apply = useApplyLeave();
+  const [applyOpen, setApplyOpen] = useState(false);
+  const applyError = apply.data && !apply.data.ok ? t(`form.errors.${apply.data.code}`) : null;
+
+  async function handleApply(values: ApplyLeaveInput) {
+    const result = await apply.mutateAsync(values);
+    if (result.ok) {
+      setApplyOpen(false);
+      apply.reset();
+      toast.success(t('form.success', { days: result.data.days }));
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6 p-8">
       <PageHeader
         title={t('title')}
         description={t('description')}
         actions={
-          <Button disabled>
+          <Button onClick={() => setApplyOpen(true)}>
             <PlusIcon /> {t('apply')}
           </Button>
         }
@@ -87,6 +104,17 @@ export function LeavesScreen({ initialYear }: LeavesScreenProps) {
           </div>
         </div>
       )}
+
+      <ApplyLeaveDialog
+        open={applyOpen}
+        onOpenChange={(open) => {
+          setApplyOpen(open);
+          if (!open) apply.reset();
+        }}
+        types={overview.data?.types ?? []}
+        submitError={applyError}
+        onSubmit={handleApply}
+      />
     </div>
   );
 }

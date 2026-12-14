@@ -4,8 +4,11 @@ import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { todayIn } from '@/shared/utils/date.utils';
 import { UPCOMING_HOLIDAYS_LIMIT } from '../constants/leave.constants';
 import {
+  type ApplyLeaveInput,
+  ApplyLeaveResultSchema,
   BalanceRowSchema,
   HolidayRowSchema,
+  LeaveTypeRowSchema,
   RequestRowSchema,
   type LeaveOverview,
 } from '../schemas/leave.schema';
@@ -14,7 +17,7 @@ const MYSELF = null;
 
 export const leaveRepository = {
   async getOverview(actorId: string, year: number): Promise<LeaveOverview> {
-    const [balances, requests, holidays] = await Promise.all([
+    const [balances, requests, holidays, types] = await Promise.all([
       callFn('leave_get_balances', [actorId, MYSELF, year], BalanceRowSchema),
       callFn('leave_list_requests', [actorId, MYSELF, year], RequestRowSchema),
       callFn(
@@ -22,6 +25,7 @@ export const leaveRepository = {
         [actorId, todayIn(APP_TIME_ZONE), UPCOMING_HOLIDAYS_LIMIT],
         HolidayRowSchema,
       ),
+      callFn('leave_list_types', [actorId], LeaveTypeRowSchema),
     ]);
 
     return {
@@ -48,6 +52,32 @@ export const leaveRepository = {
         decisionNote: r.decision_note,
       })),
       holidays: holidays.map((h) => ({ date: h.date, name: h.name, isOptional: h.is_optional })),
+      types: types.map((lt) => ({
+        id: lt.leave_type_id,
+        name: lt.name,
+        color: lt.color,
+        isPaid: lt.is_paid,
+      })),
     };
+  },
+
+  async apply(
+    actorId: string,
+    input: ApplyLeaveInput,
+  ): Promise<{ requestId: string; days: number }> {
+    const [row] = await callFn(
+      'leave_apply',
+      [
+        actorId,
+        input.leaveTypeId,
+        input.startDate,
+        input.endDate,
+        input.reason,
+        todayIn(APP_TIME_ZONE),
+      ],
+      ApplyLeaveResultSchema,
+    );
+    if (!row) throw new Error('leave_apply returned no row');
+    return { requestId: row.request_id, days: row.days };
   },
 };
