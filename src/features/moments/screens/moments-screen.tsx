@@ -12,6 +12,8 @@ import { MOMENT_FEED_TABS } from '../constants/moments.constants';
 import { MomentFeedFilter } from '../enums/moment.enums';
 import { useMomentFeed } from '../hooks/use-moment-feed';
 import { parseFeedFilter, useMomentFilters } from '../hooks/use-moment-filters';
+import { useState } from 'react';
+import { ComposerDraft } from '../types/moment.types';
 
 interface MomentsScreenProps {
   /** ISO timestamp from the server, for "3 hours ago". */
@@ -27,6 +29,11 @@ export function MomentsScreen({ now, today }: MomentsScreenProps) {
   const nowDate = new Date(now);
   const moments = feed.data?.pages.flatMap((page) => page.items) ?? [];
   const tabs = MOMENT_FEED_TABS.map((value) => ({ value, label: t(`tabs.${value}`) }));
+
+  // Each "Write a post" gets a new version, so the composer remounts with the new draft.
+  const [draft, setDraft] = useState<{ version: number; value: ComposerDraft } | null>(null);
+  const writeDraft = (value: ComposerDraft) =>
+    setDraft((current) => ({ version: (current?.version ?? 0) + 1, value }));
 
   return (
     <div className="flex min-h-full flex-col">
@@ -67,7 +74,7 @@ export function MomentsScreen({ now, today }: MomentsScreenProps) {
             </div>
           ) : null}
 
-          <MomentComposer />
+          <MomentComposer key={draft?.version ?? 0} draft={draft?.value} />
 
           {feed.isPending ? (
             <div className="flex flex-col gap-4">
@@ -101,7 +108,7 @@ export function MomentsScreen({ now, today }: MomentsScreenProps) {
           )}
         </div>
 
-        <MomentsRail today={today} activeTopic={topic} onTopic={setTopic} />
+        <MomentsRail today={today} activeTopic={topic} onTopic={setTopic} onWrite={writeDraft} />
       </div>
     </div>
   );

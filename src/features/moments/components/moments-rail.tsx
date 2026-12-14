@@ -6,14 +6,16 @@ import { useMomentRail } from '../hooks/use-moment-rail';
 import { CelebrationsCard } from './celebrations-card';
 import { RailCard } from './rail-card';
 import { TrendingCard } from './trending-card';
+import type { ComposerDraft } from '../types/moment.types';
 
 interface MomentsRailProps {
   today: string;
   activeTopic: string | null;
   onTopic: (topic: string | null) => void;
+  onWrite: (draft: ComposerDraft) => void;
 }
 
-export function MomentsRail({ today, activeTopic, onTopic }: MomentsRailProps) {
+export function MomentsRail({ today, activeTopic, onTopic, onWrite }: MomentsRailProps) {
   const t = useTranslations('moments.rail');
   const rail = useMomentRail();
 
@@ -26,7 +28,7 @@ export function MomentsRail({ today, activeTopic, onTopic }: MomentsRailProps) {
         </>
       ) : rail.data ? (
         <>
-          <CelebrationsCard celebrations={rail.data.celebrations} today={today} />
+          <CelebrationsCard celebrations={rail.data.celebrations} today={today} onWrite={onWrite} />
           <TrendingCard trending={rail.data.trending} activeTopic={activeTopic} onTopic={onTopic} />
         </>
       ) : null}

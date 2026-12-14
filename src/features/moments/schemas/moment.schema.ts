@@ -98,8 +98,15 @@ export const CelebrationSchema = z.object({
   title: z.string(),
   years: z.number().int().nullable(),
   onDate: z.iso.date(),
+  isMe: z.boolean(),
+  wishCount: z.number().int(),
+  wishedByMe: z.boolean(),
+  wishers: z.array(PersonRefSchema),
 });
 export type Celebration = z.infer<typeof CelebrationSchema>;
+
+export const WishInputSchema = z.object({ employeeId: z.uuid(), kind: z.enum(CelebrationKind) });
+export type WishInput = z.infer<typeof WishInputSchema>;
 
 export const TrendingTopicSchema = z.object({ topic: z.string(), postCount: z.number().int() });
 export type TrendingTopic = z.infer<typeof TrendingTopicSchema>;
@@ -168,6 +175,10 @@ export const CelebrationRowSchema = z
     title: z.string(),
     years: z.number().int().nullable(),
     on_date: z.iso.date(),
+    is_me: z.boolean(),
+    wish_count: z.number().int(),
+    wished_by_me: z.boolean(),
+    wishers: z.array(PersonRefSchema),
   })
   .transform((r) => ({
     kind: r.kind,
@@ -176,7 +187,15 @@ export const CelebrationRowSchema = z
     title: r.title,
     years: r.years,
     onDate: r.on_date,
+    isMe: r.is_me,
+    wishCount: r.wish_count,
+    wishedByMe: r.wished_by_me,
+    wishers: r.wishers,
   }));
+
+export const WishResultRowSchema = z
+  .object({ wished: z.boolean(), wish_count: z.number().int() })
+  .transform((r) => ({ wished: r.wished, wishCount: r.wish_count }));
 
 export const TrendingRowSchema = z
   .object({ topic: z.string(), post_count: z.number().int() })

@@ -6,6 +6,11 @@ export const MOMENT_PAGE_SIZE = 10;
 
 export const MOMENT_LIKE_RULES = ['not_found'] as const;
 export const MOMENT_DELETE_RULES = ['not_found'] as const;
+export const CELEBRATION_WISH_RULES = [
+  'invalid_kind',
+  'own_celebration',
+  'not_celebrating',
+] as const;
 
 export const MOMENT_MAX_TAGS = 10;
 /** Same shape as the moment_topics check constraint. */

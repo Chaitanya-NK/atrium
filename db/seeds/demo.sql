@@ -218,4 +218,10 @@ update employees set birth_date = date '1990-06-18' where emp_code in ('LUM002',
 update employees set join_date  = (current_date - interval '3 years')::date where emp_code = 'LUM012';
 update employees set join_date  = current_date + 1 where emp_code = 'LUM030';
 
+-- 14. A few colleagues have already wished Priya today.
+insert into celebration_wishes (celebrant_id, kind, year, wisher_id)
+select c.id, 'birthday', extract(year from current_date)::smallint, w.id
+from employees c, employees w
+where c.emp_code = 'LUM007' and w.emp_code in ('LUM002', 'LUM003', 'LUM005', 'LUM011');
+
 commit;

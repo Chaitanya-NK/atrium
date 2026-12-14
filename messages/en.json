@@ -252,7 +252,22 @@
       "trending": "Trending",
       "noTrending": "No topics yet. Add a #topic to your post.",
       "guidelinesTitle": "Community guidelines",
-      "guidelines": "Posts are visible to everyone in the company. Be kind, and keep it work-appropriate."
+      "guidelines": "Posts are visible to everyone in the company. Be kind, and keep it work-appropriate.",
+      "wished": "Wished ✓",
+      "cheered": "Cheered ✓",
+      "welcomed": "Welcomed ✓",
+      "counts": {
+        "birthday": "{count} wished",
+        "anniversary": "{count} cheered",
+        "new_joiner": "{count} welcomed"
+      },
+      "drafts": {
+        "birthday": "Happy birthday, {name}! 🎂",
+        "anniversary": "Congrats on {years, plural, one {# year} other {# years}}, {name}! 🎉",
+        "new_joiner": "Welcome to the team, {name}! 👋"
+      },
+      "writePost": "Write a post",
+      "thatsYou": "That's you! 🎉"
     },
     "kudosPlaceholder": "for… what did they do, and why did it matter?",
     "kudosRecipient": "Kudos to",

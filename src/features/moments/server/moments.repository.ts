@@ -21,6 +21,8 @@ import {
   LikeResultRowSchema,
   MomentRowSchema,
   TrendingRowSchema,
+  WishInput,
+  WishResultRowSchema,
   type CompanyValue,
   type CreateMomentInput,
   type MomentCursor,
@@ -119,5 +121,15 @@ export const momentsRepository = {
     ]);
     if (!row) throw new Error('moment_composer_options returned no row');
     return { me: { id: row.employeeId, name: row.name }, canAnnounce: row.canAnnounce, values };
+  },
+
+  async toggleWish(actorId: string, input: WishInput) {
+    const [row] = await callFn(
+      'celebration_toggle_wish',
+      [actorId, input.employeeId, input.kind, todayIn(APP_TIME_ZONE)],
+      WishResultRowSchema,
+    );
+    if (!row) throw new Error('celebration_toggle_wish returned no row');
+    return row;
   },
 };
