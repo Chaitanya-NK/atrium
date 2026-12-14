@@ -3,14 +3,15 @@
 \set ON_ERROR_STOP on
 begin;
 
--- 1. Clear previous demo rows (department heads first, because they point at employees).
+-- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
+--    employees point at users, and department heads point at employees.
 update departments set head_id = null;
+delete from leave_requests;
+delete from leave_balances where employee_id in (select id from employees where emp_code like 'LUM%');
+delete from holidays;
 delete from user_roles where user_id in (select user_id from employees where emp_code like 'LUM%');
 delete from employees where emp_code like 'LUM%';
 delete from users where email like '%@lumen.example';
-delete from leave_requests where employee_id in (select id from employees where emp_code like 'LUM%');
-delete from leave_balances where employee_id in (select id from employees where emp_code like 'LUM%');
-delete from holidays;
 
 -- 2. Places and teams.
 insert into locations (name) values ('Hyderabad'), ('Bengaluru'), ('Pune'), ('Remote')
@@ -154,6 +155,13 @@ from (values
 ) as x(code, type, start_date, end_date, days, reason)
 join employees e    on e.emp_code = x.code
 join leave_types lt on lt.code = x.type;
+
+-- Sneha is on approved leave around today, so "Out today" has someone in it.
+insert into leave_requests (employee_id, leave_type_id, start_date, end_date, days, reason,
+                            status, approver_id, decided_at)
+select e.id, lt.id, current_date - 1, current_date + 2, 4, 'Personal', 'approved', e.manager_id, now()
+from employees e, leave_types lt
+where e.emp_code = 'LUM011' and lt.code = 'sick';
 
 -- 11. Balances for 2026 and 2027: the full yearly quota, minus approved days.
 insert into leave_balances (employee_id, leave_type_id, year, accrued, used)

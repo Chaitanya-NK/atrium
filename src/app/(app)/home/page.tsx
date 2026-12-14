@@ -1,22 +1,18 @@
 import { Suspense } from 'react';
-import { redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
-import { getSession } from '@/server/auth/get-session';
-import { ROUTES } from '@/shared/constants/routes';
+import { connection } from 'next/server';
+import { HomeScreen } from '@/features/home';
+import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
+import { todayIn } from '@/shared/utils/date.utils';
 
-async function Welcome() {
-  const session = await getSession();
-  if (!session) redirect(ROUTES.login);
-  const t = await getTranslations('home');
-  return <p className="text-lg">{t('welcome', { name: session.name })}</p>;
+async function HomeForToday() {
+  await connection();
+  return <HomeScreen today={todayIn(APP_TIME_ZONE)} />;
 }
 
-export default function DashboardPage() {
+export default function HomePage() {
   return (
-    <main className="p-8">
-      <Suspense fallback={null}>
-        <Welcome />
-      </Suspense>
-    </main>
+    <Suspense fallback={null}>
+      <HomeForToday />
+    </Suspense>
   );
 }

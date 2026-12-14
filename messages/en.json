@@ -4,7 +4,21 @@
     "tagline": "Everyone, in one open space."
   },
   "home": {
-    "welcome": "Signed in as {name}"
+    "greeting": "Hi {name}",
+    "today": "Today is {date}",
+    "leaveAvailable": "Paid leave available",
+    "leaveAvailableHint": "days this year",
+    "myPending": "Your pending requests",
+    "approvalsWaiting": "Approvals waiting",
+    "nextLeave": "Your next leave",
+    "noNextLeave": "No leave booked. You've earned a break.",
+    "nextHoliday": "Next holiday",
+    "noNextHoliday": "No holidays coming up.",
+    "outToday": "Out today in your team",
+    "nobodyOut": "Everyone's in today.",
+    "until": "until {date}",
+    "errorTitle": "Couldn't load your dashboard",
+    "errorDescription": "Check your connection and try again."
   },
   "login": {
     "title": "Sign in to Atrium",
