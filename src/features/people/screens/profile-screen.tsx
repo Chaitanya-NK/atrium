@@ -4,8 +4,10 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Avatar, EmptyState, PageHeader, SkeletonProfile } from '@kineticui/ui';
 import { UserIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
+import { avatarColor } from '@/shared/utils/avatar.utils';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import { PersonLink } from '../components/person-link';
+import { ProfileAboutCard } from '../components/profile-about';
 import { useProfile } from '../hooks/use-profile';
 
 interface ProfileScreenProps {
@@ -55,22 +57,26 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
     <div className="flex flex-col gap-6 p-8">
       <PageHeader
         breadcrumbs={[{ label: t('back'), href: ROUTES.people }, { label: person.name }]}
-        icon={<Avatar alt={person.name} />}
+        icon={<Avatar alt={person.name} color={avatarColor(employeeId)} />}
         title={person.name}
         description={person.title}
       />
 
       <div className="grid gap-6 lg:grid-cols-3">
-        <section className="border-border bg-surface rounded-2xl border p-6 lg:col-span-2">
-          <dl className="grid gap-5 sm:grid-cols-2">
-            {details.map((item) => (
-              <div key={item.label}>
-                <dt className="text-subtle text-xs">{item.label}</dt>
-                <dd className="mt-1 text-sm">{item.value}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
+        <div className="flex flex-col gap-6 lg:col-span-2">
+          <ProfileAboutCard employeeId={employeeId} />
+
+          <section className="border-border bg-surface rounded-2xl border p-6">
+            <dl className="grid gap-5 sm:grid-cols-2">
+              {details.map((item) => (
+                <div key={item.label}>
+                  <dt className="text-subtle text-xs">{item.label}</dt>
+                  <dd className="mt-1 text-sm">{item.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </div>
 
         <div className="flex flex-col gap-6">
           <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-4">

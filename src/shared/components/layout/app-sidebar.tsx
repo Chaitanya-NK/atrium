@@ -13,6 +13,7 @@ import {
   UsersIcon,
   type IconComponent,
   CheckCircleIcon,
+  UserIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -26,6 +27,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   holidays: CalendarDaysIcon,
   roles: ShieldIcon,
   approvals: CheckCircleIcon,
+  profile: UserIcon,
 };
 
 interface AppSidebarProps {

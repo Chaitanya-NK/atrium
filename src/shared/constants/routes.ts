@@ -11,4 +11,5 @@ export const ROUTES = {
   person: (id: string) => `/people/${id}`,
   approvals: '/leaves/approvals',
   moment: (id: string) => `/moments/${id}`,
+  editProfile: '/me/profile',
 } as const;

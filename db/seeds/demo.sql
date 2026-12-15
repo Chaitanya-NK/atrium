@@ -240,4 +240,11 @@ from (values
 join employees e on e.emp_code = v.code
 join moments m   on m.body like 'Shipped%';
 
+-- 16. A filled-in profile, so the About section has something to show.
+insert into employee_profiles (employee_id, phone, share_phone, pronouns, bio, linkedin_url, github_url)
+select id, '+91 98765 43210', true, 'he/him',
+       'Head of Engineering. Previously built payments at scale. Ask me about distributed systems or filter coffee.',
+       'https://www.linkedin.com/in/arjun-rao-demo', 'https://github.com/arjun-rao-demo'
+from employees where emp_code = 'LUM002';
+
 commit;

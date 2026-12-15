@@ -1,6 +1,10 @@
 import 'server-only';
 import { createHandler } from '@/server/http/handler';
-import { DirectoryQuerySchema, ProfileParamsSchema } from '../schemas/people.schema';
+import {
+  DirectoryQuerySchema,
+  EmployeeIdParamsSchema,
+  ProfileParamsSchema,
+} from '../schemas/people.schema';
 import { peopleRepository } from './people.repository';
 
 export const getDirectoryHandler = createHandler({
@@ -15,4 +19,13 @@ export const getProfileHandler = createHandler({
 
 export const getOptionsHandler = createHandler({
   run: ({ session }) => peopleRepository.listOptions(session.userId),
+});
+
+export const getMyProfileHandler = createHandler({
+  run: ({ session }) => peopleRepository.getMine(session.userId),
+});
+
+export const getProfileAboutHandler = createHandler({
+  params: EmployeeIdParamsSchema,
+  run: ({ session, params }) => peopleRepository.getAbout(session.userId, params.id),
 });

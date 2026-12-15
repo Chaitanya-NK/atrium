@@ -1,10 +1,15 @@
 import 'server-only';
-import { callFn } from '@/server/db/call';
+import { callFn, execFn } from '@/server/db/call';
 import { PEOPLE_PAGE_SIZE } from '../constants/people.constants';
 import {
   DirectoryRowSchema,
+  EditProfileInput,
+  MyProfile,
+  MyProfileRowSchema,
   PersonOption,
   PersonOptionSchema,
+  ProfileAbout,
+  ProfileAboutRowSchema,
   ProfileRowSchema,
   ReportRowSchema,
   type DirectoryPage,
@@ -60,5 +65,33 @@ export const peopleRepository = {
 
   listOptions(actorId: string): Promise<PersonOption[]> {
     return callFn('people_list_options', [actorId], PersonOptionSchema);
+  },
+
+  async getMine(actorId: string): Promise<MyProfile | null> {
+    const [row] = await callFn('profile_get_mine', [actorId], MyProfileRowSchema);
+    return row ?? null;
+  },
+
+  updateMine(actorId: string, input: EditProfileInput): Promise<void> {
+    return execFn('profile_update_mine', [
+      actorId,
+      input.phone,
+      input.sharePhone,
+      input.pronouns,
+      input.bio,
+      input.linkedin,
+      input.github,
+      input.x,
+      input.website,
+    ]);
+  },
+
+  async getAbout(actorId: string, employeeId: string): Promise<ProfileAbout | null> {
+    const [row] = await callFn(
+      'people_get_profile_about',
+      [actorId, employeeId],
+      ProfileAboutRowSchema,
+    );
+    return row ?? null;
   },
 };

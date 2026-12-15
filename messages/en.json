@@ -49,7 +49,8 @@
     "leaves": "Leaves",
     "holidays": "Holidays",
     "approvals": "Approvals",
-    "roles": "Roles & access"
+    "roles": "Roles & access",
+    "profile": "My profile"
   },
   "auth": {
     "signOut": "Sign out"
@@ -82,6 +83,47 @@
       "noReports": "No direct reports",
       "notFoundTitle": "Person not found",
       "notFoundDescription": "They may have left, or the link is wrong."
+    },
+    "about": {
+      "title": "About",
+      "editProfile": "Edit profile",
+      "phone": "Phone",
+      "empty": "Nothing here yet.",
+      "emptyMine": "Add a bio, pronouns and links so colleagues know you better.",
+      "links": {
+        "linkedin": "LinkedIn",
+        "github": "GitHub",
+        "x": "X",
+        "website": "Website"
+      }
+    },
+    "editProfile": {
+      "title": "My profile",
+      "subtitle": "What colleagues see about you. Your job details are managed by HR.",
+      "viewProfile": "View my profile",
+      "contact": "Contact",
+      "phone": "Phone",
+      "phonePlaceholder": "+91 98765 43210",
+      "sharePhone": "Show my phone to colleagues",
+      "sharePhoneHint": "Off: only you can see it.",
+      "aboutYou": "About you",
+      "pronouns": "Pronouns",
+      "pronounsPlaceholder": "e.g. she/her",
+      "bio": "Bio",
+      "bioPlaceholder": "What you work on, what you're into, what people can ask you about.",
+      "links": "Links",
+      "save": "Save changes",
+      "saved": "Saved.",
+      "errors": {
+        "phone": "Use digits, spaces, brackets or dashes, optionally starting with +.",
+        "pronouns": "Keep it under 30 characters.",
+        "bio": "Keep it under 500 characters.",
+        "link": "Use a full https:// link to the right site.",
+        "invalid_phone": "That phone number doesn't look right.",
+        "invalid_link": "One of the links isn't valid for its site.",
+        "too_long": "One of the fields is too long.",
+        "generic": "Couldn't save your profile. Try again."
+      }
     }
   },
   "leave": {
