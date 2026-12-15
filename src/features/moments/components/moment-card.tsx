@@ -3,7 +3,6 @@
 import { type ReactNode, useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Avatar } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
 import { HeartIcon, MegaphoneIcon, TrashIcon, ChatIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
@@ -14,7 +13,7 @@ import { likedBySummary } from '../utils/moment.utils';
 import { KudosBlock } from './kudos-block';
 import { MomentBody } from './moment-body';
 import { MomentPhotos } from './moment-photos';
-import { avatarColor } from '@/shared/utils/avatar.utils';
+import { PersonAvatar } from '@/features/people';
 
 interface MomentCardProps {
   moment: Moment;
@@ -65,11 +64,7 @@ export function MomentCard({
       ) : null}
 
       <header className="flex items-center gap-2.5">
-        <Avatar
-          alt={moment.authorName}
-          color={avatarColor(moment.authorEmployeeId)}
-          className="shrink-0"
-        />
+        <PersonAvatar id={moment.authorEmployeeId} name={moment.authorName} className="shrink-0" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">
             <Link href={ROUTES.person(moment.authorEmployeeId)} className="hover:underline">

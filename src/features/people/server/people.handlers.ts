@@ -67,7 +67,12 @@ export async function getPhotoHandler(
 
   try {
     const url = await peopleRepository.getPhotoUrl(session.userId, params.data.id);
-    if (!url) return new NextResponse(null, { status: HttpStatus.NotFound });
+    if (!url) {
+      return new NextResponse(null, {
+        status: HttpStatus.NotFound,
+        headers: { 'Cache-Control': `private, max-age=${PHOTO_REDIRECT_MAX_AGE_SECONDS}` },
+      });
+    }
 
     return NextResponse.redirect(url, {
       status: HttpStatus.Found,

@@ -1,9 +1,9 @@
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Avatar } from '@kineticui/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import type { HomeSummary } from '../schemas/home.schema';
+import { PersonAvatar } from '@/features/people';
 
 interface OutTodayProps {
   people: HomeSummary['outToday'];
@@ -26,7 +26,7 @@ export function OutToday({ people }: OutTodayProps) {
                 href={ROUTES.person(person.id)}
                 className="hover:bg-surface-raised flex items-center gap-3 rounded-xl p-2"
               >
-                <Avatar alt={person.name} />
+                <PersonAvatar id={person.id} name={person.name} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium">{person.name}</span>
                   <span className="text-muted block truncate text-xs">{person.title}</span>

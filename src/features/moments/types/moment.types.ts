@@ -10,12 +10,7 @@ export interface LikedBySummary {
   others: number;
 }
 
-export interface UploadOptions {
-  /** Called with 0–100 as bytes are sent. */
-  onProgress?: (percent: number) => void;
-  /** Abort the upload, e.g. when the photo is removed. */
-  signal?: AbortSignal;
-}
+export type { UploadOptions } from '@/shared/lib/direct-upload';
 
 /** Text and tags to open the composer with (e.g. "Happy birthday, Priya!"). */
 export interface ComposerDraft {

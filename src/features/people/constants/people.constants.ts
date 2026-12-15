@@ -13,7 +13,10 @@ export const PEOPLE_ENDPOINTS = {
   history: (id: string) => `/api/v1/people/${id}/history`,
   skills: '/api/v1/people/skills',
   overview: (id: string) => `/api/v1/people/${id}/overview`,
-  photo: (id: string, version: number) => `/api/v1/people/${id}/photo?v=${version}`,
+  photo: (id: string, version?: number) =>
+    version === undefined
+      ? `/api/v1/people/${id}/photo`
+      : `/api/v1/people/${id}/photo?v=${version}`,
 } as const;
 
 export const peopleKeys = {
@@ -26,6 +29,7 @@ export const peopleKeys = {
   details: (id: string) => [...peopleKeys.all, 'details', id] as const,
   history: (id: string) => [...peopleKeys.all, 'history', id] as const,
   skillSearch: (q: string) => [...peopleKeys.all, 'skills', q] as const,
+  overview: (id: string) => [...peopleKeys.all, 'overview', id] as const,
 };
 
 /** Same shape as the profile_phone_format check in SQL. */
@@ -116,3 +120,17 @@ export const ASK_ME_ABOUT_RULES = [
 export const PHOTO_UPLOAD_RULES = ['too_many_pending'] as const;
 
 export const PHOTO_RULES = ['invalid_upload', 'not_a_photo'] as const;
+
+/** The cropper always exports this, whatever was picked: small, and every browser can encode it. */
+export const PHOTO_EXPORT_TYPE = 'image/jpeg' satisfies PhotoType;
+export const PHOTO_EXPORT_QUALITY = 0.9;
+export const PHOTO_FILE_NAME = 'photo.jpg';
+
+/** Everything the photo dialog may have to explain. */
+export const PHOTO_ERRORS = [
+  ...PHOTO_UPLOAD_RULES,
+  ...PHOTO_RULES,
+  'upload_failed',
+  'generic',
+] as const;
+export type PhotoError = (typeof PHOTO_ERRORS)[number];

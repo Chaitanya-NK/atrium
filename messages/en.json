@@ -175,6 +175,25 @@
         "ask_me_about": "Ask me about"
       }
     },
+    "photo": {
+      "title": "Profile photo",
+      "change": "Change profile photo",
+      "upload": "Upload a photo",
+      "replace": "Choose a new photo",
+      "remove": "Remove photo",
+      "hint": "Drag to position. Scroll or use the slider to zoom.",
+      "back": "Choose another",
+      "save": "Save photo",
+      "cancel": "Close",
+      "uploading": "Uploading…",
+      "errors": {
+        "too_many_pending": "Too many unfinished uploads today. Try again tomorrow.",
+        "invalid_upload": "That upload expired. Pick the photo again.",
+        "not_a_photo": "That file isn't an image. Pick a JPG, PNG or WebP.",
+        "upload_failed": "The upload didn't finish. Check your connection and try again.",
+        "generic": "Something went wrong. Try again."
+      }
+    },
     "edit": {
       "edit": "Edit",
       "editHeader": "Edit profile",

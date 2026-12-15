@@ -1,8 +1,9 @@
 import { useFormatter, useTranslations } from 'next-intl';
-import { Avatar, Button } from '@kineticui/ui';
+import { Button } from '@kineticui/ui';
 import { CheckIcon, XIcon } from '@kineticui/icons';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import type { Approval } from '../schemas/leave.schema';
+import { PersonAvatar } from '@/features/people';
 
 interface ApprovalCardProps {
   approval: Approval;
@@ -28,7 +29,7 @@ export function ApprovalCard({ approval, busy, onApprove, onReject }: ApprovalCa
   return (
     <article className="border-border bg-surface flex flex-col gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center">
       <div className="flex min-w-0 flex-1 items-start gap-3">
-        <Avatar alt={approval.employeeName} />
+        <PersonAvatar id={approval.employeeId} name={approval.employeeName} />
         <div className="min-w-0">
           <p className="font-medium">
             {approval.employeeName}{' '}

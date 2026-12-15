@@ -6,11 +6,11 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Avatar, Button, Input, Skeleton } from '@kineticui/ui';
 import { ROUTES } from '@/shared/constants/routes';
-import { avatarColor } from '@/shared/utils/avatar.utils';
 import { MOMENT_COMMENT_MAX_LENGTH } from '../constants/moments.constants';
 import { useComposerOptions } from '../hooks/use-composer-options';
 import { useAddComment, useDeleteComment, useMomentComments } from '../hooks/use-moment-detail';
 import { CommentBodySchema, type CommentBodyInput } from '../schemas/moment.schema';
+import { PersonAvatar } from '@/features/people';
 
 interface MomentCommentsProps {
   momentId: string;
@@ -35,7 +35,7 @@ export function MomentComments({ momentId, now }: MomentCommentsProps) {
         <ul className="flex flex-col gap-3.5">
           {comments.data.map((c) => (
             <li key={c.id} className="flex gap-2.5">
-              <Avatar alt={c.authorName} size="sm" color={avatarColor(c.authorEmployeeId)} />
+              <PersonAvatar id={c.authorEmployeeId} name={c.authorName} size="sm" />
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="bg-surface-raised rounded-xl px-3 py-2.5">
                   <Link
@@ -92,7 +92,7 @@ function CommentForm({ momentId }: { momentId: string }) {
   return (
     <form onSubmit={onSubmit} className="flex flex-col gap-1.5">
       <div className="flex items-center gap-2.5">
-        <Avatar alt={me?.name ?? ''} size="sm" color={me ? avatarColor(me.id) : undefined} />
+        {me ? <PersonAvatar id={me.id} name={me.name} size="sm" /> : <Avatar size="sm" />}
         <Input
           {...form.register('body')}
           aria-label={t('commentLabel')}

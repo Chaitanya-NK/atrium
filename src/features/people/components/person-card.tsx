@@ -1,8 +1,8 @@
 import { useTranslations } from 'next-intl';
-import { Avatar } from '@kineticui/ui';
 import type { Person } from '../schemas/people.schema';
 import Link from 'next/link';
 import { ROUTES } from '@/shared/constants/routes';
+import { PersonAvatar } from './person-avatar';
 
 interface PersonCardProps {
   person: Person;
@@ -17,7 +17,7 @@ export function PersonCard({ person }: PersonCardProps) {
     >
       <article className="border-border bg-surface flex flex-col gap-4 rounded-2xl border p-5">
         <div className="flex items-center gap-3">
-          <Avatar alt={person.name} />
+          <PersonAvatar id={person.id} name={person.name} />
           <div className="min-w-0">
             <h3 className="truncate font-medium">{person.name}</h3>
             <p className="text-muted truncate text-sm">{person.title}</p>

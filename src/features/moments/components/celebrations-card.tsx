@@ -1,7 +1,7 @@
 'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
-import { Avatar, AvatarStack } from '@kineticui/ui';
+import { AvatarStack } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
 import { GiftIcon } from '@kineticui/icons';
 import { avatarColor } from '@/shared/utils/avatar.utils';
@@ -12,6 +12,7 @@ import { useToggleWish } from '../hooks/use-moment-rail';
 import type { Celebration } from '../schemas/moment.schema';
 import type { ComposerDraft } from '../types/moment.types';
 import { RailCard } from './rail-card';
+import { PersonAvatar } from '@/features/people';
 
 /** The words for each kind of celebration, in one place. */
 const COPY = {
@@ -79,7 +80,7 @@ export function CelebrationsCard({ celebrations, today, onWrite }: CelebrationsC
             const copy = COPY[c.kind];
             return (
               <li key={`${c.kind}-${c.employeeId}`} className="flex items-start gap-2.5">
-                <Avatar alt={c.name} size="sm" color={avatarColor(c.employeeId)} />
+                <PersonAvatar id={c.employeeId} name={c.name} size="sm" />
                 <div className="flex min-w-0 flex-1 flex-col gap-1">
                   <p className="truncate text-[13px] leading-8">{label(c)}</p>
                   <div className="text-muted flex flex-wrap items-center gap-2 text-xs">

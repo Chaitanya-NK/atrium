@@ -2,14 +2,13 @@
 
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Avatar } from '@kineticui/ui';
 import { ROUTES } from '@/shared/constants/routes';
-import { avatarColor } from '@/shared/utils/avatar.utils';
 import { MORE_FROM_TOPIC_COUNT } from '../constants/moments.constants';
 import { MomentFeedFilter } from '../enums/moment.enums';
 import { useMomentFeed } from '../hooks/use-moment-feed';
 import type { Moment } from '../schemas/moment.schema';
 import { RailCard } from './rail-card';
+import { PersonAvatar } from '@/features/people';
 
 const PREVIEW_CHARS = 70;
 
@@ -28,7 +27,7 @@ export function PostSidePanel({ moment }: { moment: Moment }) {
                   href={ROUTES.person(p.id)}
                   className="flex items-center gap-2.5 text-[13px] hover:underline"
                 >
-                  <Avatar alt={p.name} size="sm" color={avatarColor(p.id)} />
+                  <PersonAvatar id={p.id} name={p.name} size="sm" />
                   {p.name}
                 </Link>
               </li>

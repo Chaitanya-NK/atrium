@@ -5,8 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Avatar, Button, Combobox, Progress, Textarea } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
 import { HeartIcon, ImageIcon, MegaphoneIcon, UsersIcon } from '@kineticui/icons';
-import { usePeopleOptions } from '@/features/people';
-import { avatarColor } from '@/shared/utils/avatar.utils';
+import { usePeopleOptions, PersonAvatar } from '@/features/people';
 import {
   MOMENT_IMAGE_MAX_MB,
   MOMENT_IMAGE_TYPES,
@@ -92,11 +91,11 @@ export function MomentComposer({ draft }: MomentComposerProps) {
       ) : null}
 
       <div className="flex gap-3">
-        <Avatar
-          alt={me?.name ?? ''}
-          color={me ? avatarColor(me.id) : undefined}
-          className="shrink-0"
-        />
+        {me ? (
+          <PersonAvatar id={me.id} name={me.name} className="shrink-0" />
+        ) : (
+          <Avatar className="shrink-0" />
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-3">
           <Textarea
             {...form.register('body')}

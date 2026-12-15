@@ -2,7 +2,6 @@
 
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
-import { Avatar } from '@kineticui/ui';
 import {
   BuildingIcon,
   ChatIcon,
@@ -13,10 +12,10 @@ import {
   PhoneIcon,
   VideoIcon,
 } from '@kineticui/icons';
-import { avatarColor } from '@/shared/utils/avatar.utils';
 import { firstName } from '@/shared/utils/string.utils';
 import type { ProfileDetails } from '../schemas/people.schema';
 import { LocalTime } from './local-time';
+import { ProfilePhoto } from './profile-photo';
 
 const LINK_ORDER = ['linkedin', 'github', 'x', 'website'] as const;
 
@@ -74,7 +73,12 @@ export function ProfileHeader({
 
   return (
     <section className="border-border bg-surface flex flex-col gap-5 rounded-2xl border p-6 sm:flex-row">
-      <Avatar alt={name} size="xl" color={avatarColor(employeeId)} className="self-start" />
+      <ProfilePhoto
+        employeeId={employeeId}
+        name={name}
+        photoVersion={details.photoVersion}
+        editable={details.isMe}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col gap-4">
         <div className="flex flex-wrap items-start gap-3">
