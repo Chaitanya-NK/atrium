@@ -36,6 +36,9 @@ jobs:
       ATRIUM_SECRET_ID: ci-unused
       ATRIUM_AWS_REGION: ap-south-1
       ATRIUM_S3_BUCKET: ci-unused
+      ATRIUM_APP_URL: http://localhost:3000
+      # Emails are printed to the log, never sent.
+      ATRIUM_EMAIL_TRANSPORT: log
       PGHOST: localhost
       PGUSER: atrium
       PGPASSWORD: atrium

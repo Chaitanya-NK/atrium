@@ -15,6 +15,12 @@ const EnvSchema = z.object({
   ATRIUM_S3_BUCKET: z.string().min(1),
   /** Where secrets come from. 'env' exists only for CI tests against a throwaway database. */
   ATRIUM_SECRET_SOURCE: z.enum(['aws', 'env']).default('aws'),
+  /** Public address of the app, for links in emails. No trailing slash. */
+  ATRIUM_APP_URL: z.url().transform((url) => url.replace(/\/$/, '')),
+  /** Where replies to Atrium's emails go: the sending address has no inbox. */
+  ATRIUM_EMAIL_REPLY_TO: z.email().optional(),
+  /** 'log' prints emails instead of sending them (CI, offline). */
+  ATRIUM_EMAIL_TRANSPORT: z.enum(['ses', 'log']).default('ses'),
 });
 
 export const env = EnvSchema.parse({
@@ -25,4 +31,7 @@ export const env = EnvSchema.parse({
   ATRIUM_AWS_CONFIG_FILE: process.env.ATRIUM_AWS_CONFIG_FILE,
   ATRIUM_S3_BUCKET: process.env.ATRIUM_S3_BUCKET,
   ATRIUM_SECRET_SOURCE: process.env.ATRIUM_SECRET_SOURCE,
+  ATRIUM_APP_URL: process.env.ATRIUM_APP_URL,
+  ATRIUM_EMAIL_REPLY_TO: process.env.ATRIUM_EMAIL_REPLY_TO,
+  ATRIUM_EMAIL_TRANSPORT: process.env.ATRIUM_EMAIL_TRANSPORT,
 });
