@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  ASK_ME_ABOUT_RULES,
   PROFILE_SECTION_RULES,
   PROFILE_TABS,
   SKILL_LEVELS,
@@ -116,7 +117,7 @@ export const toLinksForm = (d: ProfileDetails): LinksInput => ({
   websiteUrl: orEmpty(d.links.website),
 });
 
-const SAVE_RULES = [...PROFILE_SECTION_RULES, ...SKILLS_RULES] as const;
+const SAVE_RULES = [...PROFILE_SECTION_RULES, ...SKILLS_RULES, ...ASK_ME_ABOUT_RULES] as const;
 export type SaveError = (typeof SAVE_RULES)[number] | 'generic';
 
 /** An action's error code → a message key we have. Anything unexpected is "generic". */

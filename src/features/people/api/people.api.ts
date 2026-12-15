@@ -7,6 +7,8 @@ import {
   PersonOptionSchema,
   PersonProfileSchema,
   ProfileDetailsSchema,
+  ProfileMomentsPageSchema,
+  type ProfileMomentsCursor,
   ProfileOverviewSchema,
   SkillOptionSchema,
   type DirectoryQuery,
@@ -23,6 +25,12 @@ export const peopleApi = {
     httpClient.get(PEOPLE_ENDPOINTS.details(id), {}, ProfileDetailsSchema),
   getHistory: (id: string) =>
     httpClient.get(PEOPLE_ENDPOINTS.history(id), {}, z.array(HistoryEntrySchema)),
+  getMoments: (id: string, cursor: ProfileMomentsCursor | null) =>
+    httpClient.get(
+      PEOPLE_ENDPOINTS.moments(id),
+      cursor ? { before: cursor.createdAt, beforeId: cursor.id } : {},
+      ProfileMomentsPageSchema,
+    ),
   searchSkills: (q: string) =>
     httpClient.get(PEOPLE_ENDPOINTS.skills, q ? { q } : {}, z.array(SkillOptionSchema)),
   getOverview: (id: string) =>

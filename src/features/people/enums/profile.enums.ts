@@ -42,4 +42,5 @@ export enum ProfileTab {
   Overview = 'overview',
   About = 'about',
   Skills = 'skills',
+  Activity = 'activity',
 }

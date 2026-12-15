@@ -13,6 +13,7 @@ export const PEOPLE_ENDPOINTS = {
   history: (id: string) => `/api/v1/people/${id}/history`,
   skills: '/api/v1/people/skills',
   overview: (id: string) => `/api/v1/people/${id}/overview`,
+  moments: (id: string) => `/api/v1/people/${id}/moments`,
   photo: (id: string, version?: number) =>
     version === undefined
       ? `/api/v1/people/${id}/photo`
@@ -30,6 +31,7 @@ export const peopleKeys = {
   history: (id: string) => [...peopleKeys.all, 'history', id] as const,
   skillSearch: (q: string) => [...peopleKeys.all, 'skills', q] as const,
   overview: (id: string) => [...peopleKeys.all, 'overview', id] as const,
+  moments: (id: string) => [...peopleKeys.all, 'moments', id] as const,
 };
 
 /** Same shape as the profile_phone_format check in SQL. */
@@ -139,7 +141,15 @@ export type PhotoError = (typeof PHOTO_ERRORS)[number];
 
 /** ?tab= on a profile URL. Overview is the default and leaves the URL clean. */
 export const PROFILE_TAB_PARAM = 'tab';
-export const PROFILE_TABS = [ProfileTab.Overview, ProfileTab.About, ProfileTab.Skills] as const;
+export const PROFILE_TABS = [
+  ProfileTab.Overview,
+  ProfileTab.About,
+  ProfileTab.Skills,
+  ProfileTab.Activity,
+] as const;
+
+/** Moments per page on the Activity tab. */
+export const PROFILE_MOMENTS_PAGE_SIZE = 12;
 
 /** Skills shown on the Overview tab; the rest are one click away on the Skills tab. */
 export const TOP_SKILLS_SHOWN = 3;

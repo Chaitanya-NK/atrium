@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import {
   EmptyState,
@@ -12,6 +11,7 @@ import {
   TabsTrigger,
 } from '@kineticui/ui';
 import { BriefcaseIcon, FolderIcon, UserIcon } from '@kineticui/icons';
+import { ActivityTab } from '../components/activity-tab';
 import { AskMeAboutCard } from '../components/ask-me-about-card';
 import { ContactCard } from '../components/contact-card';
 import { MarkdownSection } from '../components/markdown-section';
@@ -19,7 +19,6 @@ import { OrgSnippetCard } from '../components/org-snippet-card';
 import { ProfileCover } from '../components/profile-cover';
 import { ProfileFacts } from '../components/profile-facts';
 import { ProfileHeaderEditor } from '../components/profile-header-editor';
-import { ProfileHistoryDialog } from '../components/profile-history-dialog';
 import { ProfileIdentity } from '../components/profile-identity';
 import { QuickActions } from '../components/quick-actions';
 import { RecentMomentsCard } from '../components/recent-moments-card';
@@ -47,7 +46,6 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
   // Not awaited: the page shows without it; its cards and the status pill fill in when it arrives.
   const overview = useProfileOverview(employeeId);
   const { tab, setTab } = useProfileTab();
-  const [historyOpen, setHistoryOpen] = useState(false);
 
   if (profile.isPending || details.isPending) {
     return (
@@ -118,6 +116,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
             <TabsTrigger value={ProfileTab.Skills}>
               {t('tabs.skills', { count: info.skills.length })}
             </TabsTrigger>
+            <TabsTrigger value={ProfileTab.Activity}>{t('tabs.activity')}</TabsTrigger>
           </TabsList>
 
           <TabsContent value={ProfileTab.Overview}>
@@ -143,7 +142,11 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
                   onShowAll={() => setTab(ProfileTab.Skills)}
                 />
                 {overview.data ? (
-                  <RecentMomentsCard moments={overview.data.recentMoments} isMe={info.isMe} />
+                  <RecentMomentsCard
+                    moments={overview.data.recentMoments}
+                    isMe={info.isMe}
+                    onShowAll={() => setTab(ProfileTab.Activity)}
+                  />
                 ) : (
                   <Skeleton className="h-48 rounded-2xl" />
                 )}
@@ -182,7 +185,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
                 emptyText={tc(`${empty}.about`)}
                 editor={markdownEditor(ProfileSection.About)}
               />
-              <AskMeAboutCard topics={info.askMeAbout} isMe={info.isMe} />
+              <AskMeAboutCard employeeId={employeeId} topics={info.askMeAbout} isMe={info.isMe} />
             </div>
           </TabsContent>
 
@@ -192,6 +195,10 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
               emptyText={tc(`${empty}.skills`)}
               editor={info.isMe ? { employeeId } : undefined}
             />
+          </TabsContent>
+
+          <TabsContent value={ProfileTab.Activity}>
+            <ActivityTab employeeId={employeeId} isMe={info.isMe} />
           </TabsContent>
         </Tabs>
 
@@ -204,19 +211,13 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
           <span aria-hidden>·</span>
           <button
             type="button"
-            onClick={() => setHistoryOpen(true)}
+            onClick={() => setTab(ProfileTab.Activity)}
             className="text-accent hover:underline"
           >
             {tc('viewHistory')}
           </button>
         </footer>
       </div>
-
-      <ProfileHistoryDialog
-        employeeId={employeeId}
-        open={historyOpen}
-        onOpenChange={setHistoryOpen}
-      />
     </div>
   );
 }

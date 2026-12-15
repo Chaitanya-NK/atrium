@@ -7,6 +7,7 @@ import { PHOTO_REDIRECT_MAX_AGE_SECONDS } from '../constants/people.constants';
 import {
   DirectoryQuerySchema,
   EmployeeIdParamsSchema,
+  ProfileMomentsQuerySchema,
   ProfileParamsSchema,
   SkillSearchQuerySchema,
 } from '../schemas/people.schema';
@@ -43,6 +44,17 @@ export const getProfileHistoryHandler = createHandler({
 export const getProfileOverviewHandler = createHandler({
   params: EmployeeIdParamsSchema,
   run: ({ session, params }) => peopleRepository.getOverview(session.userId, params.id),
+});
+
+export const listProfileMomentsHandler = createHandler({
+  params: EmployeeIdParamsSchema,
+  query: ProfileMomentsQuerySchema,
+  run: ({ session, params, query }) =>
+    peopleRepository.listMoments(
+      session.userId,
+      params.id,
+      query.before && query.beforeId ? { createdAt: query.before, id: query.beforeId } : null,
+    ),
 });
 
 export const searchSkillsHandler = createHandler({

@@ -1,10 +1,25 @@
 'use client';
 
-import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import {
+  keepPreviousData,
+  useInfiniteQuery,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from '@tanstack/react-query';
 import { peopleApi } from '../api/people.api';
 import { peopleKeys } from '../constants/people.constants';
-import type { SectionInput, SetSkillsInput } from '../schemas/people.schema';
-import { setMySkillsAction, updateProfileSectionAction } from '../server/people.actions';
+import type {
+  ProfileMomentsCursor,
+  SectionInput,
+  SetAskMeAboutInput,
+  SetSkillsInput,
+} from '../schemas/people.schema';
+import {
+  setMyAskMeAboutAction,
+  setMySkillsAction,
+  updateProfileSectionAction,
+} from '../server/people.actions';
 import { useState } from 'react';
 import { SaveError, toSaveError } from '../utils/profile.utils';
 
@@ -24,6 +39,17 @@ export function useProfileOverview(employeeId: string) {
   return useQuery({
     queryKey: peopleKeys.overview(employeeId),
     queryFn: () => peopleApi.getOverview(employeeId),
+  });
+}
+
+/** The Activity tab's moments, a page at a time. Only fetched once the tab is open. */
+export function useProfileMoments(employeeId: string, enabled: boolean) {
+  return useInfiniteQuery({
+    queryKey: peopleKeys.moments(employeeId),
+    queryFn: ({ pageParam }) => peopleApi.getMoments(employeeId, pageParam),
+    initialPageParam: null as ProfileMomentsCursor | null,
+    getNextPageParam: (last) => last.nextCursor,
+    enabled,
   });
 }
 
@@ -65,6 +91,14 @@ export function useSetMySkills(employeeId: string) {
   const refresh = useRefreshProfile(employeeId);
   return useMutation({
     mutationFn: (input: SetSkillsInput) => setMySkillsAction(input),
+    onSuccess: (result) => result.ok && refresh(),
+  });
+}
+
+export function useSetMyAskMeAbout(employeeId: string) {
+  const refresh = useRefreshProfile(employeeId);
+  return useMutation({
+    mutationFn: (input: SetAskMeAboutInput) => setMyAskMeAboutAction(input),
     onSuccess: (result) => result.ok && refresh(),
   });
 }

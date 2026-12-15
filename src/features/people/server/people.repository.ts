@@ -3,12 +3,16 @@ import { callFn, execFn } from '@/server/db/call';
 import {
   PEOPLE_PAGE_SIZE,
   PHOTO_EXTENSIONS,
+  PROFILE_MOMENTS_PAGE_SIZE,
   PHOTO_MAX_BYTES,
   PHOTO_STORAGE_PREFIX,
   PhotoType,
 } from '../constants/people.constants';
 import {
   DirectoryRowSchema,
+  ProfileMomentCardRowSchema,
+  type ProfileMomentsCursor,
+  type ProfileMomentsPage,
   HistoryEntry,
   HistoryRowSchema,
   MyProfile,
@@ -18,7 +22,6 @@ import {
   ProfileDetails,
   ProfileDetailsRowSchema,
   ProfileRowSchema,
-  ReportRowSchema,
   SectionInput,
   SetSkillsInput,
   SkillOption,
@@ -69,12 +72,8 @@ export const peopleRepository = {
   },
 
   async getProfile(actorId: string, employeeId: string): Promise<PersonProfile | null> {
-    const [[row], reports] = await Promise.all([
-      callFn('people_get_profile', [actorId, employeeId], ProfileRowSchema),
-      callFn('people_list_reports', [actorId, employeeId], ReportRowSchema),
-    ]);
+    const [row] = await callFn('people_get_profile', [actorId, employeeId], ProfileRowSchema);
     if (!row) return null;
-
     return {
       id: row.employee_id,
       name: row.name,
@@ -84,11 +83,6 @@ export const peopleRepository = {
       location: row.location,
       empCode: row.emp_code,
       joinDate: row.join_date,
-      manager:
-        row.manager_id && row.manager_name && row.manager_title
-          ? { id: row.manager_id, name: row.manager_name, title: row.manager_title }
-          : null,
-      reports: reports.map((r) => ({ id: r.employee_id, name: r.name, title: r.title })),
     };
   },
 
@@ -129,6 +123,34 @@ export const peopleRepository = {
 
   searchSkills(actorId: string, query: string | null): Promise<SkillOption[]> {
     return callFn('skills_search', [actorId, query], SkillOptionSchema);
+  },
+
+  /** One page of the Activity tab. Asks for one extra row to know whether there's more. */
+  async listMoments(
+    actorId: string,
+    employeeId: string,
+    cursor: ProfileMomentsCursor | null,
+  ): Promise<ProfileMomentsPage> {
+    const rows = await callFn(
+      'people_list_moments',
+      [
+        actorId,
+        employeeId,
+        cursor?.createdAt ?? null,
+        cursor?.id ?? null,
+        PROFILE_MOMENTS_PAGE_SIZE + 1,
+      ],
+      ProfileMomentCardRowSchema,
+    );
+    const items = rows.slice(0, PROFILE_MOMENTS_PAGE_SIZE);
+    const last = items.at(-1);
+    return {
+      items,
+      nextCursor:
+        rows.length > PROFILE_MOMENTS_PAGE_SIZE && last
+          ? { createdAt: last.createdAt, id: last.id }
+          : null,
+    };
   },
 
   async getOverview(actorId: string, employeeId: string): Promise<ProfileOverview | null> {

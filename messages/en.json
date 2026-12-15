@@ -88,7 +88,8 @@
         "label": "Profile sections",
         "overview": "Overview",
         "about": "About",
-        "skills": "Skills · {count}"
+        "skills": "Skills · {count}",
+        "activity": "Activity"
       },
       "today": {
         "working": "Working today",
@@ -142,7 +143,7 @@
         "projects": "What are you working on now, and what have you worked on before?",
         "about": "A little about you: where you're from, what you're into, what people can ask you about.",
         "skills": "Add your skills so people know who to ask.",
-        "askMeAbout": "Topics people can ask you about will show here."
+        "askMeAbout": "Add a few topics people can ask you about."
       },
       "skillLevels": {
         "4": "Expert",
@@ -189,7 +190,8 @@
       "from": "From <b>{name}</b>:",
       "to": "To <b>{name}</b>:",
       "empty": "Nothing on Moments yet.",
-      "emptyMine": "Nothing yet. Share something on Moments, or thank a teammate."
+      "emptyMine": "Nothing yet. Share something on Moments, or thank a teammate.",
+      "seeAll": "See all"
     },
     "history": {
       "title": "Profile history",
@@ -307,8 +309,24 @@
         "invalid_skill": "One of the skills isn't valid.",
         "too_many_skills": "That's more skills than allowed.",
         "duplicate_skill": "The same skill is listed twice.",
-        "generic": "Couldn't save. Try again."
+        "generic": "Couldn't save. Try again.",
+        "invalid_topics": "Those topics couldn't be saved.",
+        "too_many_topics": "That's more than 8 topics.",
+        "topic_too_long": "Keep each topic to 30 characters.",
+        "duplicate_topic": "That topic is already in the list."
+      },
+      "askMeAbout": {
+        "label": "Add a topic",
+        "placeholder": "e.g. Postgres, hiring, badminton",
+        "hint": "Press Enter to add. Up to {max} topics, {length} characters each.",
+        "remove": "Remove {topic}"
       }
+    },
+    "activity": {
+      "moments": "Moments",
+      "history": "Profile history",
+      "loadMore": "Show more",
+      "error": "Couldn't load moments. Try again."
     }
   },
   "leave": {

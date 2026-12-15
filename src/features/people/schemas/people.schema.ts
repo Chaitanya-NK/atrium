@@ -75,8 +75,6 @@ export const PersonProfileSchema = z.object({
   location: z.string(),
   empCode: z.string(),
   joinDate: z.iso.date(),
-  manager: PersonSummarySchema.nullable(),
-  reports: z.array(PersonSummarySchema),
 });
 export type PersonProfile = z.infer<typeof PersonProfileSchema>;
 
@@ -91,15 +89,6 @@ export const ProfileRowSchema = z.object({
   location: z.string(),
   emp_code: z.string(),
   join_date: z.iso.date(),
-  manager_id: z.uuid().nullable(),
-  manager_name: z.string().nullable(),
-  manager_title: z.string().nullable(),
-});
-
-export const ReportRowSchema = z.object({
-  employee_id: z.uuid(),
-  name: z.string(),
-  title: z.string(),
 });
 
 export const PersonOptionSchema = z.object({ id: z.uuid(), name: z.string(), title: z.string() });
@@ -406,7 +395,7 @@ const PersonCardRowSchema = z
     photoVersion: r.photo_version,
   }));
 
-const ProfileMomentRowSchema = z
+export const ProfileMomentRowSchema = z
   .object({
     slot: z.enum(ProfileMomentSlot),
     id: z.uuid(),
@@ -467,3 +456,25 @@ export const ClearPhotoRowSchema = z.object({ old_storage_key: z.string().nullab
 export const AskMeAboutRowSchema = z.object({ ask_me_about: z.array(z.string()) });
 
 export const IdRowSchema = z.object({ id: z.uuid() });
+
+// ---- Activity tab ----
+
+/** Where the next page of someone's moments starts: the last card's time and id. */
+export const ProfileMomentsCursorSchema = z.object({ createdAt: z.iso.datetime(), id: z.uuid() });
+export type ProfileMomentsCursor = z.infer<typeof ProfileMomentsCursorSchema>;
+
+/** Query string for GET /api/v1/people/:id/moments. Both or neither. */
+export const ProfileMomentsQuerySchema = z
+  .object({ before: z.iso.datetime().optional(), beforeId: z.uuid().optional() })
+  .refine((q) => (q.before === undefined) === (q.beforeId === undefined));
+
+export const ProfileMomentsPageSchema = z.object({
+  items: z.array(ProfileMomentSchema),
+  nextCursor: ProfileMomentsCursorSchema.nullable(),
+});
+export type ProfileMomentsPage = z.infer<typeof ProfileMomentsPageSchema>;
+
+/** One row of people_list_moments: a single jsonb card. */
+export const ProfileMomentCardRowSchema = z
+  .object({ card: ProfileMomentRowSchema })
+  .transform((r) => r.card);
