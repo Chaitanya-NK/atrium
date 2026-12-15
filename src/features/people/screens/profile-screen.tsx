@@ -14,6 +14,8 @@ import { ProfileHistoryDialog } from '../components/profile-history-dialog';
 import { SkillsCard } from '../components/skills-card';
 import { useProfileDetails } from '../hooks/use-my-profile';
 import { useProfile } from '../hooks/use-profile';
+import { ProfileHeaderEditor } from '../components/profile-header-editor';
+import { ProfileSection } from '../enums/profile.enums';
 
 interface ProfileScreenProps {
   employeeId: string;
@@ -80,6 +82,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
         department={person.department}
         location={person.location}
         details={info}
+        actions={info.isMe ? <ProfileHeaderEditor employeeId={employeeId} details={info} /> : null}
       />
 
       <div className="grid items-start gap-6 lg:grid-cols-3">
@@ -88,18 +91,27 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
             title={tc('sections.responsibilities')}
             markdown={info.responsibilitiesMd}
             emptyText={tc(`${empty}.responsibilities`)}
+            editor={
+              info.isMe ? { employeeId, section: ProfileSection.Responsibilities } : undefined
+            }
           />
           <MarkdownSection
             title={tc('sections.projects')}
             markdown={info.projectsMd}
             emptyText={tc(`${empty}.projects`)}
+            editor={info.isMe ? { employeeId, section: ProfileSection.Projects } : undefined}
           />
           <MarkdownSection
             title={tc('sections.about')}
             markdown={info.aboutMd}
             emptyText={tc(`${empty}.about`)}
+            editor={info.isMe ? { employeeId, section: ProfileSection.About } : undefined}
           />
-          <SkillsCard skills={info.skills} emptyText={tc(`${empty}.skills`)} />
+          <SkillsCard
+            skills={info.skills}
+            emptyText={tc(`${empty}.skills`)}
+            editor={info.isMe ? { employeeId } : undefined}
+          />
         </div>
 
         <aside className="flex flex-col gap-6">

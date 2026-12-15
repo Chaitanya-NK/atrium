@@ -1,5 +1,13 @@
-import { SKILL_LEVELS } from '../constants/people.constants';
-import type { Skill } from '../schemas/people.schema';
+import { PROFILE_SECTION_RULES, SKILL_LEVELS, SKILLS_RULES } from '../constants/people.constants';
+import { ProfileSection } from '../enums/profile.enums';
+import type {
+  ContactInput,
+  IntroInput,
+  LinksInput,
+  ProfileDetails,
+  SectionInput,
+  Skill,
+} from '../schemas/people.schema';
 
 /** Is this database column one we know a label for? (History gives plain strings.) */
 export const isProfileColumn = (value: string): value is ProfileColumn => COLUMNS.has(value);
@@ -57,3 +65,51 @@ export function toColumns(data: Record<string, unknown>): Record<string, unknown
     }),
   );
 }
+
+export type MarkdownSectionKey =
+  ProfileSection.About | ProfileSection.Responsibilities | ProfileSection.Projects;
+
+/** Builds the action input for a Markdown card. Each section has its own field name. */
+export function markdownSectionInput(section: MarkdownSectionKey, value: string): SectionInput {
+  switch (section) {
+    case ProfileSection.About:
+      return { section, data: { aboutMd: value } };
+    case ProfileSection.Responsibilities:
+      return { section, data: { responsibilitiesMd: value } };
+    case ProfileSection.Projects:
+      return { section, data: { projectsMd: value } };
+  }
+}
+
+const orEmpty = (value: string | null): string => value ?? '';
+
+/** Saved profile → form values. Missing values become '' because forms edit strings. */
+export const toIntroForm = (d: ProfileDetails): IntroInput => ({
+  preferredName: orEmpty(d.preferredName),
+  pronouns: orEmpty(d.pronouns),
+  bio: orEmpty(d.bio),
+});
+
+export const toContactForm = (d: ProfileDetails): ContactInput => ({
+  phone: orEmpty(d.phone),
+  sharePhone: d.sharePhone ?? false,
+  chatApp: d.chatApp ?? '',
+  chatHandle: orEmpty(d.chatHandle),
+  meetingUrl: orEmpty(d.meetingUrl),
+  homeCity: orEmpty(d.homeCity),
+  desk: orEmpty(d.desk),
+});
+
+export const toLinksForm = (d: ProfileDetails): LinksInput => ({
+  linkedinUrl: orEmpty(d.links.linkedin),
+  githubUrl: orEmpty(d.links.github),
+  xUrl: orEmpty(d.links.x),
+  websiteUrl: orEmpty(d.links.website),
+});
+
+const SAVE_RULES = [...PROFILE_SECTION_RULES, ...SKILLS_RULES] as const;
+export type SaveError = (typeof SAVE_RULES)[number] | 'generic';
+
+/** An action's error code → a message key we have. Anything unexpected is "generic". */
+export const toSaveError = (code: string): SaveError =>
+  SAVE_RULES.find((rule) => rule === code) ?? 'generic';

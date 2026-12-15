@@ -5,6 +5,8 @@ import { peopleApi } from '../api/people.api';
 import { peopleKeys } from '../constants/people.constants';
 import type { SectionInput, SetSkillsInput } from '../schemas/people.schema';
 import { setMySkillsAction, updateProfileSectionAction } from '../server/people.actions';
+import { useState } from 'react';
+import { SaveError, toSaveError } from '../utils/profile.utils';
 
 export function useMyProfile() {
   return useQuery({ queryKey: peopleKeys.mine(), queryFn: peopleApi.getMine });
@@ -57,4 +59,29 @@ export function useSetMySkills(employeeId: string) {
     mutationFn: (input: SetSkillsInput) => setMySkillsAction(input),
     onSuccess: (result) => result.ok && refresh(),
   });
+}
+
+/** Save one section, and remember the outcome for the form to show. */
+export function useSectionSaver(employeeId: string) {
+  const mutation = useUpdateProfileSection(employeeId);
+  const [error, setError] = useState<SaveError | null>(null);
+  const [saved, setSaved] = useState(false);
+
+  function save(input: SectionInput, onSaved?: () => void) {
+    setError(null);
+    setSaved(false);
+    mutation.mutate(input, {
+      onSuccess: (result) => {
+        if (result.ok) {
+          setSaved(true);
+          onSaved?.();
+        } else {
+          setError(toSaveError(result.code));
+        }
+      },
+      onError: () => setError('generic'),
+    });
+  }
+
+  return { save, error, saved, isPending: mutation.isPending };
 }

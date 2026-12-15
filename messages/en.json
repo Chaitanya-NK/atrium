@@ -171,6 +171,67 @@
         "responsibilities_md": "Responsibilities",
         "projects_md": "Projects"
       }
+    },
+    "edit": {
+      "edit": "Edit",
+      "editHeader": "Edit profile",
+      "editSection": "Edit {section}",
+      "cancel": "Cancel",
+      "save": "Save",
+      "saved": "Saved.",
+      "tabs": {
+        "intro": "Intro",
+        "contact": "Contact",
+        "links": "Links"
+      },
+      "preferredName": "Preferred name",
+      "preferredNameHint": "What colleagues should call you.",
+      "pronouns": "Pronouns",
+      "pronounsPlaceholder": "e.g. she/her",
+      "bio": "Headline",
+      "bioPlaceholder": "One line about what you do.",
+      "phone": "Phone",
+      "phonePlaceholder": "+91 98765 43210",
+      "sharePhone": "Show my phone to colleagues",
+      "sharePhoneHint": "Off: only you can see it.",
+      "chatApp": "Chat app",
+      "chatNone": "None",
+      "chatHandle": "Chat handle",
+      "chatHandlePlaceholder": "@you",
+      "meetingUrl": "Meeting link",
+      "homeCity": "Home city",
+      "homeCityPlaceholder": "e.g. Hyderabad, Telangana",
+      "desk": "Desk",
+      "deskPlaceholder": "e.g. Block B · 3F-21",
+      "urlPlaceholder": "https://",
+      "markdownHint": "Markdown: **bold**, _italic_, - lists, [link](https://…)",
+      "skills": {
+        "searchPlaceholder": "Search or add a skill…",
+        "suggestions": "Suggestions",
+        "create": "Add “{name}”",
+        "remove": "Remove {name}",
+        "level": "Level for {name}",
+        "holders": "{count, plural, =0 {new} one {# person} other {# people}}",
+        "limit": "You can add up to {max} skills.",
+        "none": "No skills yet. Search above to add some."
+      },
+      "errors": {
+        "fieldPhone": "Use digits, spaces, brackets or dashes, optionally starting with +.",
+        "fieldLink": "Use a full https:// link to the right site.",
+        "fieldChat": "Pick an app and enter a handle, or clear both.",
+        "fieldLength": "That's too long.",
+        "invalid_section": "That part of the profile can't be saved.",
+        "unknown_field": "That part of the profile can't be saved.",
+        "invalid_phone": "That phone number doesn't look right.",
+        "invalid_link": "One of the links isn't valid for its site.",
+        "chat_incomplete": "Pick an app and enter a handle, or clear both.",
+        "invalid_chat_app": "That chat app isn't supported.",
+        "too_long": "One of the fields is too long.",
+        "invalid_skill": "One of the skills isn't valid.",
+        "too_many_skills": "That's more skills than allowed.",
+        "duplicate_skill": "The same skill is listed twice.",
+        "generic": "Couldn't save. Try again."
+      }
     }
   },
   "leave": {

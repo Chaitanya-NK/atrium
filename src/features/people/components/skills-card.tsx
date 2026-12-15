@@ -1,9 +1,13 @@
-import type { ReactNode } from 'react';
+'use client';
+
+import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { cn } from '@kineticui/core';
 import type { Skill } from '../schemas/people.schema';
 import { groupSkillsByLevel } from '../utils/profile.utils';
 import { ProfileSectionCard } from './profile-section-card';
+import { EditButton } from './edit-button';
+import { SkillsEditor } from './skills-editor';
 
 const MAX_LEVEL = 4;
 
@@ -23,16 +27,35 @@ export function LevelBars({ level }: { level: number }) {
 interface SkillsCardProps {
   skills: Skill[];
   emptyText: string;
-  action?: ReactNode;
+  /** Present only on your own profile. */
+  editor?: { employeeId: string };
 }
 
-export function SkillsCard({ skills, emptyText, action }: SkillsCardProps) {
+export function SkillsCard({ skills, emptyText, editor }: SkillsCardProps) {
   const t = useTranslations('people.card');
+  const te = useTranslations('people.edit');
+  const [editing, setEditing] = useState(false);
   const groups = groupSkillsByLevel(skills);
 
   return (
-    <ProfileSectionCard title={t('sections.skills')} action={action}>
-      {groups.length === 0 ? (
+    <ProfileSectionCard
+      title={t('sections.skills')}
+      action={
+        editor && !editing ? (
+          <EditButton
+            label={te('editSection', { section: t('sections.skills') })}
+            onClick={() => setEditing(true)}
+          />
+        ) : null
+      }
+    >
+      {editing && editor ? (
+        <SkillsEditor
+          employeeId={editor.employeeId}
+          initial={skills}
+          onDone={() => setEditing(false)}
+        />
+      ) : groups.length === 0 ? (
         <p className="text-muted text-sm">{emptyText}</p>
       ) : (
         <ul className="flex flex-col gap-3">

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { groupSkillsByLevel, isProfileColumn, parseSkillChange, toColumns } from './profile.utils';
+import {
+  groupSkillsByLevel,
+  isProfileColumn,
+  markdownSectionInput,
+  parseSkillChange,
+  toColumns,
+  toSaveError,
+} from './profile.utils';
+import { ProfileSection } from '../enums/profile.enums';
 
 describe('toColumns', () => {
   it('renames app fields to database columns', () => {
@@ -38,5 +46,21 @@ describe('isProfileColumn', () => {
   it('knows profile columns, and nothing else', () => {
     expect(isProfileColumn('github_url')).toBe(true);
     expect(isProfileColumn('salary')).toBe(false);
+  });
+});
+
+describe('markdownSectionInput', () => {
+  it('puts the text in the field that belongs to the section', () => {
+    expect(markdownSectionInput(ProfileSection.Projects, 'Payments v2')).toEqual({
+      section: 'projects',
+      data: { projectsMd: 'Payments v2' },
+    });
+  });
+});
+
+describe('toSaveError', () => {
+  it('keeps known rule codes and turns anything else into generic', () => {
+    expect(toSaveError('invalid_link')).toBe('invalid_link');
+    expect(toSaveError('something_new')).toBe('generic');
   });
 });

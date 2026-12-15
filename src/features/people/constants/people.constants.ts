@@ -1,3 +1,5 @@
+import { ProfileSection } from '../enums/profile.enums';
+
 export const PEOPLE_PAGE_SIZE = 24;
 export const PEOPLE_SEARCH_MAX_LENGTH = 100;
 export const PEOPLE_SKELETON_COUNT = 6;
@@ -65,3 +67,15 @@ export const PROFILE_SECTION_RULES = [
 ] as const;
 
 export const SKILLS_RULES = ['invalid_skill', 'too_many_skills', 'duplicate_skill'] as const;
+
+/** A newly added skill starts at "Working". */
+export const DEFAULT_SKILL_LEVEL = 2;
+
+export const MARKDOWN_LIMITS = {
+  [ProfileSection.About]: PROFILE_LIMITS.aboutMd,
+  [ProfileSection.Responsibilities]: PROFILE_LIMITS.responsibilitiesMd,
+  [ProfileSection.Projects]: PROFILE_LIMITS.projectsMd,
+} as const;
+
+/** How many skill suggestions to show under the search box. */
+export const SKILL_SUGGESTIONS_SHOWN = 8;
