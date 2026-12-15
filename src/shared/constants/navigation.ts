@@ -3,7 +3,15 @@ import { ROUTES } from './routes';
 
 export type NavSection = 'workspace' | 'me' | 'manage' | 'admin';
 export type NavKey =
-  'home' | 'people' | 'moments' | 'profile' | 'leaves' | 'holidays' | 'approvals' | 'roles';
+  | 'home'
+  | 'people'
+  | 'moments'
+  | 'profile'
+  | 'leaves'
+  | 'holidays'
+  | 'approvals'
+  | 'employees'
+  | 'roles';
 
 export interface NavItem {
   key: NavKey;
@@ -27,6 +35,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: ROUTES.approvals,
     section: 'manage',
     roles: [RoleKey.Manager, RoleKey.Hr],
+  },
+  {
+    key: 'employees',
+    href: ROUTES.employees,
+    section: 'manage',
+    roles: [RoleKey.Hr, RoleKey.Admin],
   },
   { key: 'roles', href: ROUTES.roles, section: 'admin', roles: [RoleKey.Admin, RoleKey.Hr] },
 ];

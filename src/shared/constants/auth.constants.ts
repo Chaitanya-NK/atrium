@@ -10,3 +10,9 @@ export const PASSWORD_MAX_LENGTH = 128;
 
 /** How long a password reset link works. */
 export const RESET_LINK_TTL_MINUTES = 30;
+
+/** How long an invite link works. HR can send a new one at any time. */
+export const INVITE_TTL_DAYS = 7;
+
+/** What a link token looks like (32 random bytes, base64url). Anything else is refused unread. */
+export const LINK_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;

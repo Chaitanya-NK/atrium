@@ -10,5 +10,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/((?!login|forgot-password|reset-password|api|_next|icon.svg).*)'],
+  matcher: ['/((?!login|forgot-password|reset-password|accept-invite|api|_next|icon.svg).*)'],
 };

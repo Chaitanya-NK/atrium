@@ -3,6 +3,8 @@ export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
+  /** Where an invite email's link lands: the new joiner sets up sign-in here. */
+  acceptInvite: '/accept-invite',
   /** Starts "Continue with Google" (a route handler, so a plain link, not router navigation). */
   googleSignIn: '/api/auth/google',
   dashboard: '/home',
@@ -11,6 +13,8 @@ export const ROUTES = {
   people: '/people',
   moments: '/moments',
   roles: '/admin/roles',
+  employees: '/employees',
+  addEmployee: '/employees/new',
   person: (id: string) => `/people/${id}`,
   approvals: '/leaves/approvals',
   moment: (id: string) => `/moments/${id}`,

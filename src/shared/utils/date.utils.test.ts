@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDaysToDateOnly,
+  formatDateOnlyLong,
   formatDateTimeLong,
   currentYearIn,
   fromDateOnly,
@@ -82,5 +83,11 @@ describe('formatDateTimeLong', () => {
     expect(formatDateTimeLong(new Date('2026-12-15T10:59:00Z'), 'Asia/Kolkata')).toBe(
       '15 Dec 2026, 4:29 pm IST',
     );
+  });
+});
+
+describe('formatDateOnlyLong', () => {
+  it('shows the day itself, never shifted by a time zone', () => {
+    expect(formatDateOnlyLong('2027-01-05')).toBe('Tue, 5 Jan 2027');
   });
 });

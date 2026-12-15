@@ -30,3 +30,5 @@ export const GOOGLE_SCOPES = ['openid', 'email', 'profile'];
 export const GOOGLE_FLOW_MAX_AGE_SECONDS = 10 * 60;
 export const GOOGLE_STATE_COOKIE = 'atrium_google_state';
 export const GOOGLE_VERIFIER_COOKIE = 'atrium_google_verifier';
+/** The invite being accepted, kept across the round trip to Google. Same lifetime as the two above. */
+export const GOOGLE_INVITE_COOKIE = 'atrium_google_invite';

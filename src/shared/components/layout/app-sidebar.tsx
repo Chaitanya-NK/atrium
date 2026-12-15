@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Sidebar, SidebarItem, SidebarSection } from '@kineticui/ui';
 import {
+  BriefcaseIcon,
   CalendarDaysIcon,
   CalendarIcon,
   HomeIcon,
@@ -27,6 +28,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   holidays: CalendarDaysIcon,
   roles: ShieldIcon,
   approvals: CheckCircleIcon,
+  employees: BriefcaseIcon,
   profile: UserIcon,
 };
 

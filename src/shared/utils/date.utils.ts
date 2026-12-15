@@ -85,3 +85,15 @@ export function formatDateTimeLong(date: Date, timeZone: string): string {
     timeZoneName: 'short',
   }).format(date);
 }
+
+/** "Tue, 5 Jan 2027": a 'YYYY-MM-DD' day, for emails. */
+export function formatDateOnlyLong(value: string): string {
+  // en-GB: same day-month order as en-IN, without en-IN's comma before the year.
+  return new Intl.DateTimeFormat('en-GB', {
+    weekday: 'short',
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    timeZone: DATE_ONLY_TIME_ZONE,
+  }).format(parseDateOnly(value));
+}

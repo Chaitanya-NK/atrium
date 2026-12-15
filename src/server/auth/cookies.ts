@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { env } from '@/config/env';
 import {
   GOOGLE_FLOW_MAX_AGE_SECONDS,
+  GOOGLE_INVITE_COOKIE,
   GOOGLE_STATE_COOKIE,
   GOOGLE_VERIFIER_COOKIE,
   SESSION_COOKIE_NAME,
@@ -30,10 +31,15 @@ export async function clearSessionCookie(): Promise<void> {
 }
 
 /**
- * The two values that must survive the round trip to Google. httpOnly, and sameSite lax:
+ * The values that must survive the round trip to Google. httpOnly, and sameSite lax:
  * Google sends the browser back with a top-level GET, which lax cookies do travel with.
+ * inviteToken: set when the round trip accepts an invite, cleared for a plain sign-in.
  */
-export async function setGoogleFlowCookies(state: string, codeVerifier: string): Promise<void> {
+export async function setGoogleFlowCookies(
+  state: string,
+  codeVerifier: string,
+  inviteToken: string | null = null,
+): Promise<void> {
   const store = await cookies();
   const options = {
     httpOnly: true,
@@ -44,17 +50,22 @@ export async function setGoogleFlowCookies(state: string, codeVerifier: string):
   };
   store.set(GOOGLE_STATE_COOKIE, state, options);
   store.set(GOOGLE_VERIFIER_COOKIE, codeVerifier, options);
+  if (inviteToken) store.set(GOOGLE_INVITE_COOKIE, inviteToken, options);
+  else store.delete(GOOGLE_INVITE_COOKIE);
 }
 
 /** Reads and deletes them: each round trip is used once. */
 export async function takeGoogleFlowCookies(): Promise<{
   state: string | null;
   codeVerifier: string | null;
+  inviteToken: string | null;
 }> {
   const store = await cookies();
   const state = store.get(GOOGLE_STATE_COOKIE)?.value ?? null;
   const codeVerifier = store.get(GOOGLE_VERIFIER_COOKIE)?.value ?? null;
+  const inviteToken = store.get(GOOGLE_INVITE_COOKIE)?.value ?? null;
   store.delete(GOOGLE_STATE_COOKIE);
   store.delete(GOOGLE_VERIFIER_COOKIE);
-  return { state, codeVerifier };
+  store.delete(GOOGLE_INVITE_COOKIE);
+  return { state, codeVerifier, inviteToken };
 }
