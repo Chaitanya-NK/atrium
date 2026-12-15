@@ -33,6 +33,7 @@ export function useProfilePhoto(employeeId: string) {
       peopleKeys.details(employeeId),
       peopleKeys.overview(employeeId),
       peopleKeys.history(employeeId),
+      peopleKeys.mine(),
     ]) {
       void queryClient.invalidateQueries({ queryKey });
     }

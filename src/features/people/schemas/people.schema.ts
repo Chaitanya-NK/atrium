@@ -207,6 +207,8 @@ export const MyProfileSchema = z.object({
   name: z.string(),
   email: z.string(),
   title: z.string(),
+  /** null = no photo. Lets my own avatar update everywhere as soon as I change it. */
+  photoVersion: z.number().int().nullable(),
 });
 export type MyProfile = z.infer<typeof MyProfileSchema>;
 
@@ -302,8 +304,20 @@ export type SkillOption = z.infer<typeof SkillOptionSchema>;
 // ---- DB rows ----
 
 export const MyProfileRowSchema = z
-  .object({ employee_id: z.uuid(), name: z.string(), email: z.string(), title: z.string() })
-  .transform((r) => ({ employeeId: r.employee_id, name: r.name, email: r.email, title: r.title }));
+  .object({
+    employee_id: z.uuid(),
+    name: z.string(),
+    email: z.string(),
+    title: z.string(),
+    photo_version: z.number().int().nullable(),
+  })
+  .transform((r): MyProfile => ({
+    employeeId: r.employee_id,
+    name: r.name,
+    email: r.email,
+    title: r.title,
+    photoVersion: r.photo_version,
+  }));
 
 export const ProfileDetailsRowSchema = z
   .object({
