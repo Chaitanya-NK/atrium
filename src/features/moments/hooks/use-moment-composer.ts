@@ -19,10 +19,10 @@ export function useMomentComposer(draft?: ComposerDraft) {
   });
   const body = useWatch({ control: form.control, name: 'body' });
 
-  const [kind, setKind] = useState<MomentKind>(MomentKind.Post);
+  const [kind, setKind] = useState<MomentKind>(draft?.kind ?? MomentKind.Post);
   const [taggedIds, setTaggedIds] = useState<string[]>(draft?.taggedIds ?? []);
   const [showTags, setShowTags] = useState((draft?.taggedIds.length ?? 0) > 0);
-  const [kudosToId, setKudosToId] = useState<string | null>(null);
+  const [kudosToId, setKudosToId] = useState<string | null>(draft?.kudosToId ?? null);
   const [kudosValue, setKudosValue] = useState<string | null>(null);
 
   const isKudos = kind === MomentKind.Kudos;

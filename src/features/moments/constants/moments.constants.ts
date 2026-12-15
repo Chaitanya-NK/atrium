@@ -69,7 +69,13 @@ export const MOMENT_FEED_TABS = [
 ] as const;
 
 /** URL search params for the feed: /moments?tab=kudos&topic=launch */
-export const MOMENT_PARAMS = { tab: 'tab', topic: 'topic' } as const;
+export const MOMENT_PARAMS = {
+  tab: 'tab',
+  topic: 'topic',
+  /** ?compose=kudos&to=<employee id> opens the composer as kudos. ROUTES.giveKudos builds it. */
+  compose: 'compose',
+  to: 'to',
+} as const;
 
 /** A #topic inside post text. Mirrors moment_extract_topics in SQL. */
 export const MOMENT_TOPIC_IN_TEXT = /((?<=^|\s)#[A-Za-z0-9_]{1,40})/g;

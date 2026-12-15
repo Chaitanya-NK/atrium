@@ -151,9 +151,12 @@ export const TODAY_AVATAR_STATUS = {
   [WeekDayStatus.Holiday]: 'offline',
 } as const satisfies Record<WeekDayStatus, 'online' | 'away' | 'busy' | 'offline'>;
 
-/** Colours of the "Working today" / "On leave today" pill next to the name. */
-export const TODAY_PILL_CLASS = {
+/** Colours for a day's status: the pill next to the name, and the This week tiles. */
+export const WEEK_STATUS_CLASS = {
   [WeekDayStatus.Working]: 'bg-success-soft text-success',
   [WeekDayStatus.Leave]: 'bg-warning-soft text-warning',
   [WeekDayStatus.Holiday]: 'bg-info-soft text-info',
 } as const satisfies Record<WeekDayStatus, string>;
+
+/** Report avatars in the org snippet before "+N". */
+export const ORG_REPORTS_SHOWN = 4;

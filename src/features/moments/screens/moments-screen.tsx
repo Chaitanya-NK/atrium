@@ -10,6 +10,7 @@ import { MomentComposer } from '../components/moment-composer';
 import { MomentsRail } from '../components/moments-rail';
 import { MOMENT_FEED_TABS } from '../constants/moments.constants';
 import { MomentFeedFilter } from '../enums/moment.enums';
+import { useComposeFromUrl } from '../hooks/use-compose-from-url';
 import { useMomentFeed } from '../hooks/use-moment-feed';
 import { parseFeedFilter, useMomentFilters } from '../hooks/use-moment-filters';
 import { useState } from 'react';
@@ -31,7 +32,11 @@ export function MomentsScreen({ now, today }: MomentsScreenProps) {
   const tabs = MOMENT_FEED_TABS.map((value) => ({ value, label: t(`tabs.${value}`) }));
 
   // Each "Write a post" gets a new version, so the composer remounts with the new draft.
-  const [draft, setDraft] = useState<{ version: number; value: ComposerDraft } | null>(null);
+  // The first draft can come from the URL ("Give kudos" on a profile).
+  const urlDraft = useComposeFromUrl();
+  const [draft, setDraft] = useState<{ version: number; value: ComposerDraft } | null>(() =>
+    urlDraft ? { version: 1, value: urlDraft } : null,
+  );
   const writeDraft = (value: ComposerDraft) =>
     setDraft((current) => ({ version: (current?.version ?? 0) + 1, value }));
 

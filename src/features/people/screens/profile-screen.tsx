@@ -5,6 +5,7 @@ import { useFormatter, useNow, useTranslations } from 'next-intl';
 import {
   EmptyState,
   SkeletonProfile,
+  Skeleton,
   Tabs,
   TabsContent,
   TabsList,
@@ -14,15 +15,16 @@ import { BriefcaseIcon, FolderIcon, UserIcon } from '@kineticui/icons';
 import { AskMeAboutCard } from '../components/ask-me-about-card';
 import { ContactCard } from '../components/contact-card';
 import { MarkdownSection } from '../components/markdown-section';
-import { PersonLink } from '../components/person-link';
+import { OrgSnippetCard } from '../components/org-snippet-card';
 import { ProfileCover } from '../components/profile-cover';
 import { ProfileFacts } from '../components/profile-facts';
 import { ProfileHeaderEditor } from '../components/profile-header-editor';
 import { ProfileHistoryDialog } from '../components/profile-history-dialog';
 import { ProfileIdentity } from '../components/profile-identity';
-import { ProfileSectionCard } from '../components/profile-section-card';
 import { QuickActions } from '../components/quick-actions';
+import { RecentMomentsCard } from '../components/recent-moments-card';
 import { SkillsCard } from '../components/skills-card';
+import { ThisWeekCard } from '../components/this-week-card';
 import { TopSkillsCard } from '../components/top-skills-card';
 import { WorkDetailsCard } from '../components/work-details-card';
 import { ProfileSection, ProfileTab } from '../enums/profile.enums';
@@ -42,7 +44,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
   const now = useNow();
   const profile = useProfile(employeeId);
   const details = useProfileDetails(employeeId);
-  // Not awaited: the page shows without it, and the status pill appears when it arrives.
+  // Not awaited: the page shows without it; its cards and the status pill fill in when it arrives.
   const overview = useProfileOverview(employeeId);
   const { tab, setTab } = useProfileTab();
   const [historyOpen, setHistoryOpen] = useState(false);
@@ -100,6 +102,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
           office={person.location}
           desk={info.desk}
           joinDate={person.joinDate}
+          birthday={info.birthday}
           officeTimeZone={info.officeTimeZone}
         />
 
@@ -139,33 +142,32 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
                   emptyText={tc(`${empty}.skills`)}
                   onShowAll={() => setTab(ProfileTab.Skills)}
                 />
+                {overview.data ? (
+                  <RecentMomentsCard moments={overview.data.recentMoments} isMe={info.isMe} />
+                ) : (
+                  <Skeleton className="h-48 rounded-2xl" />
+                )}
               </div>
 
               <aside className="flex min-w-0 flex-col gap-5">
                 <ContactCard email={person.email} details={info} />
 
-                {/* Replaced by the "Where X sits" org snippet in 35E. */}
-                <ProfileSectionCard title={t('manager')}>
-                  {person.manager ? (
-                    <PersonLink person={person.manager} />
-                  ) : (
-                    <p className="text-muted text-sm">{t('noManager')}</p>
-                  )}
-                  {person.reports.length > 0 ? (
-                    <>
-                      <h3 className="text-subtle text-xs">
-                        {t('reports')} · {person.reports.length}
-                      </h3>
-                      <ul>
-                        {person.reports.map((report) => (
-                          <li key={report.id}>
-                            <PersonLink person={report} />
-                          </li>
-                        ))}
-                      </ul>
-                    </>
-                  ) : null}
-                </ProfileSectionCard>
+                {overview.data ? (
+                  <>
+                    <OrgSnippetCard
+                      person={{
+                        id: employeeId,
+                        name: person.name,
+                        title: person.title,
+                        photoVersion: info.photoVersion,
+                      }}
+                      overview={overview.data}
+                    />
+                    <ThisWeekCard week={overview.data.week} officeTimeZone={info.officeTimeZone} />
+                  </>
+                ) : (
+                  <Skeleton className="h-64 rounded-2xl" />
+                )}
 
                 <WorkDetailsCard person={person} />
               </aside>

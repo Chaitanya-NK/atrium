@@ -1,10 +1,11 @@
 import type { ReactNode } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { BuildingIcon, CalendarIcon, HomeIcon, UsersIcon } from '@kineticui/icons';
+import { BuildingIcon, CalendarIcon, GiftIcon, HomeIcon, UsersIcon } from '@kineticui/icons';
 import {
   DATE_ONLY_TIME_ZONE,
   fullYearsBetween,
   parseDateOnly,
+  parseMonthDay,
   todayIn,
 } from '@/shared/utils/date.utils';
 
@@ -25,6 +26,8 @@ interface ProfileFactsProps {
   office: string;
   desk: string | null;
   joinDate: string;
+  /** 'MM-DD', or null when HR hasn't recorded it. */
+  birthday: string | null;
   officeTimeZone: string;
 }
 
@@ -35,6 +38,7 @@ export function ProfileFacts({
   office,
   desk,
   joinDate,
+  birthday,
   officeTimeZone,
 }: ProfileFactsProps) {
   const t = useTranslations('people.profile.facts');
@@ -56,6 +60,17 @@ export function ProfileFacts({
         {desk ? ` · ${tc('desk', { desk })}` : ''}
       </Fact>
       <Fact icon={<CalendarIcon />}>{t('joined', { date: joined, years })}</Fact>
+      {birthday ? (
+        <Fact icon={<GiftIcon className="text-accent" />}>
+          {t('birthday', {
+            date: format.dateTime(parseMonthDay(birthday), {
+              day: 'numeric',
+              month: 'short',
+              timeZone: DATE_ONLY_TIME_ZONE,
+            }),
+          })}
+        </Fact>
+      ) : null}
     </ul>
   );
 }

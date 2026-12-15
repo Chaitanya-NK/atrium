@@ -10,8 +10,9 @@ returns table (
   linkedin_url text, github_url text, x_url text, website_url text,
   about_md text, responsibilities_md text, projects_md text,
   skills jsonb,
-  ask_me_about text[],        -- new
-  photo_version integer,      -- new: null when there's no photo
+  ask_me_about text[],
+  photo_version integer,      -- null when there's no photo
+  birthday text,              -- 'MM-DD': day and month only, the year stays private
   updated_at text
 )
 language plpgsql
@@ -39,8 +40,9 @@ begin
                                order by es.level desc, k.name)
               from employee_skills es join skills k on k.id = es.skill_id
               where es.employee_id = e.id), '[]'::jsonb),
-    coalesce(p.ask_me_about, '{}'),                                      -- new
-    case when p.photo_upload_id is not null then p.photo_version end,    -- new
+    coalesce(p.ask_me_about, '{}'),
+    case when p.photo_upload_id is not null then p.photo_version end,
+    to_char(e.birth_date, 'MM-DD'),
     to_char(p.updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
   from employees e
   join locations l on l.id = e.location_id
@@ -68,7 +70,7 @@ begin
   left join users u on u.id = a.actor_id
   where a.entity = 'employee' and a.entity_id = p_employee_id
     and a.action in ('profile.updated', 'skills.updated',
-                     'profile.photo_updated', 'profile.photo_removed')   -- new: photo events
+                     'profile.photo_updated', 'profile.photo_removed')
   order by a.created_at desc
   limit 30;
 end;

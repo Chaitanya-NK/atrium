@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MONTH_DAY_PATTERN } from '@/shared/utils/date.utils';
 import {
   LINK_HOSTS,
   PEOPLE_SEARCH_MAX_LENGTH,
@@ -248,6 +249,8 @@ export const ProfileDetailsSchema = z.object({
   askMeAbout: z.array(z.string()),
   /** null = no photo. Changes every time the photo changes, so it doubles as a cache-buster. */
   photoVersion: z.number().int().nullable(),
+  /** 'MM-DD'. The year is never sent. */
+  birthday: z.string().regex(MONTH_DAY_PATTERN).nullable(),
 });
 export type ProfileDetails = z.infer<typeof ProfileDetailsSchema>;
 
@@ -280,6 +283,8 @@ export const ProfileMomentSchema = z.object({
   author: PersonCardSchema,
   kudosTo: PersonCardSchema.nullable(),
   kudosValue: z.string().nullable(),
+  /** Display name of the company value, e.g. "Ownership". */
+  kudosValueName: z.string().nullable(),
   imageCount: z.number().int(),
   likeCount: z.number().int(),
   commentCount: z.number().int(),
@@ -336,6 +341,7 @@ export const ProfileDetailsRowSchema = z
     updated_at: z.iso.datetime().nullable(),
     ask_me_about: z.array(z.string()),
     photo_version: z.number().int().nullable(),
+    birthday: z.string().regex(MONTH_DAY_PATTERN).nullable(),
   })
   .transform((r) => ({
     isMe: r.is_me,
@@ -358,6 +364,7 @@ export const ProfileDetailsRowSchema = z
     updatedAt: r.updated_at,
     askMeAbout: r.ask_me_about,
     photoVersion: r.photo_version,
+    birthday: r.birthday,
   }));
 
 export const HistoryRowSchema = z
@@ -409,6 +416,7 @@ const ProfileMomentRowSchema = z
     author: PersonCardRowSchema,
     kudos_to: PersonCardRowSchema.nullable(),
     kudos_value: z.string().nullable(),
+    kudos_value_name: z.string().nullable(),
     image_count: z.number().int(),
     like_count: z.number().int(),
     comment_count: z.number().int(),
@@ -422,6 +430,7 @@ const ProfileMomentRowSchema = z
     author: r.author,
     kudosTo: r.kudos_to,
     kudosValue: r.kudos_value,
+    kudosValueName: r.kudos_value_name,
     imageCount: r.image_count,
     likeCount: r.like_count,
     commentCount: r.comment_count,

@@ -16,8 +16,11 @@ interface PersonAvatarProps extends Pick<AvatarProps, 'size' | 'status' | 'ring'
   photoVersion?: number | null;
 }
 
+/** The image URL for a person's avatar (see photoVersion above). */
+export const photoSrc = (id: string, photoVersion?: number | null): string | undefined =>
+  photoVersion === null ? undefined : PEOPLE_ENDPOINTS.photo(id, photoVersion);
+
 /** Anyone's avatar: their photo if they have one, otherwise coloured initials. */
 export function PersonAvatar({ id, name, photoVersion, ...rest }: PersonAvatarProps) {
-  const src = photoVersion === null ? undefined : PEOPLE_ENDPOINTS.photo(id, photoVersion);
-  return <Avatar src={src} alt={name} color={avatarColor(id)} {...rest} />;
+  return <Avatar src={photoSrc(id, photoVersion)} alt={name} color={avatarColor(id)} {...rest} />;
 }

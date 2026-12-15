@@ -61,3 +61,14 @@ export function fullYearsBetween(from: string, to: string): number {
   // 'MM-DD' strings compare correctly as text.
   return to.slice(5) < from.slice(5) ? years - 1 : years;
 }
+
+/** 'MM-DD', e.g. a birthday without its year. */
+export const MONTH_DAY_PATTERN = /^\d{2}-\d{2}$/;
+
+/**
+ * 'MM-DD' → a UTC Date in the leap year 2000, so 02-29 stays valid.
+ * Format it with timeZone: DATE_ONLY_TIME_ZONE and only day and month.
+ */
+export function parseMonthDay(value: string): Date {
+  return new Date(Date.UTC(2000, Number(value.slice(0, 2)) - 1, Number(value.slice(3, 5))));
+}

@@ -98,7 +98,8 @@
       "facts": {
         "label": "At a glance",
         "office": "{office} office",
-        "joined": "Joined {date} · {years, plural, =0 {this year} one {# yr} other {# yrs}}"
+        "joined": "Joined {date} · {years, plural, =0 {this year} one {# yr} other {# yrs}}",
+        "birthday": "Birthday {date}"
       }
     },
     "card": {
@@ -166,6 +167,29 @@
       "copyHandle": "Copy {handle}",
       "copied": "Copied {handle}. Paste it in {app}.",
       "copyFailed": "Couldn't copy. Your browser blocked the clipboard."
+    },
+    "org": {
+      "title": "Where {name} sits",
+      "manager": "{title} · manager",
+      "top": "Top of the organisation",
+      "reports": "{count, plural, one {# direct report} other {# direct reports}}"
+    },
+    "week": {
+      "title": "This week",
+      "working": "Working",
+      "leave": "Leave",
+      "holiday": "Holiday",
+      "out": "Out on {days}"
+    },
+    "recent": {
+      "title": "Recent moments",
+      "posted": "Posted · {when}",
+      "kudosReceived": "Kudos received · {value}",
+      "kudosGiven": "Kudos given · {when}",
+      "from": "From <b>{name}</b>:",
+      "to": "To <b>{name}</b>:",
+      "empty": "Nothing on Moments yet.",
+      "emptyMine": "Nothing yet. Share something on Moments, or thank a teammate."
     },
     "history": {
       "title": "Profile history",

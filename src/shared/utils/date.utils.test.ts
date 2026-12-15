@@ -4,6 +4,7 @@ import {
   currentYearIn,
   fromDateOnly,
   fullYearsBetween,
+  parseMonthDay,
   localDateFromDateOnly,
   parseDateOnly,
   toDateOnly,
@@ -62,5 +63,15 @@ describe('fullYearsBetween', () => {
 
   it('is 0 in the first year', () => {
     expect(fullYearsBetween('2026-06-01', '2026-12-15')).toBe(0);
+  });
+});
+
+describe('parseMonthDay', () => {
+  it('reads month and day, in UTC', () => {
+    expect(parseMonthDay('06-18').toISOString()).toBe('2000-06-18T00:00:00.000Z');
+  });
+
+  it('keeps 29 February (2000 was a leap year)', () => {
+    expect(parseMonthDay('02-29').toISOString()).toBe('2000-02-29T00:00:00.000Z');
   });
 });

@@ -30,10 +30,12 @@ as $$
     'author', app_person_card(m.author_id),
     'kudos_to', case when m.kudos_to is not null then app_person_card(m.kudos_to) end,
     'kudos_value', m.kudos_value,
+    'kudos_value_name', v.name,
     'image_count', (select count(*) from moment_images i where i.moment_id = m.id),
     'like_count', (select count(*) from moment_likes l where l.moment_id = m.id),
     'comment_count', (select count(*) from moment_comments c where c.moment_id = m.id))
   from moments m
+  left join company_values v on v.key = m.kudos_value
   where m.id = p_moment_id
 $$;
 
