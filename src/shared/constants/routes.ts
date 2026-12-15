@@ -3,6 +3,8 @@ export const ROUTES = {
   login: '/login',
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
+  /** Starts "Continue with Google" (a route handler, so a plain link, not router navigation). */
+  googleSignIn: '/api/auth/google',
   dashboard: '/home',
   leaves: '/leaves',
   holidays: '/holidays',

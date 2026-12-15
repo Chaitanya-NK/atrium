@@ -9,6 +9,9 @@ const PostgresUrl = z.string().regex(/^postgres(ql)?:\/\//);
 const SecretsSchema = z.object({
   DATABASE_URL: PostgresUrl,
   APP_DATABASE_URL: PostgresUrl,
+  /** Google sign-in. Optional: without them the app works, and "Continue with Google" says it's off. */
+  GOOGLE_CLIENT_ID: z.string().min(1).optional(),
+  GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
 });
 export type AppSecrets = z.infer<typeof SecretsSchema>;
 
@@ -22,6 +25,8 @@ async function load(): Promise<AppSecrets> {
     return SecretsSchema.parse({
       DATABASE_URL: process.env.DATABASE_URL,
       APP_DATABASE_URL: process.env.APP_DATABASE_URL,
+      GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
+      GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
     });
   }
 

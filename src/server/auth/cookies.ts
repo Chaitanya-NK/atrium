@@ -1,7 +1,12 @@
 import 'server-only';
 import { cookies } from 'next/headers';
 import { env } from '@/config/env';
-import { SESSION_COOKIE_NAME } from './auth.constants';
+import {
+  GOOGLE_FLOW_MAX_AGE_SECONDS,
+  GOOGLE_STATE_COOKIE,
+  GOOGLE_VERIFIER_COOKIE,
+  SESSION_COOKIE_NAME,
+} from './auth.constants';
 
 export async function setSessionCookie(token: string, expiresAt: Date): Promise<void> {
   const store = await cookies();
@@ -22,4 +27,34 @@ export async function readSessionCookie(): Promise<string | null> {
 export async function clearSessionCookie(): Promise<void> {
   const store = await cookies();
   store.delete(SESSION_COOKIE_NAME);
+}
+
+/**
+ * The two values that must survive the round trip to Google. httpOnly, and sameSite lax:
+ * Google sends the browser back with a top-level GET, which lax cookies do travel with.
+ */
+export async function setGoogleFlowCookies(state: string, codeVerifier: string): Promise<void> {
+  const store = await cookies();
+  const options = {
+    httpOnly: true,
+    secure: env.NODE_ENV === 'production',
+    sameSite: 'lax' as const,
+    path: '/',
+    maxAge: GOOGLE_FLOW_MAX_AGE_SECONDS,
+  };
+  store.set(GOOGLE_STATE_COOKIE, state, options);
+  store.set(GOOGLE_VERIFIER_COOKIE, codeVerifier, options);
+}
+
+/** Reads and deletes them: each round trip is used once. */
+export async function takeGoogleFlowCookies(): Promise<{
+  state: string | null;
+  codeVerifier: string | null;
+}> {
+  const store = await cookies();
+  const state = store.get(GOOGLE_STATE_COOKIE)?.value ?? null;
+  const codeVerifier = store.get(GOOGLE_VERIFIER_COOKIE)?.value ?? null;
+  store.delete(GOOGLE_STATE_COOKIE);
+  store.delete(GOOGLE_VERIFIER_COOKIE);
+  return { state, codeVerifier };
 }

@@ -19,3 +19,14 @@ export const SESSION_COOKIE_NAME = 'atrium_session';
 
 /** Reset emails one account can trigger per hour. Stops someone flooding a person's inbox. */
 export const RESET_MAX_PER_HOUR = 3;
+
+// ---- Google sign-in ----
+
+/** Where Google sends people back. Must match the redirect URI in the Google Cloud console. */
+export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
+/** Who you are and your email: nothing else from Google. */
+export const GOOGLE_SCOPES = ['openid', 'email', 'profile'];
+/** The round trip to Google must finish within this, or it starts over. */
+export const GOOGLE_FLOW_MAX_AGE_SECONDS = 10 * 60;
+export const GOOGLE_STATE_COOKIE = 'atrium_google_state';
+export const GOOGLE_VERIFIER_COOKIE = 'atrium_google_verifier';

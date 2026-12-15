@@ -45,7 +45,10 @@ describe('password reset', () => {
       const after = {
         hash: await tx`select password_hash from users where email = ${PEOPLE.manager}`,
         sessions: await tx`select id from sessions where id = 'test-session'`,
-        audit: await tx`select action from audit_log where action = 'auth.password_reset'`,
+        // Only this person's rows: a real reset done earlier on this database mustn't count.
+        audit: await tx`
+          select a.action from audit_log a join users u on u.id = a.entity_id
+          where a.action = 'auth.password_reset' and u.email = ${PEOPLE.manager}`,
       };
       // An error aborts the whole transaction; a savepoint keeps it to this one call.
       const again = await tx

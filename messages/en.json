@@ -38,7 +38,13 @@
       "invalid_input": "Check the form and try again.",
       "emailRequired": "Enter your email.",
       "emailInvalid": "Enter a valid email.",
-      "passwordRequired": "Enter your password."
+      "passwordRequired": "Enter your password.",
+      "google_no_account": "There's no Atrium account for that Google account. Use the email your company gave you, or ask HR to add you.",
+      "google_disabled": "This account has been disabled. Contact your admin.",
+      "google_unverified": "Google hasn't verified that email address, so we can't use it to sign you in.",
+      "google_mismatch": "Your Atrium account is linked to a different Google account. Sign in with that one, or use your password.",
+      "google_unavailable": "Google sign-in isn't set up here yet. Use your email and password.",
+      "google_failed": "Google sign-in didn't finish. Please try again."
     }
   },
   "forgotPassword": {
