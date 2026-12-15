@@ -3,6 +3,7 @@ import {
   addDaysToDateOnly,
   currentYearIn,
   fromDateOnly,
+  fullYearsBetween,
   localDateFromDateOnly,
   parseDateOnly,
   toDateOnly,
@@ -49,5 +50,17 @@ describe('addDaysToDateOnly', () => {
   it('crosses month and year boundaries', () => {
     expect(addDaysToDateOnly('2026-12-31', 1)).toBe('2027-01-01');
     expect(addDaysToDateOnly('2028-02-28', 1)).toBe('2028-02-29');
+  });
+});
+
+describe('fullYearsBetween', () => {
+  it('counts a year only once the anniversary has passed', () => {
+    expect(fullYearsBetween('2021-02-08', '2026-02-07')).toBe(4);
+    expect(fullYearsBetween('2021-02-08', '2026-02-08')).toBe(5);
+    expect(fullYearsBetween('2021-02-08', '2026-12-15')).toBe(5);
+  });
+
+  it('is 0 in the first year', () => {
+    expect(fullYearsBetween('2026-06-01', '2026-12-15')).toBe(0);
   });
 });

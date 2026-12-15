@@ -3,11 +3,13 @@ import {
   groupSkillsByLevel,
   isProfileColumn,
   markdownSectionInput,
+  parseProfileTab,
   parseSkillChange,
   toColumns,
   toSaveError,
+  todayStatus,
 } from './profile.utils';
-import { ProfileSection } from '../enums/profile.enums';
+import { ProfileSection, ProfileTab, WeekDayStatus } from '../enums/profile.enums';
 
 describe('toColumns', () => {
   it('renames app fields to database columns', () => {
@@ -62,5 +64,34 @@ describe('toSaveError', () => {
   it('keeps known rule codes and turns anything else into generic', () => {
     expect(toSaveError('invalid_link')).toBe('invalid_link');
     expect(toSaveError('something_new')).toBe('generic');
+  });
+});
+
+describe('parseProfileTab', () => {
+  it('keeps a known tab', () => {
+    expect(parseProfileTab('skills')).toBe(ProfileTab.Skills);
+  });
+
+  it('falls back to Overview for anything else', () => {
+    expect(parseProfileTab(null)).toBe(ProfileTab.Overview);
+    expect(parseProfileTab('settings')).toBe(ProfileTab.Overview);
+  });
+});
+
+describe('todayStatus', () => {
+  const week = [
+    { date: '2026-12-14', status: WeekDayStatus.Working, label: null },
+    { date: '2026-12-15', status: WeekDayStatus.Leave, label: null },
+  ];
+
+  it("picks today in the office's time zone, not the browser's", () => {
+    // 20:00 UTC on the 14th is already 01:30 on the 15th in India.
+    const now = new Date('2026-12-14T20:00:00Z');
+    expect(todayStatus(week, 'Asia/Kolkata', now)?.status).toBe(WeekDayStatus.Leave);
+    expect(todayStatus(week, 'UTC', now)?.status).toBe(WeekDayStatus.Working);
+  });
+
+  it('is null when today is not in the week (a weekend)', () => {
+    expect(todayStatus(week, 'UTC', new Date('2026-12-19T10:00:00Z'))).toBeNull();
   });
 });

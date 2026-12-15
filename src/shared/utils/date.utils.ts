@@ -54,3 +54,10 @@ export function addDaysToDateOnly(value: string, days: number): string {
   date.setUTCDate(date.getUTCDate() + days);
   return date.toISOString().slice(0, 10);
 }
+
+/** Whole years from one 'YYYY-MM-DD' to another, like an age: the anniversary must have passed. */
+export function fullYearsBetween(from: string, to: string): number {
+  const years = Number(to.slice(0, 4)) - Number(from.slice(0, 4));
+  // 'MM-DD' strings compare correctly as text.
+  return to.slice(5) < from.slice(5) ? years - 1 : years;
+}

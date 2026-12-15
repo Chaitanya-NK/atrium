@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { Button, Markdown, MarkdownEditor } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
@@ -14,19 +14,27 @@ const EDITOR_HEIGHT = 260;
 
 interface MarkdownSectionProps {
   title: string;
+  icon?: ReactNode;
   markdown: string | null;
   emptyText: string;
   /** Present only on your own profile. */
   editor?: { employeeId: string; section: MarkdownSectionKey };
 }
 
-export function MarkdownSection({ title, markdown, emptyText, editor }: MarkdownSectionProps) {
+export function MarkdownSection({
+  title,
+  icon,
+  markdown,
+  emptyText,
+  editor,
+}: MarkdownSectionProps) {
   const t = useTranslations('people.edit');
   const [editing, setEditing] = useState(false);
 
   return (
     <ProfileSectionCard
       title={title}
+      icon={icon}
       action={
         editor && !editing ? (
           <EditButton

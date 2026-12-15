@@ -1,21 +1,35 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { EmptyState, SkeletonProfile } from '@kineticui/ui';
-import { ChevronLeftIcon, UserIcon } from '@kineticui/icons';
-import { ROUTES } from '@/shared/constants/routes';
-import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
+import {
+  EmptyState,
+  SkeletonProfile,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@kineticui/ui';
+import { BriefcaseIcon, FolderIcon, UserIcon } from '@kineticui/icons';
+import { AskMeAboutCard } from '../components/ask-me-about-card';
+import { ContactCard } from '../components/contact-card';
 import { MarkdownSection } from '../components/markdown-section';
 import { PersonLink } from '../components/person-link';
-import { ProfileHeader } from '../components/profile-header';
-import { ProfileHistoryDialog } from '../components/profile-history-dialog';
-import { SkillsCard } from '../components/skills-card';
-import { useProfileDetails } from '../hooks/use-my-profile';
-import { useProfile } from '../hooks/use-profile';
+import { ProfileCover } from '../components/profile-cover';
+import { ProfileFacts } from '../components/profile-facts';
 import { ProfileHeaderEditor } from '../components/profile-header-editor';
-import { ProfileSection } from '../enums/profile.enums';
+import { ProfileHistoryDialog } from '../components/profile-history-dialog';
+import { ProfileIdentity } from '../components/profile-identity';
+import { ProfileSectionCard } from '../components/profile-section-card';
+import { QuickActions } from '../components/quick-actions';
+import { SkillsCard } from '../components/skills-card';
+import { TopSkillsCard } from '../components/top-skills-card';
+import { WorkDetailsCard } from '../components/work-details-card';
+import { ProfileSection, ProfileTab } from '../enums/profile.enums';
+import { useProfileDetails, useProfileOverview } from '../hooks/use-my-profile';
+import { useProfile } from '../hooks/use-profile';
+import { useProfileTab } from '../hooks/use-profile-tab';
+import { parseProfileTab, todayStatus, type MarkdownSectionKey } from '../utils/profile.utils';
 
 interface ProfileScreenProps {
   employeeId: string;
@@ -28,6 +42,9 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
   const now = useNow();
   const profile = useProfile(employeeId);
   const details = useProfileDetails(employeeId);
+  // Not awaited: the page shows without it, and the status pill appears when it arrives.
+  const overview = useProfileOverview(employeeId);
+  const { tab, setTab } = useProfileTab();
   const [historyOpen, setHistoryOpen] = useState(false);
 
   if (profile.isPending || details.isPending) {
@@ -53,123 +70,145 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
   const person = profile.data;
   const info = details.data;
   const empty = info.isMe ? 'emptyMine' : 'empty';
-  const joined = format.dateTime(parseDateOnly(person.joinDate), {
-    dateStyle: 'medium',
-    timeZone: DATE_ONLY_TIME_ZONE,
-  });
-
-  const workDetails = [
-    { label: t('empCode'), value: person.empCode },
-    { label: t('department'), value: person.department },
-    { label: t('location'), value: person.location },
-    { label: t('joined'), value: joined },
-  ];
+  const today = overview.data ? todayStatus(overview.data.week, info.officeTimeZone) : null;
+  const markdownEditor = (section: MarkdownSectionKey) =>
+    info.isMe ? { employeeId, section } : undefined;
 
   return (
-    <div className="mx-auto flex w-full max-w-[1080px] flex-col gap-6 px-7 py-6">
-      <Link
-        href={ROUTES.people}
-        className="text-muted hover:text-foreground flex items-center gap-1 self-start text-sm"
-      >
-        <ChevronLeftIcon size={15} /> {t('back')}
-      </Link>
+    <div className="flex flex-col pb-10">
+      <ProfileCover officeName={person.location} officeTimeZone={info.officeTimeZone} />
 
-      <ProfileHeader
-        employeeId={employeeId}
-        name={person.name}
-        title={person.title}
-        email={person.email}
-        department={person.department}
-        location={person.location}
-        details={info}
-        actions={info.isMe ? <ProfileHeaderEditor employeeId={employeeId} details={info} /> : null}
-      />
-
-      <div className="grid items-start gap-6 lg:grid-cols-3">
-        <div className="flex flex-col gap-6 lg:col-span-2">
-          <MarkdownSection
-            title={tc('sections.responsibilities')}
-            markdown={info.responsibilitiesMd}
-            emptyText={tc(`${empty}.responsibilities`)}
-            editor={
-              info.isMe ? { employeeId, section: ProfileSection.Responsibilities } : undefined
-            }
-          />
-          <MarkdownSection
-            title={tc('sections.projects')}
-            markdown={info.projectsMd}
-            emptyText={tc(`${empty}.projects`)}
-            editor={info.isMe ? { employeeId, section: ProfileSection.Projects } : undefined}
-          />
-          <MarkdownSection
-            title={tc('sections.about')}
-            markdown={info.aboutMd}
-            emptyText={tc(`${empty}.about`)}
-            editor={info.isMe ? { employeeId, section: ProfileSection.About } : undefined}
-          />
-          <SkillsCard
-            skills={info.skills}
-            emptyText={tc(`${empty}.skills`)}
-            editor={info.isMe ? { employeeId } : undefined}
-          />
-        </div>
-
-        <aside className="flex flex-col gap-6">
-          <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-4">
-            <h2 className="text-subtle px-2 text-xs">{t('manager')}</h2>
-            {person.manager ? (
-              <PersonLink person={person.manager} />
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7">
+        <ProfileIdentity
+          employeeId={employeeId}
+          name={person.name}
+          title={person.title}
+          details={info}
+          today={today}
+          actions={
+            info.isMe ? (
+              <ProfileHeaderEditor employeeId={employeeId} details={info} />
             ) : (
-              <p className="text-muted px-2 text-sm">{t('noManager')}</p>
-            )}
-          </section>
+              <QuickActions employeeId={employeeId} email={person.email} details={info} />
+            )
+          }
+        />
 
-          <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-4">
-            <h2 className="text-subtle px-2 text-xs">
-              {t('reports')} · {person.reports.length}
-            </h2>
-            {person.reports.length > 0 ? (
-              <ul>
-                {person.reports.map((report) => (
-                  <li key={report.id}>
-                    <PersonLink person={report} />
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="text-muted px-2 text-sm">{t('noReports')}</p>
-            )}
-          </section>
+        <ProfileFacts
+          department={person.department}
+          homeCity={info.homeCity}
+          office={person.location}
+          desk={info.desk}
+          joinDate={person.joinDate}
+          officeTimeZone={info.officeTimeZone}
+        />
 
-          <section className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-4">
-            <h2 className="text-subtle px-2 text-xs">{tc('workDetails')}</h2>
-            <dl className="flex flex-col gap-3 px-2">
-              {workDetails.map((item) => (
-                <div key={item.label}>
-                  <dt className="text-subtle text-xs">{item.label}</dt>
-                  <dd className="text-sm">{item.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </aside>
-      </div>
-
-      <footer className="text-subtle flex items-center gap-2 text-xs">
-        <span>
-          {info.updatedAt
-            ? tc('lastUpdated', { when: format.relativeTime(new Date(info.updatedAt), now) })
-            : tc('neverUpdated')}
-        </span>
-        <span aria-hidden>·</span>
-        <button
-          type="button"
-          onClick={() => setHistoryOpen(true)}
-          className="text-accent hover:underline"
+        <Tabs
+          value={tab}
+          defaultValue={ProfileTab.Overview}
+          onValueChange={(value) => setTab(parseProfileTab(value))}
+          className="mt-1 gap-5"
         >
-          {tc('viewHistory')}
-        </button>
-      </footer>
+          <TabsList aria-label={t('tabs.label')} className="gap-4">
+            <TabsTrigger value={ProfileTab.Overview}>{t('tabs.overview')}</TabsTrigger>
+            <TabsTrigger value={ProfileTab.About}>{t('tabs.about')}</TabsTrigger>
+            <TabsTrigger value={ProfileTab.Skills}>
+              {t('tabs.skills', { count: info.skills.length })}
+            </TabsTrigger>
+          </TabsList>
+
+          <TabsContent value={ProfileTab.Overview}>
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+              <div className="flex min-w-0 flex-col gap-5">
+                <MarkdownSection
+                  title={tc('sections.responsibilities')}
+                  icon={<BriefcaseIcon />}
+                  markdown={info.responsibilitiesMd}
+                  emptyText={tc(`${empty}.responsibilities`)}
+                  editor={markdownEditor(ProfileSection.Responsibilities)}
+                />
+                <MarkdownSection
+                  title={tc('sections.projects')}
+                  icon={<FolderIcon />}
+                  markdown={info.projectsMd}
+                  emptyText={tc(`${empty}.projects`)}
+                  editor={markdownEditor(ProfileSection.Projects)}
+                />
+                <TopSkillsCard
+                  skills={info.skills}
+                  emptyText={tc(`${empty}.skills`)}
+                  onShowAll={() => setTab(ProfileTab.Skills)}
+                />
+              </div>
+
+              <aside className="flex min-w-0 flex-col gap-5">
+                <ContactCard email={person.email} details={info} />
+
+                {/* Replaced by the "Where X sits" org snippet in 35E. */}
+                <ProfileSectionCard title={t('manager')}>
+                  {person.manager ? (
+                    <PersonLink person={person.manager} />
+                  ) : (
+                    <p className="text-muted text-sm">{t('noManager')}</p>
+                  )}
+                  {person.reports.length > 0 ? (
+                    <>
+                      <h3 className="text-subtle text-xs">
+                        {t('reports')} · {person.reports.length}
+                      </h3>
+                      <ul>
+                        {person.reports.map((report) => (
+                          <li key={report.id}>
+                            <PersonLink person={report} />
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  ) : null}
+                </ProfileSectionCard>
+
+                <WorkDetailsCard person={person} />
+              </aside>
+            </div>
+          </TabsContent>
+
+          <TabsContent value={ProfileTab.About}>
+            <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,2fr)_minmax(300px,1fr)]">
+              <MarkdownSection
+                title={tc('sections.about')}
+                markdown={info.aboutMd}
+                emptyText={tc(`${empty}.about`)}
+                editor={markdownEditor(ProfileSection.About)}
+              />
+              <AskMeAboutCard topics={info.askMeAbout} isMe={info.isMe} />
+            </div>
+          </TabsContent>
+
+          <TabsContent value={ProfileTab.Skills}>
+            <SkillsCard
+              skills={info.skills}
+              emptyText={tc(`${empty}.skills`)}
+              editor={info.isMe ? { employeeId } : undefined}
+            />
+          </TabsContent>
+        </Tabs>
+
+        <footer className="text-subtle flex items-center gap-2 text-xs">
+          <span>
+            {info.updatedAt
+              ? tc('lastUpdated', { when: format.relativeTime(new Date(info.updatedAt), now) })
+              : tc('neverUpdated')}
+          </span>
+          <span aria-hidden>·</span>
+          <button
+            type="button"
+            onClick={() => setHistoryOpen(true)}
+            className="text-accent hover:underline"
+          >
+            {tc('viewHistory')}
+          </button>
+        </footer>
+      </div>
 
       <ProfileHistoryDialog
         employeeId={employeeId}

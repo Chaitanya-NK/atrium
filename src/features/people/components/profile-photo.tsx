@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentProps, type ComponentRef } from 'react';
 import { Dialog } from 'radix-ui';
 import { useTranslations } from 'next-intl';
-import { Button, ImageCropper, Progress } from '@kineticui/ui';
+import { Avatar, Button, ImageCropper, Progress } from '@kineticui/ui';
 import { CameraIcon, XIcon } from '@kineticui/icons';
 import { dataUrlToFile } from '@/shared/utils/image.utils';
 import {
@@ -22,14 +22,42 @@ interface ProfilePhotoProps {
   photoVersion: number | null;
   /** Your own profile: the avatar becomes a button that opens the editor. */
   editable: boolean;
+  /** Dot in the corner: today's status. */
+  status?: ComponentProps<typeof Avatar>['status'];
 }
 
-export function ProfilePhoto({ employeeId, name, photoVersion, editable }: ProfilePhotoProps) {
+/**
+ * Kinetic's largest Avatar is xl (80px); the profile hero is 128px with a ring that cuts it
+ * out of the cover. These reach into Avatar's two direct children: the circle and the status dot.
+ * (When Kinetic gets a 2xl size, this becomes size="2xl".)
+ */
+const HERO_AVATAR_CLASS = [
+  '[&>span:first-child]:size-32 [&>span:first-child]:text-4xl',
+  '[&>span:first-child]:border-[5px] [&>span:first-child]:border-background',
+  '[&>[role=img]]:right-2 [&>[role=img]]:bottom-2 [&>[role=img]]:size-6 [&>[role=img]]:border-4',
+].join(' ');
+
+export function ProfilePhoto({
+  employeeId,
+  name,
+  photoVersion,
+  editable,
+  status,
+}: ProfilePhotoProps) {
   const t = useTranslations('people.photo');
   const [open, setOpen] = useState(false);
-  const avatar = <PersonAvatar id={employeeId} name={name} photoVersion={photoVersion} size="xl" />;
+  const avatar = (
+    <PersonAvatar
+      id={employeeId}
+      name={name}
+      photoVersion={photoVersion}
+      size="xl"
+      status={status}
+      className={HERO_AVATAR_CLASS}
+    />
+  );
 
-  if (!editable) return <div className="self-start">{avatar}</div>;
+  if (!editable) return <div className="shrink-0">{avatar}</div>;
 
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
@@ -37,12 +65,12 @@ export function ProfilePhoto({ employeeId, name, photoVersion, editable }: Profi
         <button
           type="button"
           aria-label={t('change')}
-          className="group relative self-start rounded-full outline-offset-4"
+          className="group relative shrink-0 rounded-full outline-offset-4"
         >
           {avatar}
           <span
             aria-hidden="true"
-            className="absolute inset-0 flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+            className="absolute inset-[5px] flex items-center justify-center rounded-full bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
           >
             <CameraIcon size={20} />
           </span>

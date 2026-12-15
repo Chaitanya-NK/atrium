@@ -36,3 +36,10 @@ export enum ProfileMomentSlot {
   KudosReceived = 'kudos_received',
   KudosGiven = 'kudos_given',
 }
+
+/** Tabs on a profile page. The value is what ?tab= holds in the URL. */
+export enum ProfileTab {
+  Overview = 'overview',
+  About = 'about',
+  Skills = 'skills',
+}

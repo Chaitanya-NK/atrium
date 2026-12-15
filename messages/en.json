@@ -82,7 +82,24 @@
       "reports": "Direct reports",
       "noReports": "No direct reports",
       "notFoundTitle": "Person not found",
-      "notFoundDescription": "They may have left, or the link is wrong."
+      "notFoundDescription": "They may have left, or the link is wrong.",
+      "localTimeIn": "<time></time> in {place}",
+      "tabs": {
+        "label": "Profile sections",
+        "overview": "Overview",
+        "about": "About",
+        "skills": "Skills · {count}"
+      },
+      "today": {
+        "working": "Working today",
+        "leave": "On leave today",
+        "holiday": "Holiday · {name}"
+      },
+      "facts": {
+        "label": "At a glance",
+        "office": "{office} office",
+        "joined": "Joined {date} · {years, plural, =0 {this year} one {# yr} other {# yrs}}"
+      }
     },
     "card": {
       "goesBy": "goes by {name}",
@@ -123,7 +140,8 @@
         "responsibilities": "What are you responsible for? Colleagues use this to find the right person.",
         "projects": "What are you working on now, and what have you worked on before?",
         "about": "A little about you: where you're from, what you're into, what people can ask you about.",
-        "skills": "Add your skills so people know who to ask."
+        "skills": "Add your skills so people know who to ask.",
+        "askMeAbout": "Topics people can ask you about will show here."
       },
       "skillLevels": {
         "4": "Expert",
@@ -134,7 +152,20 @@
       "workDetails": "Work details",
       "lastUpdated": "Last updated {when}",
       "neverUpdated": "Profile not filled in yet",
-      "viewHistory": "View history"
+      "viewHistory": "View history",
+      "contact": "Contact",
+      "join": "Join ↗",
+      "topSkills": "Top skills",
+      "allSkills": "{count, plural, one {See # skill} other {All # skills}}",
+      "askMeAbout": "Ask me about"
+    },
+    "actions": {
+      "email": "Email",
+      "meet": "Meet",
+      "giveKudos": "Give kudos",
+      "copyHandle": "Copy {handle}",
+      "copied": "Copied {handle}. Paste it in {app}.",
+      "copyFailed": "Couldn't copy. Your browser blocked the clipboard."
     },
     "history": {
       "title": "Profile history",

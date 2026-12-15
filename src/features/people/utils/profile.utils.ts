@@ -1,5 +1,12 @@
-import { PROFILE_SECTION_RULES, SKILL_LEVELS, SKILLS_RULES } from '../constants/people.constants';
-import { ProfileSection } from '../enums/profile.enums';
+import { z } from 'zod';
+import {
+  PROFILE_SECTION_RULES,
+  PROFILE_TABS,
+  SKILL_LEVELS,
+  SKILLS_RULES,
+} from '../constants/people.constants';
+import { todayIn } from '@/shared/utils/date.utils';
+import { ProfileSection, ProfileTab } from '../enums/profile.enums';
 import type {
   ContactInput,
   IntroInput,
@@ -7,6 +14,7 @@ import type {
   ProfileDetails,
   SectionInput,
   Skill,
+  WeekDay,
 } from '../schemas/people.schema';
 
 /** Is this database column one we know a label for? (History gives plain strings.) */
@@ -47,6 +55,7 @@ export const FIELD_COLUMNS = {
   aboutMd: 'about_md',
   responsibilitiesMd: 'responsibilities_md',
   projectsMd: 'projects_md',
+  askMeAbout: 'ask_me_about',
 } as const;
 
 export type ProfileColumn = (typeof FIELD_COLUMNS)[FieldName];
@@ -113,3 +122,14 @@ export type SaveError = (typeof SAVE_RULES)[number] | 'generic';
 /** An action's error code → a message key we have. Anything unexpected is "generic". */
 export const toSaveError = (code: string): SaveError =>
   SAVE_RULES.find((rule) => rule === code) ?? 'generic';
+
+const ProfileTabSchema = z.enum(PROFILE_TABS).catch(ProfileTab.Overview);
+
+/** Whatever ?tab= holds → a tab we have. Unknown or missing → Overview. */
+export const parseProfileTab = (value: unknown): ProfileTab => ProfileTabSchema.parse(value);
+
+/** Today's entry in the "This week" strip, in the person's office time zone. null at weekends. */
+export function todayStatus(week: WeekDay[], timeZone: string, now = new Date()): WeekDay | null {
+  const today = todayIn(timeZone, now);
+  return week.find((day) => day.date === today) ?? null;
+}

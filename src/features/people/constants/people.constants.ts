@@ -1,4 +1,4 @@
-import { ProfileSection } from '../enums/profile.enums';
+import { ProfileSection, ProfileTab, WeekDayStatus } from '../enums/profile.enums';
 
 export const PEOPLE_PAGE_SIZE = 24;
 export const PEOPLE_SEARCH_MAX_LENGTH = 100;
@@ -134,3 +134,26 @@ export const PHOTO_ERRORS = [
   'generic',
 ] as const;
 export type PhotoError = (typeof PHOTO_ERRORS)[number];
+
+// ---- Profile page layout ----
+
+/** ?tab= on a profile URL. Overview is the default and leaves the URL clean. */
+export const PROFILE_TAB_PARAM = 'tab';
+export const PROFILE_TABS = [ProfileTab.Overview, ProfileTab.About, ProfileTab.Skills] as const;
+
+/** Skills shown on the Overview tab; the rest are one click away on the Skills tab. */
+export const TOP_SKILLS_SHOWN = 3;
+
+/** The dot on the big avatar, by today's status. Values are Kinetic Avatar statuses. */
+export const TODAY_AVATAR_STATUS = {
+  [WeekDayStatus.Working]: 'online',
+  [WeekDayStatus.Leave]: 'away',
+  [WeekDayStatus.Holiday]: 'offline',
+} as const satisfies Record<WeekDayStatus, 'online' | 'away' | 'busy' | 'offline'>;
+
+/** Colours of the "Working today" / "On leave today" pill next to the name. */
+export const TODAY_PILL_CLASS = {
+  [WeekDayStatus.Working]: 'bg-success-soft text-success',
+  [WeekDayStatus.Leave]: 'bg-warning-soft text-warning',
+  [WeekDayStatus.Holiday]: 'bg-info-soft text-info',
+} as const satisfies Record<WeekDayStatus, string>;

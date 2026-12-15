@@ -19,6 +19,14 @@ export function useProfileDetails(employeeId: string) {
   });
 }
 
+/** Manager, reports, this week and recent moments: everything around the profile's own fields. */
+export function useProfileOverview(employeeId: string) {
+  return useQuery({
+    queryKey: peopleKeys.overview(employeeId),
+    queryFn: () => peopleApi.getOverview(employeeId),
+  });
+}
+
 export function useProfileHistory(employeeId: string, enabled: boolean) {
   return useQuery({
     queryKey: peopleKeys.history(employeeId),
