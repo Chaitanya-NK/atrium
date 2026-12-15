@@ -84,45 +84,92 @@
       "notFoundTitle": "Person not found",
       "notFoundDescription": "They may have left, or the link is wrong."
     },
-    "about": {
-      "title": "About",
-      "editProfile": "Edit profile",
+    "card": {
+      "goesBy": "goes by {name}",
+      "home": "Home",
+      "office": "Office",
+      "desk": "Desk {desk}",
+      "localTime": "Local time",
       "phone": "Phone",
-      "empty": "Nothing here yet.",
-      "emptyMine": "Add a bio, pronouns and links so colleagues know you better.",
+      "email": "Email",
+      "chat": "Chat",
+      "meeting": "Meeting",
+      "joinMeeting": "Join my meeting room",
+      "chatApps": {
+        "slack": "Slack",
+        "teams": "Teams",
+        "google_chat": "Google Chat",
+        "mattermost": "Mattermost"
+      },
       "links": {
         "linkedin": "LinkedIn",
         "github": "GitHub",
         "x": "X",
         "website": "Website"
-      }
+      },
+      "sections": {
+        "responsibilities": "Responsibilities",
+        "projects": "Projects, past and present",
+        "about": "About",
+        "skills": "Skills"
+      },
+      "empty": {
+        "responsibilities": "No responsibilities listed yet.",
+        "projects": "No projects listed yet.",
+        "about": "Nothing here yet.",
+        "skills": "No skills added yet."
+      },
+      "emptyMine": {
+        "responsibilities": "What are you responsible for? Colleagues use this to find the right person.",
+        "projects": "What are you working on now, and what have you worked on before?",
+        "about": "A little about you: where you're from, what you're into, what people can ask you about.",
+        "skills": "Add your skills so people know who to ask."
+      },
+      "skillLevels": {
+        "4": "Expert",
+        "3": "Advanced",
+        "2": "Working",
+        "1": "Learning"
+      },
+      "workDetails": "Work details",
+      "lastUpdated": "Last updated {when}",
+      "neverUpdated": "Profile not filled in yet",
+      "viewHistory": "View history"
     },
-    "editProfile": {
-      "title": "My profile",
-      "subtitle": "What colleagues see about you. Your job details are managed by HR.",
-      "viewProfile": "View my profile",
-      "contact": "Contact",
-      "phone": "Phone",
-      "phonePlaceholder": "+91 98765 43210",
-      "sharePhone": "Show my phone to colleagues",
-      "sharePhoneHint": "Off: only you can see it.",
-      "aboutYou": "About you",
-      "pronouns": "Pronouns",
-      "pronounsPlaceholder": "e.g. she/her",
-      "bio": "Bio",
-      "bioPlaceholder": "What you work on, what you're into, what people can ask you about.",
-      "links": "Links",
-      "save": "Save changes",
-      "saved": "Saved.",
-      "errors": {
-        "phone": "Use digits, spaces, brackets or dashes, optionally starting with +.",
-        "pronouns": "Keep it under 30 characters.",
-        "bio": "Keep it under 500 characters.",
-        "link": "Use a full https:// link to the right site.",
-        "invalid_phone": "That phone number doesn't look right.",
-        "invalid_link": "One of the links isn't valid for its site.",
-        "too_long": "One of the fields is too long.",
-        "generic": "Couldn't save your profile. Try again."
+    "history": {
+      "title": "Profile history",
+      "updated": "<b>{actor}</b> updated {section}",
+      "skills": "<b>{actor}</b> updated skills",
+      "added": "Added",
+      "removed": "Removed",
+      "empty": "No changes yet.",
+      "someone": "Someone",
+      "sections": {
+        "intro": "the introduction",
+        "contact": "contact details",
+        "links": "links",
+        "about": "About",
+        "responsibilities": "Responsibilities",
+        "projects": "Projects"
+      },
+      "fields": {
+        "preferred_name": "Preferred name",
+        "pronouns": "Pronouns",
+        "bio": "Headline",
+        "phone": "Phone",
+        "share_phone": "Phone visibility",
+        "chat_app": "Chat app",
+        "chat_handle": "Chat handle",
+        "meeting_url": "Meeting link",
+        "home_city": "Home city",
+        "desk": "Desk",
+        "linkedin_url": "LinkedIn",
+        "github_url": "GitHub",
+        "x_url": "X",
+        "website_url": "Website",
+        "about_md": "About",
+        "responsibilities_md": "Responsibilities",
+        "projects_md": "Projects"
       }
     }
   },

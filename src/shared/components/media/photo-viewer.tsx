@@ -31,15 +31,17 @@ export function PhotoViewer({ photos, index, onIndexChange }: PhotoViewerProps) 
     if (index !== null) onIndexChange((index + step + photos.length) % photos.length);
   };
 
+  // Arrow keys: depends only on plain values, so it re-subscribes only when they change.
   useEffect(() => {
-    if (!open) return;
+    if (index === null) return;
+    const count = photos.length;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowRight') go(1);
-      if (event.key === 'ArrowLeft') go(-1);
+      if (event.key === 'ArrowRight') onIndexChange((index + 1) % count);
+      if (event.key === 'ArrowLeft') onIndexChange((index - 1 + count) % count);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [open, go]);
+  }, [index, photos.length, onIndexChange]);
 
   return (
     <Dialog.Root open={open} onOpenChange={(isOpen) => !isOpen && onIndexChange(null)}>
