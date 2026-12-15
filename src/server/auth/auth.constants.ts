@@ -16,3 +16,6 @@ export const LOCKOUT_MINUTES = 15;
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
 export const SESSION_TTL_MS = SESSION_TTL_DAYS * MS_PER_DAY;
 export const SESSION_COOKIE_NAME = 'atrium_session';
+
+/** Reset emails one account can trigger per hour. Stops someone flooding a person's inbox. */
+export const RESET_MAX_PER_HOUR = 3;

@@ -72,3 +72,16 @@ export const MONTH_DAY_PATTERN = /^\d{2}-\d{2}$/;
 export function parseMonthDay(value: string): Date {
   return new Date(Date.UTC(2000, Number(value.slice(0, 2)) - 1, Number(value.slice(3, 5))));
 }
+
+/** "15 Dec 2026, 4:29 pm IST": an exact moment, for emails. */
+export function formatDateTimeLong(date: Date, timeZone: string): string {
+  return new Intl.DateTimeFormat('en-IN', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+    hour: 'numeric',
+    minute: '2-digit',
+    timeZone,
+    timeZoneName: 'short',
+  }).format(date);
+}

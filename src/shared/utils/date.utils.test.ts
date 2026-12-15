@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDaysToDateOnly,
+  formatDateTimeLong,
   currentYearIn,
   fromDateOnly,
   fullYearsBetween,
@@ -73,5 +74,13 @@ describe('parseMonthDay', () => {
 
   it('keeps 29 February (2000 was a leap year)', () => {
     expect(parseMonthDay('02-29').toISOString()).toBe('2000-02-29T00:00:00.000Z');
+  });
+});
+
+describe('formatDateTimeLong', () => {
+  it('shows the moment in the given time zone, with its name', () => {
+    expect(formatDateTimeLong(new Date('2026-12-15T10:59:00Z'), 'Asia/Kolkata')).toBe(
+      '15 Dec 2026, 4:29 pm IST',
+    );
   });
 });

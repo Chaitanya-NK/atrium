@@ -41,6 +41,47 @@
       "passwordRequired": "Enter your password."
     }
   },
+  "forgotPassword": {
+    "title": "Forgot your password?",
+    "subtitle": "Enter your work email and we'll send you a link to choose a new one.",
+    "email": "Work email",
+    "submit": "Send reset link",
+    "submitting": "Sending…",
+    "submitted": "Sent",
+    "back": "Back to sign in",
+    "sentTitle": "Check your email",
+    "sentBody": "If <b>{email}</b> has an Atrium account, a reset link is on its way. It works for {minutes} minutes.",
+    "sentHint": "Nothing after a couple of minutes? Check your spam folder, or send it again.",
+    "resend": "Send it again",
+    "errors": {
+      "emailRequired": "Enter your email.",
+      "emailInvalid": "Enter a valid email.",
+      "invalid_input": "Check the email and try again."
+    }
+  },
+  "resetPassword": {
+    "title": "Choose a new password",
+    "subtitle": "For <b>{email}</b>.",
+    "password": "New password",
+    "passwordHint": "At least {min} characters. A short sentence you'll remember works well.",
+    "confirm": "Type it again",
+    "submit": "Save new password",
+    "submitting": "Saving…",
+    "submitted": "Saved",
+    "back": "Back to sign in",
+    "doneTitle": "Password changed",
+    "doneBody": "You've been signed out on every device. Sign in with your new password.",
+    "signIn": "Sign in",
+    "invalidTitle": "This link doesn't work any more",
+    "invalidBody": "Reset links work once and expire after {minutes} minutes. Ask for a new one and use the latest email.",
+    "requestNew": "Send me a new link",
+    "errors": {
+      "passwordTooShort": "Use at least {min} characters.",
+      "passwordTooLong": "That's too long.",
+      "mismatch": "The two passwords don't match.",
+      "invalid_input": "Check the form and try again."
+    }
+  },
   "nav": {
     "sections": { "workspace": "Workspace", "me": "Me", "manage": "Manage", "admin": "Admin" },
     "home": "Home",

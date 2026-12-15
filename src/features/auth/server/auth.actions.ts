@@ -1,8 +1,8 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { setSessionCookie, clearSessionCookie, readSessionCookie } from '@/server/auth/cookies';
 import { loginWithPassword } from '@/server/auth/login';
+import { getRequestMeta } from '@/server/http/request-meta';
 import type { LoginFailure } from '@/shared/enums/login-failure.enum';
 import type { ActionResult } from '@/shared/types/api.types';
 import { createLoginSchema, type LoginInput } from '../schemas/login.schema';
@@ -22,11 +22,11 @@ export async function loginAction(
   const parsed = serverSchema.safeParse(input);
   if (!parsed.success) return { ok: false, code: 'invalid_input' };
 
-  const requestHeaders = await headers();
-  const result = await loginWithPassword(parsed.data.email, parsed.data.password, {
-    ip: requestHeaders.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null,
-    userAgent: requestHeaders.get('user-agent'),
-  });
+  const result = await loginWithPassword(
+    parsed.data.email,
+    parsed.data.password,
+    await getRequestMeta(),
+  );
 
   if (!result.ok) return { ok: false, code: result.reason };
 
