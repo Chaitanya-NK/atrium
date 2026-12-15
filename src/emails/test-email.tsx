@@ -1,6 +1,5 @@
-import { Heading, Text } from 'react-email';
 import { EmailLayout } from './_components/email-layout';
-import { EMAIL_THEME } from './_components/email-theme';
+import { EmailDetails, EmailEyebrow, EmailHeading, EmailText } from './_components/email-parts';
 
 export interface TestEmailProps {
   name: string;
@@ -10,15 +9,24 @@ export interface TestEmailProps {
 /** A plain "it works" message: proves SES, DKIM and the template pipeline end to end. */
 export default function TestEmail({ name, sentAt }: TestEmailProps) {
   return (
-    <EmailLayout preview="Atrium can send email.">
-      <Heading as="h1" style={EMAIL_THEME.heading}>
-        Hi {name}, email works.
-      </Heading>
-      <Text style={EMAIL_THEME.text}>
+    <EmailLayout
+      preview="Atrium can send email."
+      tag="System"
+      reason="You're getting this because someone ran Atrium's email test."
+    >
+      <EmailEyebrow>Test</EmailEyebrow>
+      <EmailHeading>Hi {name}, email works</EmailHeading>
+      <EmailText>
         This message went from Atrium through Amazon SES, signed with your domain&apos;s DKIM key.
-        If it landed in your inbox (not spam), password reset emails will too.
-      </Text>
-      <Text style={EMAIL_THEME.small}>Sent {sentAt}.</Text>
+        If it landed in your inbox, not spam, password reset emails will too.
+      </EmailText>
+      <EmailDetails
+        title="Delivery"
+        rows={[
+          { label: 'Sent', value: sentAt },
+          { label: 'Via', value: 'Amazon SES · ap-south-1' },
+        ]}
+      />
     </EmailLayout>
   );
 }
