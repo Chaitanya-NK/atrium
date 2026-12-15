@@ -4,6 +4,7 @@ import {
   DirectoryQuerySchema,
   EmployeeIdParamsSchema,
   ProfileParamsSchema,
+  SkillSearchQuerySchema,
 } from '../schemas/people.schema';
 import { peopleRepository } from './people.repository';
 
@@ -25,7 +26,18 @@ export const getMyProfileHandler = createHandler({
   run: ({ session }) => peopleRepository.getMine(session.userId),
 });
 
-export const getProfileAboutHandler = createHandler({
+export const getProfileDetailsHandler = createHandler({
   params: EmployeeIdParamsSchema,
-  run: ({ session, params }) => peopleRepository.getAbout(session.userId, params.id),
+  run: ({ session, params }) => peopleRepository.getDetails(session.userId, params.id),
+});
+
+export const getProfileHistoryHandler = createHandler({
+  params: EmployeeIdParamsSchema,
+  run: ({ session, params }) => peopleRepository.listHistory(session.userId, params.id),
+});
+
+export const searchSkillsHandler = createHandler({
+  query: SkillSearchQuerySchema,
+  run: ({ session, query }) =>
+    peopleRepository.searchSkills(session.userId, query.q?.trim() || null),
 });

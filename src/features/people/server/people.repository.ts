@@ -3,19 +3,25 @@ import { callFn, execFn } from '@/server/db/call';
 import { PEOPLE_PAGE_SIZE } from '../constants/people.constants';
 import {
   DirectoryRowSchema,
-  EditProfileInput,
+  HistoryEntry,
+  HistoryRowSchema,
   MyProfile,
   MyProfileRowSchema,
   PersonOption,
   PersonOptionSchema,
-  ProfileAbout,
-  ProfileAboutRowSchema,
+  ProfileDetails,
+  ProfileDetailsRowSchema,
   ProfileRowSchema,
   ReportRowSchema,
+  SectionInput,
+  SetSkillsInput,
+  SkillOption,
+  SkillOptionSchema,
   type DirectoryPage,
   type DirectoryQuery,
   type PersonProfile,
 } from '../schemas/people.schema';
+import { toColumns } from '../utils/profile.utils';
 
 export const peopleRepository = {
   async listDirectory(actorId: string, query: DirectoryQuery): Promise<DirectoryPage> {
@@ -72,26 +78,33 @@ export const peopleRepository = {
     return row ?? null;
   },
 
-  updateMine(actorId: string, input: EditProfileInput): Promise<void> {
-    return execFn('profile_update_mine', [
+  async getDetails(actorId: string, employeeId: string): Promise<ProfileDetails | null> {
+    const [row] = await callFn(
+      'people_get_profile_details',
+      [actorId, employeeId],
+      ProfileDetailsRowSchema,
+    );
+    return row ?? null;
+  },
+
+  listHistory(actorId: string, employeeId: string): Promise<HistoryEntry[]> {
+    return callFn('people_list_profile_history', [actorId, employeeId], HistoryRowSchema);
+  },
+
+  updateSection(actorId: string, input: SectionInput): Promise<void> {
+    // jsonb parameters are sent as JSON text; Postgres parses them on arrival.
+    return execFn('profile_update_section', [
       actorId,
-      input.phone,
-      input.sharePhone,
-      input.pronouns,
-      input.bio,
-      input.linkedin,
-      input.github,
-      input.x,
-      input.website,
+      input.section,
+      JSON.stringify(toColumns(input.data)),
     ]);
   },
 
-  async getAbout(actorId: string, employeeId: string): Promise<ProfileAbout | null> {
-    const [row] = await callFn(
-      'people_get_profile_about',
-      [actorId, employeeId],
-      ProfileAboutRowSchema,
-    );
-    return row ?? null;
+  setSkills(actorId: string, input: SetSkillsInput): Promise<void> {
+    return execFn('profile_set_skills', [actorId, JSON.stringify(input.skills)]);
+  },
+
+  searchSkills(actorId: string, query: string | null): Promise<SkillOption[]> {
+    return callFn('skills_search', [actorId, query], SkillOptionSchema);
   },
 };

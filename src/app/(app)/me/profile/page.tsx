@@ -1,5 +1,5 @@
-import { EditProfileScreen } from '@/features/people';
+import { MyProfileRedirect } from '@/features/people';
 
-export default function EditProfilePage() {
-  return <EditProfileScreen />;
+export default function MyProfilePage() {
+  return <MyProfileRedirect />;
 }

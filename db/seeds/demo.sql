@@ -240,11 +240,39 @@ from (values
 join employees e on e.emp_code = v.code
 join moments m   on m.body like 'Shipped%';
 
--- 16. A filled-in profile, so the About section has something to show.
-insert into employee_profiles (employee_id, phone, share_phone, pronouns, bio, linkedin_url, github_url)
-select id, '+91 98765 43210', true, 'he/him',
-       'Head of Engineering. Previously built payments at scale. Ask me about distributed systems or filter coffee.',
-       'https://www.linkedin.com/in/arjun-rao-demo', 'https://github.com/arjun-rao-demo'
+-- 16. Arjun's profile is filled in, so every card has something to show.
+insert into employee_profiles (
+  employee_id, preferred_name, pronouns, bio, phone, share_phone,
+  chat_app, chat_handle, meeting_url, home_city, desk,
+  linkedin_url, github_url, about_md, responsibilities_md, projects_md)
+select id, 'Arjun', 'he/him',
+  'Building the platform team that ships Lumen every week.',
+  '+91 98765 43210', true,
+  'slack', '@arjun', 'https://meet.google.com/abc-defg-hij',
+  'Hyderabad, Telangana', 'Block B · 3F-21',
+  'https://www.linkedin.com/in/arjun-rao-demo', 'https://github.com/arjun-rao-demo',
+  E'Grew up in **Vizag**, came to Hyderabad for engineering and never left.\n\n'
+  || E'Outside work:\n- ☕ Filter coffee, non-negotiable\n- 🏸 Badminton on weekday evenings\n- 🚴 Long rides on quiet weekends',
+  E'**I am responsible for:**\n\n- Engineering hiring and growth\n- Platform reliability: on-call, incident reviews\n- Release quality across web and mobile',
+  E'**Now**\n- Onboarding revamp\n- Payments v2\n\n**Before**\n- Search re-architecture (2025)\n- Mobile app launch (2024)'
 from employees where emp_code = 'LUM002';
+
+-- 17. A small shared skills catalogue, and who knows what.
+insert into skills (name) values
+  ('System design'), ('PostgreSQL'), ('AWS'), ('Kubernetes'), ('Hiring'), ('Python'),
+  ('TypeScript'), ('React'), ('Next.js'), ('Figma'), ('User research')
+on conflict ((lower(name))) do nothing;
+
+insert into employee_skills (employee_id, skill_id, level)
+select e.id, k.id, x.level
+from (values
+  ('LUM002', 'System design', 4), ('LUM002', 'PostgreSQL', 4), ('LUM002', 'AWS', 3),
+  ('LUM002', 'Kubernetes', 3),    ('LUM002', 'Hiring', 3),     ('LUM002', 'Python', 2),
+  ('LUM011', 'TypeScript', 4),    ('LUM011', 'React', 4),      ('LUM011', 'Next.js', 3),
+  ('LUM014', 'React', 3),         ('LUM014', 'TypeScript', 3),
+  ('LUM017', 'Figma', 4),         ('LUM019', 'User research', 4)
+) as x(code, skill, level)
+join employees e on e.emp_code = x.code
+join skills k    on lower(k.name) = lower(x.skill);
 
 commit;

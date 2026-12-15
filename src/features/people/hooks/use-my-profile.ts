@@ -1,31 +1,60 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { peopleApi } from '../api/people.api';
 import { peopleKeys } from '../constants/people.constants';
-import type { EditProfileInput } from '../schemas/people.schema';
-import { updateMyProfileAction } from '../server/people.actions';
+import type { SectionInput, SetSkillsInput } from '../schemas/people.schema';
+import { setMySkillsAction, updateProfileSectionAction } from '../server/people.actions';
 
 export function useMyProfile() {
   return useQuery({ queryKey: peopleKeys.mine(), queryFn: peopleApi.getMine });
 }
 
-export function useProfileAbout(employeeId: string) {
+export function useProfileDetails(employeeId: string) {
   return useQuery({
-    queryKey: peopleKeys.about(employeeId),
-    queryFn: () => peopleApi.getAbout(employeeId),
+    queryKey: peopleKeys.details(employeeId),
+    queryFn: () => peopleApi.getDetails(employeeId),
   });
 }
 
-/** Returns the action result: the form shows the specific rule that failed. */
-export function useUpdateMyProfile() {
+export function useProfileHistory(employeeId: string, enabled: boolean) {
+  return useQuery({
+    queryKey: peopleKeys.history(employeeId),
+    queryFn: () => peopleApi.getHistory(employeeId),
+    enabled,
+  });
+}
+
+export function useSkillSearch(q: string) {
+  return useQuery({
+    queryKey: peopleKeys.skillSearch(q),
+    queryFn: () => peopleApi.searchSkills(q),
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** After any save: refresh this profile and its history. */
+function useRefreshProfile(employeeId: string) {
   const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: peopleKeys.details(employeeId) });
+    void queryClient.invalidateQueries({ queryKey: peopleKeys.history(employeeId) });
+  };
+}
+
+/** Each returns the action result: the card shows the specific rule that failed. */
+export function useUpdateProfileSection(employeeId: string) {
+  const refresh = useRefreshProfile(employeeId);
   return useMutation({
-    mutationFn: (input: EditProfileInput) => updateMyProfileAction(input),
-    onSuccess: (result) => {
-      if (!result.ok) return;
-      void queryClient.invalidateQueries({ queryKey: peopleKeys.mine() });
-      void queryClient.invalidateQueries({ queryKey: peopleKeys.abouts() });
-    },
+    mutationFn: (input: SectionInput) => updateProfileSectionAction(input),
+    onSuccess: (result) => result.ok && refresh(),
+  });
+}
+
+export function useSetMySkills(employeeId: string) {
+  const refresh = useRefreshProfile(employeeId);
+  return useMutation({
+    mutationFn: (input: SetSkillsInput) => setMySkillsAction(input),
+    onSuccess: (result) => result.ok && refresh(),
   });
 }

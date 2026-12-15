@@ -7,7 +7,6 @@ import { ROUTES } from '@/shared/constants/routes';
 import { avatarColor } from '@/shared/utils/avatar.utils';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import { PersonLink } from '../components/person-link';
-import { ProfileAboutCard } from '../components/profile-about';
 import { useProfile } from '../hooks/use-profile';
 
 interface ProfileScreenProps {
@@ -64,8 +63,6 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
 
       <div className="grid gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
-          <ProfileAboutCard employeeId={employeeId} />
-
           <section className="border-border bg-surface rounded-2xl border p-6">
             <dl className="grid gap-5 sm:grid-cols-2">
               {details.map((item) => (
