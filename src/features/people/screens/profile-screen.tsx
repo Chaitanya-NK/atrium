@@ -10,8 +10,10 @@ import {
   TabsList,
   TabsTrigger,
 } from '@kineticui/ui';
+import { cn } from '@kineticui/core';
 import { BriefcaseIcon, FolderIcon, UserIcon } from '@kineticui/icons';
 import { ActivityTab } from '../components/activity-tab';
+import { PROFILE_CONTAINER_CLASS, PROFILE_TAB_CLASS } from '../constants/people.constants';
 import { AskMeAboutCard } from '../components/ask-me-about-card';
 import { ContactCard } from '../components/contact-card';
 import { MarkdownSection } from '../components/markdown-section';
@@ -78,7 +80,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
     <div className="flex flex-col pb-10">
       <ProfileCover officeName={person.location} officeTimeZone={info.officeTimeZone} />
 
-      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7">
+      <div className={cn(PROFILE_CONTAINER_CLASS, 'flex flex-col gap-5')}>
         <ProfileIdentity
           employeeId={employeeId}
           name={person.name}
@@ -111,12 +113,18 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
           className="mt-1 gap-5"
         >
           <TabsList aria-label={t('tabs.label')} className="gap-4">
-            <TabsTrigger value={ProfileTab.Overview}>{t('tabs.overview')}</TabsTrigger>
-            <TabsTrigger value={ProfileTab.About}>{t('tabs.about')}</TabsTrigger>
-            <TabsTrigger value={ProfileTab.Skills}>
+            <TabsTrigger className={PROFILE_TAB_CLASS} value={ProfileTab.Overview}>
+              {t('tabs.overview')}
+            </TabsTrigger>
+            <TabsTrigger className={PROFILE_TAB_CLASS} value={ProfileTab.About}>
+              {t('tabs.about')}
+            </TabsTrigger>
+            <TabsTrigger className={PROFILE_TAB_CLASS} value={ProfileTab.Skills}>
               {t('tabs.skills', { count: info.skills.length })}
             </TabsTrigger>
-            <TabsTrigger value={ProfileTab.Activity}>{t('tabs.activity')}</TabsTrigger>
+            <TabsTrigger className={PROFILE_TAB_CLASS} value={ProfileTab.Activity}>
+              {t('tabs.activity')}
+            </TabsTrigger>
           </TabsList>
 
           <TabsContent value={ProfileTab.Overview}>

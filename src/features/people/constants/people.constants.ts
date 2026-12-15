@@ -139,6 +139,15 @@ export type PhotoError = (typeof PHOTO_ERRORS)[number];
 
 // ---- Profile page layout ----
 
+/** The profile's content column. The cover's links use it too, so their edges line up. */
+export const PROFILE_CONTAINER_CLASS = 'mx-auto w-full max-w-[1200px] px-7';
+
+/**
+ * Kinetic's TabsTrigger draws a square focus ring, which shows as a box on click. Focus always
+ * sits on the selected tab here, and its lime underline already marks it, so the ring goes.
+ */
+export const PROFILE_TAB_CLASS = 'focus-visible:ring-0';
+
 /** ?tab= on a profile URL. Overview is the default and leaves the URL clean. */
 export const PROFILE_TAB_PARAM = 'tab';
 export const PROFILE_TABS = [

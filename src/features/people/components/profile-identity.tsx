@@ -33,17 +33,21 @@ export function ProfileIdentity({
       : null;
 
   return (
-    <div className="relative -mt-16 flex flex-wrap items-end gap-5">
-      <ProfilePhoto
-        employeeId={employeeId}
-        name={name}
-        photoVersion={details.photoVersion}
-        editable={details.isMe}
-        status={today ? TODAY_AVATAR_STATUS[today.status] : undefined}
-      />
+    // Only the photo rises into the cover. Name and buttons start just below its edge, so the
+    // cover line never runs through the text, and the buttons line up with the name.
+    <div className="relative flex flex-wrap items-start gap-x-5 gap-y-3">
+      <div className="-mt-16">
+        <ProfilePhoto
+          employeeId={employeeId}
+          name={name}
+          photoVersion={details.photoVersion}
+          editable={details.isMe}
+          status={today ? TODAY_AVATAR_STATUS[today.status] : undefined}
+        />
+      </div>
 
-      <div className="flex min-w-[280px] flex-1 flex-col gap-1.5 pb-1">
-        <div className="flex flex-wrap items-baseline gap-2.5">
+      <div className="flex min-w-[260px] flex-1 flex-col gap-1 pt-4">
+        <div className="flex flex-wrap items-center gap-2.5">
           <h1 className="font-display text-3xl font-semibold tracking-tight">{name}</h1>
           {details.pronouns ? (
             <span className="border-border bg-surface-raised text-muted rounded-full border px-2.5 py-0.5 text-xs">
@@ -59,7 +63,7 @@ export function ProfileIdentity({
         {details.bio ? <p className="text-muted text-sm">{details.bio}</p> : null}
       </div>
 
-      <div className="flex flex-wrap gap-2 pb-1.5">{actions}</div>
+      <div className="flex flex-wrap items-center gap-2 pt-4">{actions}</div>
     </div>
   );
 }

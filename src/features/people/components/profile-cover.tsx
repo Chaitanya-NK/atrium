@@ -1,7 +1,9 @@
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { ChevronLeftIcon, ClockIcon } from '@kineticui/icons';
+import { cn } from '@kineticui/core';
 import { ROUTES } from '@/shared/constants/routes';
+import { PROFILE_CONTAINER_CLASS } from '../constants/people.constants';
 import { LocalTime } from './local-time';
 
 interface ProfileCoverProps {
@@ -28,20 +30,25 @@ export function ProfileCover({ officeName, officeTimeZone }: ProfileCoverProps) 
         className="border-info/30 absolute -top-8 -right-10 size-56 rounded-full border"
       />
 
-      <Link
-        href={ROUTES.people}
-        className="text-muted hover:text-foreground absolute top-5 left-7 flex items-center gap-1 text-sm"
+      {/* Same column as the page below, so the back link and the photo share a left edge. */}
+      <div
+        className={cn(PROFILE_CONTAINER_CLASS, 'relative flex items-start justify-between pt-5')}
       >
-        <ChevronLeftIcon size={15} /> {t('back')}
-      </Link>
+        <Link
+          href={ROUTES.people}
+          className="text-muted hover:text-foreground flex items-center gap-1 text-sm"
+        >
+          <ChevronLeftIcon size={15} /> {t('back')}
+        </Link>
 
-      <span className="border-border bg-background/60 text-muted absolute top-4 right-7 flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs backdrop-blur">
-        <ClockIcon size={13} aria-hidden />
-        {t.rich('localTimeIn', {
-          time: () => <LocalTime timeZone={officeTimeZone} />,
-          place: officeName,
-        })}
-      </span>
+        <span className="border-border bg-background/60 text-muted flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-xs backdrop-blur">
+          <ClockIcon size={13} aria-hidden />
+          {t.rich('localTimeIn', {
+            time: () => <LocalTime timeZone={officeTimeZone} />,
+            place: officeName,
+          })}
+        </span>
+      </div>
     </div>
   );
 }
