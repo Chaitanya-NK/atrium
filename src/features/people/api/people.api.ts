@@ -7,6 +7,7 @@ import {
   PersonOptionSchema,
   PersonProfileSchema,
   ProfileDetailsSchema,
+  ProfileOverviewSchema,
   SkillOptionSchema,
   type DirectoryQuery,
 } from '../schemas/people.schema';
@@ -24,4 +25,6 @@ export const peopleApi = {
     httpClient.get(PEOPLE_ENDPOINTS.history(id), {}, z.array(HistoryEntrySchema)),
   searchSkills: (q: string) =>
     httpClient.get(PEOPLE_ENDPOINTS.skills, q ? { q } : {}, z.array(SkillOptionSchema)),
+  getOverview: (id: string) =>
+    httpClient.get(PEOPLE_ENDPOINTS.overview(id), {}, ProfileOverviewSchema),
 };

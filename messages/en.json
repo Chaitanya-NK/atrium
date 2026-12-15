@@ -140,6 +140,8 @@
       "title": "Profile history",
       "updated": "<b>{actor}</b> updated {section}",
       "skills": "<b>{actor}</b> updated skills",
+      "photoUpdated": "<b>{actor}</b> changed their photo",
+      "photoRemoved": "<b>{actor}</b> removed their photo",
       "added": "Added",
       "removed": "Removed",
       "empty": "No changes yet.",
@@ -169,7 +171,8 @@
         "website_url": "Website",
         "about_md": "About",
         "responsibilities_md": "Responsibilities",
-        "projects_md": "Projects"
+        "projects_md": "Projects",
+        "ask_me_about": "Ask me about"
       }
     },
     "edit": {

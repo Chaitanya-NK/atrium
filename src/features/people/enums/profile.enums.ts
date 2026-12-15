@@ -19,4 +19,20 @@ export enum ChatApp {
 export enum ProfileHistoryAction {
   ProfileUpdated = 'profile.updated',
   SkillsUpdated = 'skills.updated',
+  PhotoUpdated = 'profile.photo_updated',
+  PhotoRemoved = 'profile.photo_removed',
+}
+
+/** One weekday in the profile's "This week" strip. Attendance (Phase 2) will split Working into office/home. */
+export enum WeekDayStatus {
+  Working = 'working',
+  Leave = 'leave',
+  Holiday = 'holiday',
+}
+
+/** Which "Recent moments" card a moment fills on a profile. */
+export enum ProfileMomentSlot {
+  Post = 'post',
+  KudosReceived = 'kudos_received',
+  KudosGiven = 'kudos_given',
 }

@@ -4,4 +4,5 @@ export enum HttpStatus {
   Unauthorized = 401,
   NotFound = 404,
   InternalServerError = 500,
+  Found = 302,
 }

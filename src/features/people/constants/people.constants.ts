@@ -12,6 +12,8 @@ export const PEOPLE_ENDPOINTS = {
   details: (id: string) => `/api/v1/people/${id}/details`,
   history: (id: string) => `/api/v1/people/${id}/history`,
   skills: '/api/v1/people/skills',
+  overview: (id: string) => `/api/v1/people/${id}/overview`,
+  photo: (id: string, version: number) => `/api/v1/people/${id}/photo?v=${version}`,
 } as const;
 
 export const peopleKeys = {
@@ -51,6 +53,8 @@ export const PROFILE_LIMITS = {
   projectsMd: 3000,
   skills: 40,
   skillName: 40,
+  askMeAbout: 8,
+  askMeAboutTopic: 30,
 } as const;
 
 /** Skill levels, strongest first: the order the Skills card groups them in. */
@@ -79,3 +83,36 @@ export const MARKDOWN_LIMITS = {
 
 /** How many skill suggestions to show under the search box. */
 export const SKILL_SUGGESTIONS_SHOWN = 8;
+
+// ---- Profile photo ----
+
+/** Key prefix for photo uploads. profile_set_photo only accepts keys under it. */
+export const PHOTO_STORAGE_PREFIX = 'avatars';
+
+/** The cropper exports a small square, so 2 MB is generous. */
+export const PHOTO_MAX_BYTES = 2 * 1024 * 1024;
+
+/** Width and height (px) of the square the cropper exports. */
+export const PHOTO_OUTPUT_SIZE = 512;
+
+export const PHOTO_EXTENSIONS = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+} as const;
+export type PhotoType = keyof typeof PHOTO_EXTENSIONS;
+export const PHOTO_TYPES = Object.keys(PHOTO_EXTENSIONS) as [PhotoType, ...PhotoType[]];
+
+/** How long a browser may reuse a /photo redirect. Must stay below PRESIGNED_GET_TTL_SECONDS. */
+export const PHOTO_REDIRECT_MAX_AGE_SECONDS = 300;
+
+export const ASK_ME_ABOUT_RULES = [
+  'invalid_topics',
+  'too_many_topics',
+  'topic_too_long',
+  'duplicate_topic',
+] as const;
+
+export const PHOTO_UPLOAD_RULES = ['too_many_pending'] as const;
+
+export const PHOTO_RULES = ['invalid_upload', 'not_a_photo'] as const;

@@ -10,6 +10,8 @@ returns table (
   linkedin_url text, github_url text, x_url text, website_url text,
   about_md text, responsibilities_md text, projects_md text,
   skills jsonb,
+  ask_me_about text[],        -- new
+  photo_version integer,      -- new: null when there's no photo
   updated_at text
 )
 language plpgsql
@@ -37,6 +39,8 @@ begin
                                order by es.level desc, k.name)
               from employee_skills es join skills k on k.id = es.skill_id
               where es.employee_id = e.id), '[]'::jsonb),
+    coalesce(p.ask_me_about, '{}'),                                      -- new
+    case when p.photo_upload_id is not null then p.photo_version end,    -- new
     to_char(p.updated_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"')
   from employees e
   join locations l on l.id = e.location_id
@@ -63,7 +67,8 @@ begin
   from audit_log a
   left join users u on u.id = a.actor_id
   where a.entity = 'employee' and a.entity_id = p_employee_id
-    and a.action in ('profile.updated', 'skills.updated')
+    and a.action in ('profile.updated', 'skills.updated',
+                     'profile.photo_updated', 'profile.photo_removed')   -- new: photo events
   order by a.created_at desc
   limit 30;
 end;

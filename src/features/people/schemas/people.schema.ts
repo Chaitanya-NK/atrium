@@ -3,10 +3,17 @@ import {
   LINK_HOSTS,
   PEOPLE_SEARCH_MAX_LENGTH,
   PHONE_PATTERN,
+  PHOTO_TYPES,
   PROFILE_LIMITS,
   SKILL_LEVELS,
 } from '../constants/people.constants';
-import { ChatApp, ProfileHistoryAction, ProfileSection } from '../enums/profile.enums';
+import {
+  ChatApp,
+  ProfileHistoryAction,
+  ProfileMomentSlot,
+  ProfileSection,
+  WeekDayStatus,
+} from '../enums/profile.enums';
 
 /** One person as the app sees them (camelCase, safe to send to the browser). */
 export const PersonSchema = z.object({
@@ -51,6 +58,12 @@ export const PersonSummarySchema = z.object({
   title: z.string(),
 });
 export type PersonSummary = z.infer<typeof PersonSummarySchema>;
+
+/** A person plus their photo version (null = no photo, show initials). */
+export const PersonCardSchema = PersonSummarySchema.extend({
+  photoVersion: z.number().int().nullable(),
+});
+export type PersonCard = z.infer<typeof PersonCardSchema>;
 
 export const PersonProfileSchema = z.object({
   id: z.uuid(),
@@ -181,6 +194,22 @@ export const SkillSearchQuerySchema = z.object({
   q: z.string().max(PROFILE_LIMITS.skillName).optional(),
 });
 
+export const SetAskMeAboutSchema = z.object({
+  topics: z
+    .array(z.string().trim().min(1).max(PROFILE_LIMITS.askMeAboutTopic))
+    .max(PROFILE_LIMITS.askMeAbout)
+    .refine((list) => new Set(list.map((t) => t.toLowerCase())).size === list.length, {
+      message: 'duplicate_topic',
+    }),
+});
+export type SetAskMeAboutInput = z.infer<typeof SetAskMeAboutSchema>;
+
+export const RequestPhotoUploadSchema = z.object({ contentType: z.enum(PHOTO_TYPES) });
+export type RequestPhotoUploadInput = z.infer<typeof RequestPhotoUploadSchema>;
+
+export const SetPhotoSchema = z.object({ uploadId: z.uuid() });
+export type SetPhotoInput = z.infer<typeof SetPhotoSchema>;
+
 // ---- What the profile page reads ----
 
 export const MyProfileSchema = z.object({
@@ -216,6 +245,9 @@ export const ProfileDetailsSchema = z.object({
   projectsMd: z.string().nullable(),
   skills: z.array(SkillSchema),
   updatedAt: z.iso.datetime().nullable(),
+  askMeAbout: z.array(z.string()),
+  /** null = no photo. Changes every time the photo changes, so it doubles as a cache-buster. */
+  photoVersion: z.number().int().nullable(),
 });
 export type ProfileDetails = z.infer<typeof ProfileDetailsSchema>;
 
@@ -230,6 +262,45 @@ export const HistoryEntrySchema = z.object({
   createdAt: z.iso.datetime(),
 });
 export type HistoryEntry = z.infer<typeof HistoryEntrySchema>;
+
+export const WeekDaySchema = z.object({
+  date: z.iso.date(),
+  status: z.enum(WeekDayStatus),
+  /** Holiday name; null otherwise. */
+  label: z.string().nullable(),
+});
+export type WeekDay = z.infer<typeof WeekDaySchema>;
+
+export const ProfileMomentSchema = z.object({
+  slot: z.enum(ProfileMomentSlot),
+  id: z.uuid(),
+  kind: z.string(),
+  body: z.string(),
+  createdAt: z.iso.datetime(),
+  author: PersonCardSchema,
+  kudosTo: PersonCardSchema.nullable(),
+  kudosValue: z.string().nullable(),
+  imageCount: z.number().int(),
+  likeCount: z.number().int(),
+  commentCount: z.number().int(),
+});
+export type ProfileMoment = z.infer<typeof ProfileMomentSchema>;
+
+export const ProfileOverviewSchema = z.object({
+  manager: PersonCardSchema.nullable(),
+  reports: z.array(PersonCardSchema),
+  reportCount: z.number().int(),
+  week: z.array(WeekDaySchema),
+  recentMoments: z.array(ProfileMomentSchema),
+});
+export type ProfileOverview = z.infer<typeof ProfileOverviewSchema>;
+
+export const PhotoUploadTargetSchema = z.object({
+  uploadId: z.uuid(),
+  url: z.string(),
+  fields: z.record(z.string(), z.string()),
+});
+export type PhotoUploadTarget = z.infer<typeof PhotoUploadTargetSchema>;
 
 export const SkillOptionSchema = z.object({ name: z.string(), holders: z.number().int() });
 export type SkillOption = z.infer<typeof SkillOptionSchema>;
@@ -263,6 +334,8 @@ export const ProfileDetailsRowSchema = z
     projects_md: z.string().nullable(),
     skills: z.array(SkillSchema),
     updated_at: z.iso.datetime().nullable(),
+    ask_me_about: z.array(z.string()),
+    photo_version: z.number().int().nullable(),
   })
   .transform((r) => ({
     isMe: r.is_me,
@@ -283,6 +356,8 @@ export const ProfileDetailsRowSchema = z
     projectsMd: r.projects_md,
     skills: r.skills,
     updatedAt: r.updated_at,
+    askMeAbout: r.ask_me_about,
+    photoVersion: r.photo_version,
   }));
 
 export const HistoryRowSchema = z
@@ -308,3 +383,78 @@ export const HistoryRowSchema = z
     actorName: r.actor_name,
     createdAt: r.created_at,
   }));
+
+/** jsonb from app_person_card (snake_case keys, like everything Postgres sends). */
+const PersonCardRowSchema = z
+  .object({
+    id: z.uuid(),
+    name: z.string(),
+    title: z.string(),
+    photo_version: z.number().int().nullable(),
+  })
+  .transform((r): PersonCard => ({
+    id: r.id,
+    name: r.name,
+    title: r.title,
+    photoVersion: r.photo_version,
+  }));
+
+const ProfileMomentRowSchema = z
+  .object({
+    slot: z.enum(ProfileMomentSlot),
+    id: z.uuid(),
+    kind: z.string(),
+    body: z.string(),
+    created_at: z.iso.datetime(),
+    author: PersonCardRowSchema,
+    kudos_to: PersonCardRowSchema.nullable(),
+    kudos_value: z.string().nullable(),
+    image_count: z.number().int(),
+    like_count: z.number().int(),
+    comment_count: z.number().int(),
+  })
+  .transform((r): ProfileMoment => ({
+    slot: r.slot,
+    id: r.id,
+    kind: r.kind,
+    body: r.body,
+    createdAt: r.created_at,
+    author: r.author,
+    kudosTo: r.kudos_to,
+    kudosValue: r.kudos_value,
+    imageCount: r.image_count,
+    likeCount: r.like_count,
+    commentCount: r.comment_count,
+  }));
+
+export const ProfileOverviewRowSchema = z
+  .object({
+    manager: PersonCardRowSchema.nullable(),
+    reports: z.array(PersonCardRowSchema),
+    report_count: z.number().int(),
+    week: z.array(WeekDaySchema),
+    recent_moments: z.array(ProfileMomentRowSchema),
+  })
+  .transform((r): ProfileOverview => ({
+    manager: r.manager,
+    reports: r.reports,
+    reportCount: r.report_count,
+    week: r.week,
+    recentMoments: r.recent_moments,
+  }));
+
+export const PhotoRowSchema = z.object({
+  storage_key: z.string(),
+  photo_version: z.number().int(),
+});
+
+export const SetPhotoRowSchema = z.object({
+  old_storage_key: z.string().nullable(),
+  photo_version: z.number().int(),
+});
+
+export const ClearPhotoRowSchema = z.object({ old_storage_key: z.string().nullable() });
+
+export const AskMeAboutRowSchema = z.object({ ask_me_about: z.array(z.string()) });
+
+export const IdRowSchema = z.object({ id: z.uuid() });

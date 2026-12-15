@@ -244,7 +244,7 @@ join moments m   on m.body like 'Shipped%';
 insert into employee_profiles (
   employee_id, preferred_name, pronouns, bio, phone, share_phone,
   chat_app, chat_handle, meeting_url, home_city, desk,
-  linkedin_url, github_url, about_md, responsibilities_md, projects_md)
+  linkedin_url, github_url, about_md, responsibilities_md, projects_md, ask_me_about)
 select id, 'Arjun', 'he/him',
   'Building the platform team that ships Lumen every week.',
   '+91 98765 43210', true,
@@ -254,7 +254,7 @@ select id, 'Arjun', 'he/him',
   E'Grew up in **Vizag**, came to Hyderabad for engineering and never left.\n\n'
   || E'Outside work:\n- ☕ Filter coffee, non-negotiable\n- 🏸 Badminton on weekday evenings\n- 🚴 Long rides on quiet weekends',
   E'**I am responsible for:**\n\n- Engineering hiring and growth\n- Platform reliability: on-call, incident reviews\n- Release quality across web and mobile',
-  E'**Now**\n- Onboarding revamp\n- Payments v2\n\n**Before**\n- Search re-architecture (2025)\n- Mobile app launch (2024)'
+  E'**Now**\n- Onboarding revamp\n- Payments v2\n\n**Before**\n- Search re-architecture (2025)\n- Mobile app launch (2024)', array['Postgres performance', 'Design systems', 'Badminton']
 from employees where emp_code = 'LUM002';
 
 -- 17. A small shared skills catalogue, and who knows what.
@@ -274,5 +274,28 @@ from (values
 ) as x(code, skill, level)
 join employees e on e.emp_code = x.code
 join skills k    on lower(k.name) = lower(x.skill);
+
+-- 18. Profile demo: kudos both ways for Arjun, and one approved leave day this week (Thursday)
+insert into moments (author_id, kind, body, kudos_to, kudos_value, created_at)
+select n.id, 'kudos', 'Thanks for pairing on the migration plan, it saved us a week.',
+       a.id, (select key from company_values order by key limit 1), now() - interval '2 days'
+from employees a join users ua on ua.id = a.user_id,
+     employees n join users un on un.id = n.user_id
+where ua.name = 'Arjun Rao' and un.name = 'Neha Gupta';
+
+insert into moments (author_id, kind, body, kudos_to, kudos_value, created_at)
+select a.id, 'kudos', 'Pooja caught the release blocker an hour before cut-off. Huge.',
+       p.id, (select key from company_values order by key desc limit 1), now() - interval '1 day'
+from employees a join users ua on ua.id = a.user_id,
+     employees p join users up on up.id = p.user_id
+where ua.name = 'Arjun Rao' and up.name = 'Pooja Joshi';
+
+insert into leave_requests (employee_id, leave_type_id, start_date, end_date, days, reason,
+                            status, approver_id, decided_at)
+select a.id, (select id from leave_types order by name limit 1), w.d, w.d, 1, 'Personal',
+       'approved', a.manager_id, now()
+from employees a join users u on u.id = a.user_id,
+     lateral (select current_date - extract(isodow from current_date)::int + 4 as d) w
+where u.name = 'Arjun Rao';
 
 commit;

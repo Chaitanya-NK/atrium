@@ -6,6 +6,7 @@ import { Skeleton } from '@kineticui/ui';
 import { XIcon } from '@kineticui/icons';
 import { ProfileHistoryAction } from '../enums/profile.enums';
 import { useProfileHistory } from '../hooks/use-my-profile';
+import type { HistoryEntry } from '../schemas/people.schema';
 import { isProfileColumn, parseSkillChange } from '../utils/profile.utils';
 
 interface ProfileHistoryDialogProps {
@@ -13,6 +14,8 @@ interface ProfileHistoryDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
+
+const bold = (chunks: React.ReactNode) => <span className="font-semibold">{chunks}</span>;
 
 export function ProfileHistoryDialog({
   employeeId,
@@ -32,6 +35,25 @@ export function ProfileHistoryDialog({
       }),
       { type: 'conjunction' },
     );
+
+  /** One line per entry. No default case: a new action must get its own label. */
+  const headline = (entry: HistoryEntry) => {
+    const actor = entry.actorName ?? t('someone');
+    switch (entry.action) {
+      case ProfileHistoryAction.SkillsUpdated:
+        return t.rich('skills', { actor, b: bold });
+      case ProfileHistoryAction.PhotoUpdated:
+        return t.rich('photoUpdated', { actor, b: bold });
+      case ProfileHistoryAction.PhotoRemoved:
+        return t.rich('photoRemoved', { actor, b: bold });
+      case ProfileHistoryAction.ProfileUpdated:
+        return t.rich('updated', {
+          actor,
+          section: entry.section ? t(`sections.${entry.section}`) : '',
+          b: bold,
+        });
+    }
+  };
 
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -58,48 +80,34 @@ export function ProfileHistoryDialog({
               <p className="text-muted text-sm">{t('empty')}</p>
             ) : (
               <ol className="divide-border flex flex-col divide-y">
-                {history.data.map((entry) => {
-                  const actor = entry.actorName ?? t('someone');
-                  const bold = (chunks: React.ReactNode) => (
-                    <span className="font-semibold">{chunks}</span>
-                  );
-                  return (
-                    <li key={entry.id} className="flex flex-col gap-1 py-3 text-sm">
-                      <p>
-                        {entry.action === ProfileHistoryAction.SkillsUpdated
-                          ? t.rich('skills', { actor, b: bold })
-                          : t.rich('updated', {
-                              actor,
-                              section: entry.section ? t(`sections.${entry.section}`) : '',
-                              b: bold,
-                            })}
-                        <span className="text-subtle ml-2 text-xs">
-                          {format.relativeTime(new Date(entry.createdAt), now)}
-                        </span>
+                {history.data.map((entry) => (
+                  <li key={entry.id} className="flex flex-col gap-1 py-3 text-sm">
+                    <p>
+                      {headline(entry)}
+                      <span className="text-subtle ml-2 text-xs">
+                        {format.relativeTime(new Date(entry.createdAt), now)}
+                      </span>
+                    </p>
+                    {entry.fields.length > 0 ? (
+                      <p className="text-muted text-xs">
+                        {format.list(
+                          entry.fields.filter(isProfileColumn).map((field) => t(`fields.${field}`)),
+                          { type: 'conjunction' },
+                        )}
                       </p>
-                      {entry.fields.length > 0 ? (
-                        <p className="text-muted text-xs">
-                          {format.list(
-                            entry.fields
-                              .filter(isProfileColumn)
-                              .map((field) => t(`fields.${field}`)),
-                            { type: 'conjunction' },
-                          )}
-                        </p>
-                      ) : null}
-                      {entry.added.length > 0 ? (
-                        <p className="text-muted text-xs">
-                          {t('added')}: {skillList(entry.added)}
-                        </p>
-                      ) : null}
-                      {entry.removed.length > 0 ? (
-                        <p className="text-muted text-xs">
-                          {t('removed')}: {skillList(entry.removed)}
-                        </p>
-                      ) : null}
-                    </li>
-                  );
-                })}
+                    ) : null}
+                    {entry.added.length > 0 ? (
+                      <p className="text-muted text-xs">
+                        {t('added')}: {skillList(entry.added)}
+                      </p>
+                    ) : null}
+                    {entry.removed.length > 0 ? (
+                      <p className="text-muted text-xs">
+                        {t('removed')}: {skillList(entry.removed)}
+                      </p>
+                    ) : null}
+                  </li>
+                ))}
               </ol>
             )}
           </div>
