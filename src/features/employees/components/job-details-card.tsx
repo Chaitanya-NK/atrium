@@ -3,12 +3,13 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useFormatter, useTranslations } from 'next-intl';
-import { Button, Input, toast } from '@kineticui/ui';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { Button, DatePicker, toast } from '@kineticui/ui';
 import { Form, FormField, FormSubmit } from '@kineticui/ui/form';
 import { PencilIcon } from '@kineticui/icons';
 import {
   DATE_ONLY_TIME_ZONE,
+  fromDateOnly,
   fullYearsBetween,
   parseDateOnly,
   toDateOnly,
@@ -128,6 +129,7 @@ interface JobEditFormProps {
 
 function JobEditForm({ person, options, onDone }: JobEditFormProps) {
   const t = useTranslations('employees');
+  const locale = useLocale();
   const update = useUpdateJob();
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -217,8 +219,15 @@ function JobEditForm({ person, options, onDone }: JobEditFormProps) {
           label={t('admin.fields.birthday')}
           description={t('admin.birthdayHint')}
         >
-          {/* The browser's own date field: typing a birth year beats paging back 30 years. */}
-          {(field) => <Input {...field} type="date" max={toDateOnly(new Date())} />}
+          {(field) => (
+            <DatePicker
+              locale={locale}
+              placeholder={t('admin.birthdayPlaceholder')}
+              value={field.value ? fromDateOnly(field.value) : undefined}
+              onValueChange={(date) => field.onChange(toDateOnly(date))}
+              disabled={(date) => date > new Date()}
+            />
+          )}
         </FormField>
       </div>
       <div className="flex justify-end gap-3">

@@ -870,6 +870,7 @@
       "notSet": "Not set",
       "tenure": "{years, plural, =0 {under a year} one {# yr} other {# yrs}}",
       "birthdayHint": "Others only ever see the day and month.",
+      "birthdayPlaceholder": "Pick a date",
       "empCodeHint": "Must be unused.",
       "exitedNote": "{name} has left, so their job details can't change.",
       "account": {
