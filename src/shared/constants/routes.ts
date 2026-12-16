@@ -15,6 +15,8 @@ export const ROUTES = {
   roles: '/admin/roles',
   employees: '/employees',
   addEmployee: '/employees/new',
+  /** HR's page for one person: job details, account, reports. */
+  employee: (id: string) => `/employees/${id}`,
   person: (id: string) => `/people/${id}`,
   approvals: '/leaves/approvals',
   moment: (id: string) => `/moments/${id}`,

@@ -1,34 +1,18 @@
 'use client';
 
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
-import {
-  Button,
-  Combobox,
-  DatePicker,
-  EmptyState,
-  Input,
-  Select,
-  Skeleton,
-  Switch,
-  toast,
-} from '@kineticui/ui';
+import { useTranslations } from 'next-intl';
+import { Button, EmptyState, Input, Skeleton, Switch, toast } from '@kineticui/ui';
 import { Form, FormField, FormSubmit } from '@kineticui/ui/form';
-import {
-  BriefcaseIcon,
-  CheckIcon,
-  ChevronLeftIcon,
-  ShieldIcon,
-  UserIcon,
-  type IconComponent,
-} from '@kineticui/icons';
+import { BriefcaseIcon, CheckIcon, ChevronLeftIcon, ShieldIcon, UserIcon } from '@kineticui/icons';
 import { cn } from '@kineticui/core';
 import { ROUTES } from '@/shared/constants/routes';
-import { fromDateOnly, toDateOnly } from '@/shared/utils/date.utils';
+import { FormCard } from '../components/form-card';
+import { JobFields } from '../components/job-fields';
 import { NextStepsCard } from '../components/next-steps-card';
 import { EMP_CODE_MAX, EXTRA_ROLES } from '../constants/employees.constants';
 import { EmployeeStage } from '../enums/employees.enums';
@@ -83,7 +67,6 @@ export function AddEmployeeScreen() {
 function AddEmployeeForm({ options }: { options: EmployeeFormOptions }) {
   const t = useTranslations('employees.form');
   const tRoles = useTranslations('access.roles');
-  const locale = useLocale();
   const router = useRouter();
   const create = useCreateEmployee();
   const [failure, setFailure] = useState<string | null>(null);
@@ -121,13 +104,6 @@ function AddEmployeeForm({ options }: { options: EmployeeFormOptions }) {
     },
   });
   const sendInvite = useWatch({ control: form.control, name: 'sendInvite' });
-
-  const managerOptions = options.managers.map((m) => ({
-    value: m.id,
-    label: `${m.name} · ${m.title}`,
-  }));
-  const toSelect = (items: { id: string; name: string }[]) =>
-    items.map((item) => ({ value: item.id, label: item.name }));
 
   async function onSubmit(values: CreateEmployeeInput) {
     setFailure(null);
@@ -170,66 +146,12 @@ function AddEmployeeForm({ options }: { options: EmployeeFormOptions }) {
         </FormCard>
 
         <FormCard icon={BriefcaseIcon} title={t('job')}>
-          <FormField name="title" label={t('jobTitle')} required>
-            {(field) => <Input {...field} autoComplete="off" />}
-          </FormField>
-          <FormField name="departmentId" label={t('department')} required>
-            {(field) => (
-              <Select
-                id={field.id}
-                options={toSelect(options.departments)}
-                value={field.value}
-                onValueChange={field.onChange}
-                placeholder={t('departmentPlaceholder')}
-                invalid={field.invalid}
-              />
-            )}
-          </FormField>
-          <FormField name="locationId" label={t('office')} required>
-            {(field) => (
-              <Select
-                id={field.id}
-                options={toSelect(options.locations)}
-                value={field.value}
-                onValueChange={field.onChange}
-                placeholder={t('officePlaceholder')}
-                invalid={field.invalid}
-              />
-            )}
-          </FormField>
-          <FormField name="managerId" label={t('manager')}>
-            {(field) => (
-              <Combobox
-                aria-label={t('manager')}
-                options={managerOptions}
-                value={field.value}
-                onValueChange={(id) => field.onChange(id)}
-                placeholder={t('managerPlaceholder')}
-                searchPlaceholder={t('searchPeople')}
-                emptyText={t('noPeople')}
-              />
-            )}
-          </FormField>
-          <FormField name="joinDate" label={t('joinDate')} description={t('joinDateHint')} required>
-            {(field) => (
-              <DatePicker
-                locale={locale}
-                placeholder={t('joinDatePlaceholder')}
-                value={field.value ? fromDateOnly(field.value) : undefined}
-                onValueChange={(date) => field.onChange(toDateOnly(date))}
-              />
-            )}
-          </FormField>
-          <FormField name="empCode" label={t('empCode')} description={t('empCodeHint')} required>
-            {(field) => (
-              <Input
-                {...field}
-                className="font-mono uppercase"
-                maxLength={EMP_CODE_MAX}
-                autoComplete="off"
-              />
-            )}
-          </FormField>
+          <JobFields
+            departments={options.departments}
+            locations={options.locations}
+            managers={options.managers}
+            empCodeHint={t('empCodeHint')}
+          />
         </FormCard>
 
         {options.canAssignRoles ? (
@@ -295,24 +217,5 @@ function AddEmployeeForm({ options }: { options: EmployeeFormOptions }) {
 
       <NextStepsCard sendInvite={sendInvite} />
     </div>
-  );
-}
-
-interface FormCardProps {
-  icon: IconComponent;
-  title: string;
-  /** One column instead of two. */
-  wide?: boolean;
-  children: ReactNode;
-}
-
-function FormCard({ icon: Icon, title, wide = false, children }: FormCardProps) {
-  return (
-    <section className="border-border bg-surface flex flex-col gap-4 rounded-2xl border p-5">
-      <h2 className="flex items-center gap-2 text-sm font-semibold">
-        <Icon size={16} className="text-accent" aria-hidden /> {title}
-      </h2>
-      <div className={cn('grid gap-4', wide ? '' : 'sm:grid-cols-2')}>{children}</div>
-    </section>
   );
 }

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { RoleKey } from '@/shared/enums/role-key.enum';
 import {
   EMP_CODE_MAX,
   EMP_CODE_PATTERN,
@@ -54,10 +55,8 @@ export const EmployeeFormOptionsSchema = z.object({
 });
 export type EmployeeFormOptions = z.infer<typeof EmployeeFormOptionsSchema>;
 
-export interface CreateEmployeeMessages {
-  nameRequired: string;
-  nameTooLong: string;
-  emailInvalid: string;
+/** Messages for the job fields Add employee and Edit job share. */
+export interface JobMessages {
   titleRequired: string;
   titleTooLong: string;
   departmentRequired: string;
@@ -67,11 +66,15 @@ export interface CreateEmployeeMessages {
   empCodeInvalid: string;
 }
 
-/** Same rules in the browser (translated messages) and on the server (codes). */
-export function createEmployeeSchema(m: CreateEmployeeMessages) {
-  return z.object({
-    name: z.string().trim().min(1, m.nameRequired).max(EMPLOYEE_NAME_MAX, m.nameTooLong),
-    email: z.string().trim().toLowerCase().pipe(z.email(m.emailInvalid)),
+export interface CreateEmployeeMessages extends JobMessages {
+  nameRequired: string;
+  nameTooLong: string;
+  emailInvalid: string;
+}
+
+/** The job record's fields, with the same rules when adding someone and when editing. */
+function jobFields(m: JobMessages) {
+  return {
     title: z.string().trim().min(1, m.titleRequired).max(EMPLOYEE_TITLE_MAX, m.titleTooLong),
     departmentId: z.uuid(m.departmentRequired),
     locationId: z.uuid(m.locationRequired),
@@ -85,6 +88,15 @@ export function createEmployeeSchema(m: CreateEmployeeMessages) {
       .min(1, m.empCodeRequired)
       .max(EMP_CODE_MAX, m.empCodeInvalid)
       .regex(EMP_CODE_PATTERN, m.empCodeInvalid),
+  };
+}
+
+/** Same rules in the browser (translated messages) and on the server (codes). */
+export function createEmployeeSchema(m: CreateEmployeeMessages) {
+  return z.object({
+    name: z.string().trim().min(1, m.nameRequired).max(EMPLOYEE_NAME_MAX, m.nameTooLong),
+    email: z.string().trim().toLowerCase().pipe(z.email(m.emailInvalid)),
+    ...jobFields(m),
     roles: z.array(z.enum(EXTRA_ROLES)),
     sendInvite: z.boolean(),
   });
@@ -92,11 +104,50 @@ export function createEmployeeSchema(m: CreateEmployeeMessages) {
 export type CreateEmployeeInput = z.input<ReturnType<typeof createEmployeeSchema>>;
 export type CreateEmployeeValues = z.output<ReturnType<typeof createEmployeeSchema>>;
 
+/** HR edits the job record. Birthday is optional ('' = not known). */
+export function updateJobSchema(m: JobMessages & { birthDateInvalid: string }) {
+  return z.object({
+    employeeId: z.uuid(),
+    ...jobFields(m),
+    birthDate: z.iso.date(m.birthDateInvalid).or(z.literal('')),
+  });
+}
+export type UpdateJobInput = z.input<ReturnType<typeof updateJobSchema>>;
+export type UpdateJobValues = z.output<ReturnType<typeof updateJobSchema>>;
+
 /** How the invite went, for the message after saving. */
 export type InviteOutcome = 'sent' | 'not_sent' | 'email_failed';
 
 export const SendInviteSchema = z.object({ employeeId: z.uuid() });
 export type SendInviteInput = z.infer<typeof SendInviteSchema>;
+
+const DirectReportSchema = z.object({ id: z.uuid(), name: z.string() });
+
+export const EmployeeDetailSchema = z.object({
+  employeeId: z.uuid(),
+  name: z.string(),
+  email: z.string(),
+  stage: z.enum(EmployeeStage),
+  title: z.string(),
+  departmentId: z.uuid(),
+  department: z.string(),
+  locationId: z.uuid(),
+  location: z.string(),
+  managerId: z.uuid().nullable(),
+  managerName: z.string().nullable(),
+  managerTitle: z.string().nullable(),
+  joinDate: z.iso.date(),
+  empCode: z.string(),
+  birthDate: z.iso.date().nullable(),
+  hasPassword: z.boolean(),
+  hasGoogle: z.boolean(),
+  lastLoginAt: z.iso.datetime().nullable(),
+  roles: z.array(z.enum(RoleKey)),
+  directReports: z.array(DirectReportSchema),
+});
+export type EmployeeDetail = z.infer<typeof EmployeeDetailSchema>;
+
+export const EmployeeIdParamsSchema = z.object({ id: z.uuid() });
 
 // ---- What the database returns ----
 
@@ -156,3 +207,51 @@ export const CreatedEmployeeRowSchema = z.object({
   employee_id: z.uuid(),
   invite_expires_at: z.date().nullable(),
 });
+
+export const EmployeeDetailRowSchema = z
+  .object({
+    employee_id: z.uuid(),
+    name: z.string(),
+    email: z.string(),
+    stage: z.enum(EmployeeStage),
+    title: z.string(),
+    department_id: z.uuid(),
+    department: z.string(),
+    location_id: z.uuid(),
+    location: z.string(),
+    manager_id: z.uuid().nullable(),
+    manager_name: z.string().nullable(),
+    manager_title: z.string().nullable(),
+    join_date: z.iso.date(),
+    emp_code: z.string(),
+    birth_date: z.iso.date().nullable(),
+    has_password: z.boolean(),
+    has_google: z.boolean(),
+    last_login_at: z.date().nullable(),
+    roles: z.array(z.enum(RoleKey)),
+    direct_reports: z.array(DirectReportSchema),
+  })
+  .transform((r): EmployeeDetail => ({
+    employeeId: r.employee_id,
+    name: r.name,
+    email: r.email,
+    stage: r.stage,
+    title: r.title,
+    departmentId: r.department_id,
+    department: r.department,
+    locationId: r.location_id,
+    location: r.location,
+    managerId: r.manager_id,
+    managerName: r.manager_name,
+    managerTitle: r.manager_title,
+    joinDate: r.join_date,
+    empCode: r.emp_code,
+    birthDate: r.birth_date,
+    hasPassword: r.has_password,
+    hasGoogle: r.has_google,
+    lastLoginAt: isoOrNull(r.last_login_at),
+    roles: r.roles,
+    directReports: r.direct_reports,
+  }));
+
+export const UpdatedJobRowSchema = z.object({ changed: z.number().int() });

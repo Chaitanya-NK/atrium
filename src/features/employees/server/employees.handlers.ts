@@ -1,6 +1,6 @@
 import 'server-only';
 import { createHandler } from '@/server/http/handler';
-import { EmployeeListQuerySchema } from '../schemas/employees.schema';
+import { EmployeeIdParamsSchema, EmployeeListQuerySchema } from '../schemas/employees.schema';
 import { employeesRepository } from './employees.repository';
 
 export const listEmployeesHandler = createHandler({
@@ -10,4 +10,9 @@ export const listEmployeesHandler = createHandler({
 
 export const getFormOptionsHandler = createHandler({
   run: ({ session }) => employeesRepository.formOptions(session.userId),
+});
+
+export const getEmployeeHandler = createHandler({
+  params: EmployeeIdParamsSchema,
+  run: ({ session, params }) => employeesRepository.get(session.userId, params.id),
 });

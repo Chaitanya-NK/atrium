@@ -38,12 +38,26 @@ export const CREATE_EMPLOYEE_RULES = [
 ] as const;
 export type CreateEmployeeRule = (typeof CREATE_EMPLOYEE_RULES)[number];
 
+export const UPDATE_JOB_RULES = [
+  'not_found',
+  'employee_exited',
+  'emp_code_taken',
+  'department_not_found',
+  'location_not_found',
+  'manager_self',
+  'manager_not_active',
+  'manager_cycle',
+  'birth_date_invalid',
+] as const;
+export type UpdateJobRule = (typeof UPDATE_JOB_RULES)[number];
+
 export const SEND_INVITE_RULES = ['not_found', 'already_joined'] as const;
 export type SendInviteRule = (typeof SEND_INVITE_RULES)[number];
 
 export const EMPLOYEE_ENDPOINTS = {
   list: '/api/v1/employees',
   formOptions: '/api/v1/employees/form-options',
+  detail: (id: string) => `/api/v1/employees/${id}`,
 } as const;
 
 export interface EmployeeListFilters {
@@ -57,4 +71,5 @@ export const employeeKeys = {
   all: ['employees'] as const,
   list: (filters: EmployeeListFilters) => [...employeeKeys.all, 'list', filters] as const,
   formOptions: () => [...employeeKeys.all, 'form-options'] as const,
+  detail: (id: string) => [...employeeKeys.all, 'detail', id] as const,
 };

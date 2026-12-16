@@ -1,6 +1,10 @@
 import { httpClient } from '@/shared/lib/http-client';
 import { EMPLOYEE_ENDPOINTS, type EmployeeListFilters } from '../constants/employees.constants';
-import { EmployeeFormOptionsSchema, EmployeeListSchema } from '../schemas/employees.schema';
+import {
+  EmployeeDetailSchema,
+  EmployeeFormOptionsSchema,
+  EmployeeListSchema,
+} from '../schemas/employees.schema';
 
 export const employeesApi = {
   list: ({ stage, search, departmentId, locationId }: EmployeeListFilters) =>
@@ -10,4 +14,5 @@ export const employeesApi = {
       EmployeeListSchema,
     ),
   formOptions: () => httpClient.get(EMPLOYEE_ENDPOINTS.formOptions, {}, EmployeeFormOptionsSchema),
+  get: (id: string) => httpClient.get(EMPLOYEE_ENDPOINTS.detail(id), {}, EmployeeDetailSchema),
 };

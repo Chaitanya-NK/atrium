@@ -4,14 +4,18 @@ import { callFn } from '@/server/db/call';
 import { INVITE_TTL_DAYS } from '@/shared/constants/auth.constants';
 import {
   CreatedEmployeeRowSchema,
+  EmployeeDetailRowSchema,
   EmployeeRowSchema,
   FormOptionsRowSchema,
   StageCountRowSchema,
+  UpdatedJobRowSchema,
   type CreateEmployeeValues,
+  type EmployeeDetail,
   type EmployeeFormOptions,
   type EmployeeList,
   type EmployeeListQuery,
   type InviteOutcome,
+  type UpdateJobValues,
 } from '../schemas/employees.schema';
 import { countsByStage } from '../utils/employees.utils';
 
@@ -70,6 +74,33 @@ export const employeesRepository = {
     const details = await inviteDetailsByHash(link.hash);
     const emailed = details ? await emailInvite(details, link.token) : false;
     return { employeeId: row.employee_id, invite: emailed ? 'sent' : 'email_failed' };
+  },
+
+  /** null when there's nobody with that id: the route answers 404. */
+  async get(actorId: string, employeeId: string): Promise<EmployeeDetail | null> {
+    const [row] = await callFn('hr_get_employee', [actorId, employeeId], EmployeeDetailRowSchema);
+    return row ?? null;
+  },
+
+  /** Saves the job details. Returns how many fields really changed (0: nothing to save). */
+  async updateJob(actorId: string, input: UpdateJobValues): Promise<{ changed: number }> {
+    const [row] = await callFn(
+      'hr_update_job',
+      [
+        actorId,
+        input.employeeId,
+        input.title,
+        input.departmentId,
+        input.locationId,
+        input.managerId || null,
+        input.joinDate,
+        input.empCode,
+        input.birthDate || null,
+      ],
+      UpdatedJobRowSchema,
+    );
+    if (!row) throw new Error('hr_update_job returned no row');
+    return row;
   },
 
   sendInvite(actorId: string, employeeId: string): Promise<{ emailed: boolean }> {

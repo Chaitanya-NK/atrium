@@ -3,8 +3,16 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { employeesApi } from '../api/employees.api';
 import { employeeKeys, type EmployeeListFilters } from '../constants/employees.constants';
-import type { CreateEmployeeInput, SendInviteInput } from '../schemas/employees.schema';
-import { createEmployeeAction, sendInviteAction } from '../server/employees.actions';
+import type {
+  CreateEmployeeInput,
+  SendInviteInput,
+  UpdateJobInput,
+} from '../schemas/employees.schema';
+import {
+  createEmployeeAction,
+  sendInviteAction,
+  updateJobAction,
+} from '../server/employees.actions';
 
 export function useEmployees(filters: EmployeeListFilters) {
   return useQuery({
@@ -33,6 +41,21 @@ export function useSendInvite() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: SendInviteInput) => sendInviteAction(input),
+    onSuccess: (result) => {
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: employeeKeys.all });
+    },
+  });
+}
+
+export function useEmployee(id: string) {
+  return useQuery({ queryKey: employeeKeys.detail(id), queryFn: () => employeesApi.get(id) });
+}
+
+/** Refreshes everything employee-shaped after a save: the list shows titles and managers too. */
+export function useUpdateJob() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: UpdateJobInput) => updateJobAction(input),
     onSuccess: (result) => {
       if (result.ok) void queryClient.invalidateQueries({ queryKey: employeeKeys.all });
     },

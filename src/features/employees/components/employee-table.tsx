@@ -94,7 +94,7 @@ export function EmployeeTable({ stage, rows, now, sendingId, onSendInvite }: Emp
             <tr key={person.employeeId} className="border-border border-t">
               <td className="px-5 py-3">
                 <Link
-                  href={ROUTES.person(person.employeeId)}
+                  href={ROUTES.employee(person.employeeId)}
                   className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
                 >
                   <PersonAvatar

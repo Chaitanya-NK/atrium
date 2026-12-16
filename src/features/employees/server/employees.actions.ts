@@ -1,15 +1,20 @@
 'use server';
 
 import { createAction } from '@/server/actions/action';
-import { CREATE_EMPLOYEE_RULES, SEND_INVITE_RULES } from '../constants/employees.constants';
-import { createEmployeeSchema, SendInviteSchema } from '../schemas/employees.schema';
+import {
+  CREATE_EMPLOYEE_RULES,
+  SEND_INVITE_RULES,
+  UPDATE_JOB_RULES,
+} from '../constants/employees.constants';
+import {
+  createEmployeeSchema,
+  SendInviteSchema,
+  updateJobSchema,
+} from '../schemas/employees.schema';
 import { employeesRepository } from './employees.repository';
 
 // The browser shows translated messages; here only the rules matter.
-const serverSchema = createEmployeeSchema({
-  nameRequired: 'nameRequired',
-  nameTooLong: 'nameTooLong',
-  emailInvalid: 'emailInvalid',
+const JOB_CODES = {
   titleRequired: 'titleRequired',
   titleTooLong: 'titleTooLong',
   departmentRequired: 'departmentRequired',
@@ -17,6 +22,13 @@ const serverSchema = createEmployeeSchema({
   joinDateRequired: 'joinDateRequired',
   empCodeRequired: 'empCodeRequired',
   empCodeInvalid: 'empCodeInvalid',
+};
+
+const serverSchema = createEmployeeSchema({
+  ...JOB_CODES,
+  nameRequired: 'nameRequired',
+  nameTooLong: 'nameTooLong',
+  emailInvalid: 'emailInvalid',
 });
 
 export const createEmployeeAction = createAction({
@@ -29,4 +41,10 @@ export const sendInviteAction = createAction({
   input: SendInviteSchema,
   rules: SEND_INVITE_RULES,
   run: ({ session, input }) => employeesRepository.sendInvite(session.userId, input.employeeId),
+});
+
+export const updateJobAction = createAction({
+  input: updateJobSchema({ ...JOB_CODES, birthDateInvalid: 'birthDateInvalid' }),
+  rules: UPDATE_JOB_RULES,
+  run: ({ session, input }) => employeesRepository.updateJob(session.userId, input),
 });

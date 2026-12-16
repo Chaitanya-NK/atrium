@@ -751,7 +751,7 @@
     },
     "noMatches": "Nobody matches those filters.",
     "footnotes": {
-      "active": "Click a person to open their profile.",
+      "active": "Click a person to see and change their job details.",
       "invited": "Invites work for {days} days. Sending a new one switches the old link off.",
       "leaving": "They work as normal until their last day.",
       "exited": "Nothing is deleted: their posts, leave history and audit trail stay."
@@ -840,6 +840,68 @@
         "unknown_role": "One of those roles doesn't exist.",
         "roles_not_allowed": "Only admins can give roles beyond Employee.",
         "forbidden": "You can't add people.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "invalid_input": "Check the form and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "admin": {
+      "back": "Employees",
+      "viewProfile": "View profile",
+      "jobDetails": "Job details",
+      "edit": "Edit",
+      "cancel": "Cancel",
+      "save": "Save changes",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "savedToast": "{name}'s job details are saved.",
+      "noChanges": "Nothing changed.",
+      "fields": {
+        "title": "Title",
+        "department": "Department",
+        "office": "Office",
+        "manager": "Manager",
+        "joinDate": "Join date",
+        "empCode": "Employee ID",
+        "birthday": "Birthday",
+        "employment": "Employment"
+      },
+      "noManager": "No manager",
+      "notSet": "Not set",
+      "tenure": "{years, plural, =0 {under a year} one {# yr} other {# yrs}}",
+      "birthdayHint": "Others only ever see the day and month.",
+      "empCodeHint": "Must be unused.",
+      "exitedNote": "{name} has left, so their job details can't change.",
+      "account": {
+        "title": "Account",
+        "signIn": "Sign-in",
+        "password": "Password",
+        "google": "Google",
+        "notSetUp": "Not set up yet",
+        "lastSignedIn": "Last signed in",
+        "never": "Never",
+        "email": "Email",
+        "roles": "Roles",
+        "rolesLink": "Roles & access"
+      },
+      "reports": {
+        "title": "Direct reports",
+        "none": "Nobody reports to {name}."
+      },
+      "notFoundTitle": "We couldn't find that person",
+      "notFoundBody": "The link may be wrong. Go back to Employees and pick them from the list.",
+      "errors": {
+        "birthDateInvalid": "Enter a valid date.",
+        "not_found": "We couldn't find that person. Reload the page.",
+        "employee_exited": "They've left, so their job details can't change.",
+        "emp_code_taken": "This employee ID is taken.",
+        "department_not_found": "That department no longer exists. Reload the page.",
+        "location_not_found": "That office no longer exists. Reload the page.",
+        "manager_self": "Someone can't be their own manager.",
+        "manager_not_active": "That manager can't take reports: they haven't joined yet, or they're leaving.",
+        "manager_cycle": "{manager} reports to {name}, so {name} can't report to {manager}.",
+        "birth_date_invalid": "Enter a real birthday, in the past.",
+        "forbidden": "You can't change job details.",
         "unauthenticated": "Your session ended. Sign in again.",
         "invalid_input": "Check the form and try again.",
         "server_error": "Something went wrong. Try again."

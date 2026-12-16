@@ -1,0 +1,94 @@
+'use client';
+
+import Link from 'next/link';
+import { useTranslations } from 'next-intl';
+import { Button, EmptyState, Skeleton } from '@kineticui/ui';
+import { BriefcaseIcon, ChevronLeftIcon, UserIcon } from '@kineticui/icons';
+import { PersonAvatar } from '@/features/people';
+import { ApiError } from '@/shared/lib/api-error';
+import { ROUTES } from '@/shared/constants/routes';
+import { AccountCard } from '../components/account-card';
+import { DirectReportsCard } from '../components/direct-reports-card';
+import { JobDetailsCard } from '../components/job-details-card';
+import { StageBadge } from '../components/stage-badge';
+import { EmployeeStage } from '../enums/employees.enums';
+import { useEmployee, useEmployeeFormOptions } from '../hooks/use-employees';
+
+/** HR's page for one person: job details to read and change, their account, and their reports. */
+export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
+  const t = useTranslations('employees');
+  const person = useEmployee(employeeId);
+  const options = useEmployeeFormOptions();
+  const now = new Date();
+
+  const back = (
+    <Link
+      href={ROUTES.employees}
+      className="text-muted hover:text-foreground flex w-fit items-center gap-1 text-sm"
+    >
+      <ChevronLeftIcon size={15} aria-hidden /> {t('admin.back')}
+    </Link>
+  );
+
+  if (person.isPending || options.isPending) {
+    return (
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
+        {back}
+        <Skeleton className="h-16 w-96 rounded-xl" />
+        <Skeleton className="h-[420px] rounded-2xl" />
+      </div>
+    );
+  }
+
+  if (person.isError || options.isError) {
+    const missing = person.error instanceof ApiError && person.error.code === 'not_found';
+    return (
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
+        {back}
+        <EmptyState
+          icon={<BriefcaseIcon />}
+          title={missing ? t('admin.notFoundTitle') : t('errorTitle')}
+          description={missing ? t('admin.notFoundBody') : t('errorDescription')}
+        />
+      </div>
+    );
+  }
+
+  const p = person.data;
+  return (
+    <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
+      {back}
+      <header className="flex flex-wrap items-center gap-4">
+        <PersonAvatar
+          id={p.employeeId}
+          name={p.name}
+          size="lg"
+          photoVersion={p.stage === EmployeeStage.Invited ? null : undefined}
+        />
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-3">
+            <h1 className="font-display text-3xl font-semibold tracking-tight">{p.name}</h1>
+            <StageBadge stage={p.stage} />
+          </div>
+          <p className="text-muted mt-1 text-sm">
+            {p.title} · {p.department} · {p.location} ·{' '}
+            <span className="font-mono text-xs">{p.empCode}</span>
+          </p>
+        </div>
+        <Button variant="outline" asChild>
+          <Link href={ROUTES.person(p.employeeId)}>
+            <UserIcon size={16} aria-hidden /> {t('admin.viewProfile')}
+          </Link>
+        </Button>
+      </header>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+        <JobDetailsCard person={p} options={options.data} now={now} />
+        <aside className="flex flex-col gap-5">
+          <AccountCard person={p} now={now} />
+          <DirectReportsCard person={p} />
+        </aside>
+      </div>
+    </div>
+  );
+}
