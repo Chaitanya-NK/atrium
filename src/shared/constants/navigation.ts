@@ -8,6 +8,7 @@ export type NavKey =
   | 'moments'
   | 'profile'
   | 'leaves'
+  | 'teamCalendar'
   | 'holidays'
   | 'approvals'
   | 'employees'
@@ -29,6 +30,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'moments', href: ROUTES.moments, section: 'workspace', roles: [] },
   { key: 'profile', href: ROUTES.editProfile, section: 'me', roles: [] },
   { key: 'leaves', href: ROUTES.leaves, section: 'me', roles: [] },
+  { key: 'teamCalendar', href: ROUTES.teamCalendar, section: 'me', roles: [] },
   { key: 'holidays', href: ROUTES.holidays, section: 'me', roles: [] },
   {
     key: 'approvals',

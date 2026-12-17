@@ -1,7 +1,7 @@
 import 'server-only';
 import { callFn } from '@/server/db/call';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
-import { todayIn } from '@/shared/utils/date.utils';
+import { monthRange, todayIn } from '@/shared/utils/date.utils';
 import { UPCOMING_HOLIDAYS_LIMIT } from '../constants/leave.constants';
 import {
   type ApplyLeaveInput,
@@ -16,10 +16,40 @@ import {
   DecideLeaveInput,
   DecideResultSchema,
 } from '../schemas/leave.schema';
+import {
+  CalendarHolidayRowSchema,
+  DepartmentRowSchema,
+  TeamMemberRowSchema,
+  type TeamCalendar,
+  type TeamCalendarQuery,
+} from '../schemas/team-calendar.schema';
 
 const MYSELF = null;
 
 export const leaveRepository = {
+  /** Who's off this month: the viewer's team (or a department), their holidays, and filters. */
+  async getTeamCalendar(actorId: string, query: TeamCalendarQuery): Promise<TeamCalendar> {
+    const { from, to } = monthRange(query.month);
+    const [members, entries, departments] = await Promise.all([
+      callFn(
+        'leave_team_calendar',
+        [actorId, from, to, query.departmentId ?? null],
+        TeamMemberRowSchema,
+      ),
+      callFn('holiday_list_calendar', [actorId, from, to], CalendarHolidayRowSchema),
+      callFn('leave_calendar_departments', [actorId], DepartmentRowSchema),
+    ]);
+    return {
+      month: query.month,
+      members,
+      // The same function also lists the viewer's own leave: only holidays belong here.
+      holidays: entries
+        .filter((e) => e.kind === 'holiday')
+        .map((e) => ({ date: e.start_date, name: e.title })),
+      departments,
+    };
+  },
+
   async getOverview(actorId: string, year: number): Promise<LeaveOverview> {
     const [balances, requests, holidays, types] = await Promise.all([
       callFn('leave_get_balances', [actorId, MYSELF, year], BalanceRowSchema),

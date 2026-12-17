@@ -130,6 +130,7 @@
     "people": "People",
     "moments": "Moments",
     "leaves": "Leaves",
+    "teamCalendar": "Team calendar",
     "holidays": "Holidays",
     "approvals": "Approvals",
     "employees": "Employees",
@@ -1015,5 +1016,51 @@
       "reportsMoved": "{names} now report to {manager}",
       "reportsMovedNobody": "{names} now have no manager"
     }
+  },
+  "teamCalendar": {
+    "title": "Team calendar",
+    "subtitleTeam": "Who's off on your team: your manager, teammates and the people who report to you.",
+    "subtitleDepartment": "Everyone in {department}.",
+    "show": "Show",
+    "myTeam": "My team",
+    "previous": "Previous month",
+    "next": "Next month",
+    "today": "Today",
+    "stats": {
+      "outToday": "Out today",
+      "outTodayValue": "{count, plural, =0 {Nobody} one {# person} other {# people}}",
+      "pendingToday": "+ {count} pending",
+      "notThisMonth": "Not this month",
+      "peak": "Busiest day",
+      "peakValue": "{date} · {count} out",
+      "peakNone": "Nobody's off",
+      "pending": "Pending requests",
+      "holidays": "Holidays",
+      "holidaysNone": "None this month"
+    },
+    "relations": {
+      "me": "You",
+      "manager": "Your manager",
+      "teammate": "Teammate",
+      "report": "Reports to you",
+      "member": ""
+    },
+    "statuses": {
+      "approved": "approved",
+      "pending": "pending"
+    },
+    "cell": "{date}: {type}, {status}",
+    "holidayCell": "{date}: {name}",
+    "legend": {
+      "pending": "Pending",
+      "holiday": "Holiday",
+      "today": "Today"
+    },
+    "person": "Person",
+    "summary": "{type}, {from} to {to}, {status}",
+    "nothingOff": "No leave this month",
+    "empty": "Nobody is on this calendar yet.",
+    "errorTitle": "Couldn't load the calendar",
+    "errorDescription": "Refresh the page to try again."
   }
 }

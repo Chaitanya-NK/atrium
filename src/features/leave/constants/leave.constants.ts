@@ -7,13 +7,21 @@ export const LEAVE_YEAR_MAX = 2100;
 export const LEAVE_ENDPOINTS = {
   overview: '/api/v1/leaves/overview',
   approvals: '/api/v1/leaves/approvals',
+  teamCalendar: '/api/v1/leaves/team-calendar',
 } as const;
 
 export const leaveKeys = {
   all: ['leave'] as const,
   overview: (year: number) => [...leaveKeys.all, 'overview', year] as const,
   approvals: () => [...leaveKeys.all, 'approvals'] as const,
+  teamCalendar: (month: string, departmentId: string) =>
+    [...leaveKeys.all, 'team-calendar', month, departmentId] as const,
 };
+
+/** The team calendar's colours that aren't a leave type's own. */
+export const TEAM_CALENDAR_COLORS = {
+  holiday: '#c6f432',
+} as const;
 
 /** Kinetic colour tokens for each request status. */
 export const LEAVE_STATUS_STYLES: Record<LeaveRequestStatus, string> = {

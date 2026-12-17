@@ -97,3 +97,20 @@ export function formatDateOnlyLong(value: string): string {
     timeZone: DATE_ONLY_TIME_ZONE,
   }).format(parseDateOnly(value));
 }
+
+/** 'YYYY-MM' */
+export const MONTH_PATTERN = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** A 'YYYY-MM' month as its first and last day ('YYYY-MM-DD') and how many days it has. */
+export function monthRange(month: string): { from: string; to: string; days: number } {
+  const [year, mon] = month.split('-').map(Number) as [number, number];
+  const days = new Date(Date.UTC(year, mon, 0)).getUTCDate();
+  return { from: `${month}-01`, to: `${month}-${String(days).padStart(2, '0')}`, days };
+}
+
+/** The month before or after a 'YYYY-MM' month, by delta months. */
+export function shiftMonth(month: string, delta: number): string {
+  const [year, mon] = month.split('-').map(Number) as [number, number];
+  const d = new Date(Date.UTC(year, mon - 1 + delta, 1));
+  return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+}

@@ -169,7 +169,8 @@ select e.id, lt.id, current_date - 1, current_date + 2, 4, 'Personal', 'approved
 from employees e, leave_types lt
 where e.emp_code = 'LUM011' and lt.code = 'sick';
 
--- 11. Balances for 2026 and 2027: the full yearly quota, minus approved days.
+-- 11. Balances for 2026: the full yearly quota, minus approved days. From 2027 the daily
+-- leave job credits them (npm run jobs:leave-accrual), monthly, with earned carried over.
 insert into leave_balances (employee_id, leave_type_id, year, accrued, used)
 select e.id, lt.id, y.year, lt.yearly_quota,
        coalesce((
@@ -179,7 +180,7 @@ select e.id, lt.id, y.year, lt.yearly_quota,
        ), 0)
 from employees e
 cross join leave_types lt
-cross join (values (2026), (2027)) as y(year)
+cross join (values (2026)) as y(year)
 where e.emp_code like 'LUM%';
 
 -- 12. Moments: posts, a kudos and an announcement, with topics, tags and likes.

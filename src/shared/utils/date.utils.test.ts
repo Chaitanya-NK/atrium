@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import {
   addDaysToDateOnly,
   formatDateOnlyLong,
+  monthRange,
+  shiftMonth,
   formatDateTimeLong,
   currentYearIn,
   fromDateOnly,
@@ -89,5 +91,19 @@ describe('formatDateTimeLong', () => {
 describe('formatDateOnlyLong', () => {
   it('shows the day itself, never shifted by a time zone', () => {
     expect(formatDateOnlyLong('2027-01-05')).toBe('Tue, 5 Jan 2027');
+  });
+});
+
+describe('monthRange', () => {
+  it('knows how long each month is, leap years too', () => {
+    expect(monthRange('2026-12')).toEqual({ from: '2026-12-01', to: '2026-12-31', days: 31 });
+    expect(monthRange('2028-02')).toEqual({ from: '2028-02-01', to: '2028-02-29', days: 29 });
+  });
+});
+
+describe('shiftMonth', () => {
+  it('moves across year ends both ways', () => {
+    expect(shiftMonth('2026-12', 1)).toBe('2027-01');
+    expect(shiftMonth('2027-01', -1)).toBe('2026-12');
   });
 });
