@@ -16,3 +16,8 @@ export const getEmployeeHandler = createHandler({
   params: EmployeeIdParamsSchema,
   run: ({ session, params }) => employeesRepository.get(session.userId, params.id),
 });
+
+export const getEmployeeHistoryHandler = createHandler({
+  params: EmployeeIdParamsSchema,
+  run: ({ session, params }) => employeesRepository.history(session.userId, params.id),
+});

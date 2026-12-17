@@ -8,7 +8,12 @@ import {
   EXIT_NOTE_MAX,
   EXTRA_ROLES,
 } from '../constants/employees.constants';
-import { EmployeeStage, ExitReason } from '../enums/employees.enums';
+import {
+  EmployeeHistoryAction,
+  EmployeeStage,
+  ExitReason,
+  HistoryField,
+} from '../enums/employees.enums';
 
 // ---- What the app uses ----
 
@@ -298,3 +303,78 @@ export const EmployeeDetailRowSchema = z
 export const UpdatedJobRowSchema = z.object({ changed: z.number().int() });
 
 export const OffboardedRowSchema = z.object({ exited: z.boolean() });
+
+// ---- History ----
+
+const HistoryChangeSchema = z.object({
+  field: z.enum(HistoryField),
+  from: z.string().nullable(),
+  to: z.string().nullable(),
+});
+export type HistoryChange = z.infer<typeof HistoryChangeSchema>;
+
+export const EmployeeHistoryEntrySchema = z.object({
+  id: z.string(),
+  action: z.enum(EmployeeHistoryAction),
+  /** The person who made the change, for their avatar. Null: the system (the daily exit job). */
+  actorId: z.uuid().nullable(),
+  actorName: z.string().nullable(),
+  createdAt: z.iso.datetime(),
+  changes: z.array(HistoryChangeSchema),
+  rolesAdded: z.array(z.enum(RoleKey)),
+  rolesRemoved: z.array(z.enum(RoleKey)),
+  invited: z.boolean(),
+  method: z.enum(['password', 'google']).nullable(),
+  lastWorkingDay: z.iso.date().nullable(),
+  reportsMoved: z.array(z.string()),
+  reportsTo: z.string().nullable(),
+});
+export type EmployeeHistoryEntry = z.infer<typeof EmployeeHistoryEntrySchema>;
+
+export const EmployeeHistorySchema = z.object({
+  total: z.number().int(),
+  entries: z.array(EmployeeHistoryEntrySchema),
+});
+export type EmployeeHistory = z.infer<typeof EmployeeHistorySchema>;
+
+/** Every action's details, in one shape: each action fills in the parts it has. */
+const HistoryDetailsSchema = z.object({
+  changes: z.array(HistoryChangeSchema).default([]),
+  added: z.array(z.enum(RoleKey)).default([]),
+  removed: z.array(z.enum(RoleKey)).default([]),
+  invited: z.boolean().default(false),
+  method: z.enum(['password', 'google']).nullable().default(null),
+  last_working_day: z.iso.date().nullable().default(null),
+  reports_moved: z.array(z.string()).default([]),
+  reports_to: z.string().nullable().default(null),
+});
+
+export const EmployeeHistoryRowSchema = z
+  .object({
+    // bigints arrive as strings from postgres.js.
+    id: z.coerce.string(),
+    action: z.enum(EmployeeHistoryAction),
+    actor_employee_id: z.uuid().nullable(),
+    actor_name: z.string().nullable(),
+    created_at: z.date(),
+    details: HistoryDetailsSchema,
+    total: z.coerce.number().int(),
+  })
+  .transform((r) => ({
+    total: r.total,
+    entry: {
+      id: r.id,
+      action: r.action,
+      actorId: r.actor_employee_id,
+      actorName: r.actor_name,
+      createdAt: r.created_at.toISOString(),
+      changes: r.details.changes,
+      rolesAdded: r.details.added,
+      rolesRemoved: r.details.removed,
+      invited: r.details.invited,
+      method: r.details.method,
+      lastWorkingDay: r.details.last_working_day,
+      reportsMoved: r.details.reports_moved,
+      reportsTo: r.details.reports_to,
+    } satisfies EmployeeHistoryEntry,
+  }));

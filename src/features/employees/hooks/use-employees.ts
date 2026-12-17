@@ -85,3 +85,11 @@ export function useCancelOffboarding() {
     },
   });
 }
+
+/** Refreshed with everything else after any save: every save adds a history entry. */
+export function useEmployeeHistory(id: string) {
+  return useQuery({
+    queryKey: employeeKeys.history(id),
+    queryFn: () => employeesApi.history(id),
+  });
+}

@@ -82,6 +82,7 @@ export const EMPLOYEE_ENDPOINTS = {
   list: '/api/v1/employees',
   formOptions: '/api/v1/employees/form-options',
   detail: (id: string) => `/api/v1/employees/${id}`,
+  history: (id: string) => `/api/v1/employees/${id}/history`,
 } as const;
 
 export interface EmployeeListFilters {
@@ -96,4 +97,5 @@ export const employeeKeys = {
   list: (filters: EmployeeListFilters) => [...employeeKeys.all, 'list', filters] as const,
   formOptions: () => [...employeeKeys.all, 'form-options'] as const,
   detail: (id: string) => [...employeeKeys.all, 'detail', id] as const,
+  history: (id: string) => [...employeeKeys.all, 'history', id] as const,
 };

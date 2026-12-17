@@ -3,25 +3,35 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Button, EmptyState, Skeleton } from '@kineticui/ui';
+import {
+  Button,
+  EmptyState,
+  Skeleton,
+  Tabs,
+  TabsContent,
+  TabsList,
+  TabsTrigger,
+} from '@kineticui/ui';
 import { BriefcaseIcon, ChevronLeftIcon, LogOutIcon, UserIcon } from '@kineticui/icons';
 import { PersonAvatar } from '@/features/people';
 import { ApiError } from '@/shared/lib/api-error';
 import { ROUTES } from '@/shared/constants/routes';
 import { AccountCard } from '../components/account-card';
 import { DirectReportsCard } from '../components/direct-reports-card';
+import { EmployeeHistoryCard } from '../components/employee-history';
 import { ExitBanner } from '../components/exit-banner';
 import { JobDetailsCard } from '../components/job-details-card';
 import { OffboardDialog } from '../components/offboard-dialog';
 import { StageBadge } from '../components/stage-badge';
 import { EmployeeStage } from '../enums/employees.enums';
-import { useEmployee, useEmployeeFormOptions } from '../hooks/use-employees';
+import { useEmployee, useEmployeeFormOptions, useEmployeeHistory } from '../hooks/use-employees';
 
 /** HR's page for one person: job details to read and change, their account, and their reports. */
 export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
   const t = useTranslations('employees');
   const person = useEmployee(employeeId);
   const options = useEmployeeFormOptions();
+  const history = useEmployeeHistory(employeeId);
   const [offboarding, setOffboarding] = useState(false);
   const now = new Date();
 
@@ -108,13 +118,29 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
         onOpenChange={setOffboarding}
       />
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
-        <JobDetailsCard person={p} options={options.data} now={now} />
-        <aside className="flex flex-col gap-5">
-          <AccountCard person={p} now={now} />
-          <DirectReportsCard person={p} />
-        </aside>
-      </div>
+      <Tabs defaultValue="job" variant="pill" className="flex flex-col gap-5">
+        <TabsList className="w-fit">
+          <TabsTrigger value="job">{t('history.jobTab')}</TabsTrigger>
+          <TabsTrigger value="history" className="whitespace-nowrap">
+            {t('history.historyTab')}
+            <span className="bg-surface-raised text-subtle ml-2 rounded-full px-1.5 text-[11px] tabular-nums">
+              {history.data?.total ?? '·'}
+            </span>
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="job">
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
+            <JobDetailsCard person={p} options={options.data} now={now} />
+            <aside className="flex flex-col gap-5">
+              <AccountCard person={p} now={now} />
+              <DirectReportsCard person={p} />
+            </aside>
+          </div>
+        </TabsContent>
+        <TabsContent value="history">
+          <EmployeeHistoryCard name={p.name} history={history.data} pending={history.isPending} />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

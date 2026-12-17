@@ -975,6 +975,45 @@
         "invalid_input": "Check the form and try again.",
         "server_error": "Something went wrong. Try again."
       }
+    },
+    "history": {
+      "jobTab": "Job details",
+      "historyTab": "History",
+      "title": "Change history",
+      "intro": "Every HR change, with the value before and after. Profile edits {name} makes themselves are on their profile.",
+      "system": "Atrium",
+      "empty": "No changes yet.",
+      "limited": "Showing the latest {shown} of {total} changes.",
+      "headlines": {
+        "created": "<b>{actor}</b> added {name}",
+        "createdInvited": "<b>{actor}</b> added {name} and sent an invite",
+        "inviteSent": "<b>{actor}</b> sent a new invite",
+        "jobUpdated": "<b>{actor}</b> changed job details",
+        "offboardingScheduled": "<b>{actor}</b> scheduled {name}'s offboarding",
+        "offboardingChanged": "<b>{actor}</b> changed {name}'s offboarding",
+        "offboardingCancelled": "<b>{actor}</b> cancelled the offboarding for {date}",
+        "exited": "<b>{name}</b> left at the end of {date}",
+        "rolesChanged": "<b>{actor}</b> changed roles",
+        "acceptedPassword": "<b>{name}</b> set up their account with a password",
+        "acceptedGoogle": "<b>{name}</b> set up their account with Google"
+      },
+      "fields": {
+        "title": "Title",
+        "department": "Department",
+        "location": "Office",
+        "manager": "Manager",
+        "join_date": "Join date",
+        "emp_code": "Employee ID",
+        "birth_date": "Birthday",
+        "last_working_day": "Last day",
+        "exit_reason": "Reason",
+        "reports_to": "Team goes to"
+      },
+      "none": "none",
+      "rolesAdded": "Added",
+      "rolesRemoved": "Removed",
+      "reportsMoved": "{names} now report to {manager}",
+      "reportsMovedNobody": "{names} now have no manager"
     }
   }
 }

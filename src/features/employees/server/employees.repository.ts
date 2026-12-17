@@ -7,6 +7,7 @@ import { todayIn } from '@/shared/utils/date.utils';
 import {
   CreatedEmployeeRowSchema,
   EmployeeDetailRowSchema,
+  EmployeeHistoryRowSchema,
   EmployeeRowSchema,
   FormOptionsRowSchema,
   OffboardedRowSchema,
@@ -14,6 +15,7 @@ import {
   UpdatedJobRowSchema,
   type CreateEmployeeValues,
   type EmployeeDetail,
+  type EmployeeHistory,
   type EmployeeFormOptions,
   type EmployeeList,
   type EmployeeListQuery,
@@ -84,6 +86,15 @@ export const employeesRepository = {
   async get(actorId: string, employeeId: string): Promise<EmployeeDetail | null> {
     const [row] = await callFn('hr_get_employee', [actorId, employeeId], EmployeeDetailRowSchema);
     return row ?? null;
+  },
+
+  async history(actorId: string, employeeId: string): Promise<EmployeeHistory> {
+    const rows = await callFn(
+      'hr_list_employee_history',
+      [actorId, employeeId],
+      EmployeeHistoryRowSchema,
+    );
+    return { total: rows[0]?.total ?? 0, entries: rows.map((row) => row.entry) };
   },
 
   /** Saves the job details. Returns how many fields really changed (0: nothing to save). */

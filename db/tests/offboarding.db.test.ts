@@ -79,9 +79,12 @@ describe('offboarding', () => {
         state: await stateOf(tx, kavya),
         inPickers: await tx`select id from people_list_options(${hr}) where id = ${kavya}`,
       };
-      const onTheDay = await tx`select employee_id from job_run_offboarding('2026-12-31')`;
-      const dayAfter = await tx`select employee_id from job_run_offboarding('2027-01-01')`;
-      const again = await tx`select employee_id from job_run_offboarding('2027-01-02')`;
+      // Only Kavya matters here: anyone else already leaving in a local database may be due too.
+      const run = (day: string) => tx<{ employee_id: string }[]>`
+        select employee_id from job_run_offboarding(${day}) where employee_id = ${kavya}`;
+      const onTheDay = await run('2026-12-31');
+      const dayAfter = await run('2027-01-01');
+      const again = await run('2027-01-02');
 
       return {
         scheduled,
