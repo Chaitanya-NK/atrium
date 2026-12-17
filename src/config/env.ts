@@ -13,6 +13,10 @@ const EnvSchema = z.object({
   ATRIUM_AWS_PROFILE: z.string().min(1).optional(),
   ATRIUM_AWS_CONFIG_FILE: z.string().min(1).optional(),
   ATRIUM_S3_BUCKET: z.string().min(1),
+  /** Prod only: the IAM role the Vercel deployment assumes (Terraform output app_role_arn). */
+  ATRIUM_AWS_ROLE_ARN: z.string().startsWith('arn:aws:iam::').optional(),
+  /** Prod only: Vercel sends it with every cron call, so nobody else can start the jobs. */
+  CRON_SECRET: z.string().min(32).optional(),
   /** Where secrets come from. 'env' exists only for CI tests against a throwaway database. */
   ATRIUM_SECRET_SOURCE: z.enum(['aws', 'env']).default('aws'),
   /** Public address of the app, for links in emails. No trailing slash. */
@@ -30,6 +34,8 @@ export const env = EnvSchema.parse({
   ATRIUM_AWS_PROFILE: process.env.ATRIUM_AWS_PROFILE,
   ATRIUM_AWS_CONFIG_FILE: process.env.ATRIUM_AWS_CONFIG_FILE,
   ATRIUM_S3_BUCKET: process.env.ATRIUM_S3_BUCKET,
+  ATRIUM_AWS_ROLE_ARN: process.env.ATRIUM_AWS_ROLE_ARN,
+  CRON_SECRET: process.env.CRON_SECRET,
   ATRIUM_SECRET_SOURCE: process.env.ATRIUM_SECRET_SOURCE,
   ATRIUM_APP_URL: process.env.ATRIUM_APP_URL,
   ATRIUM_EMAIL_REPLY_TO: process.env.ATRIUM_EMAIL_REPLY_TO,
