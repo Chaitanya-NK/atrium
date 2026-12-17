@@ -1,5 +1,5 @@
 import { RoleKey } from '@/shared/enums/role-key.enum';
-import { EmployeeStage } from '../enums/employees.enums';
+import { EmployeeStage, ExitReason } from '../enums/employees.enums';
 
 /** Who may open these pages. The database is the real guard (permission employee.manage). */
 export const EMPLOYEE_MANAGE_ROLES = [RoleKey.Hr, RoleKey.Admin] as const;
@@ -50,6 +50,30 @@ export const UPDATE_JOB_RULES = [
   'birth_date_invalid',
 ] as const;
 export type UpdateJobRule = (typeof UPDATE_JOB_RULES)[number];
+
+export const EXIT_REASONS = [
+  ExitReason.Resigned,
+  ExitReason.EndOfContract,
+  ExitReason.LetGo,
+  ExitReason.Other,
+] as const;
+
+/** HR's private note on an exit. Same limit as the database's check. */
+export const EXIT_NOTE_MAX = 1000;
+
+export const OFFBOARD_RULES = [
+  'not_found',
+  'employee_exited',
+  'cannot_offboard_self',
+  'last_day_before_join',
+  'note_too_long',
+  'reports_need_manager',
+  'manager_not_active',
+  'reports_to_in_team',
+] as const;
+export type OffboardRule = (typeof OFFBOARD_RULES)[number];
+
+export const CANCEL_OFFBOARDING_RULES = ['not_found', 'not_leaving'] as const;
 
 export const SEND_INVITE_RULES = ['not_found', 'already_joined'] as const;
 export type SendInviteRule = (typeof SEND_INVITE_RULES)[number];

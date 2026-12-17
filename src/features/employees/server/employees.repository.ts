@@ -1,12 +1,15 @@
 import 'server-only';
 import { emailInvite, inviteDetailsByHash, newInviteToken, sendInvite } from '@/server/auth/invite';
-import { callFn } from '@/server/db/call';
+import { callFn, execFn } from '@/server/db/call';
+import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { INVITE_TTL_DAYS } from '@/shared/constants/auth.constants';
+import { todayIn } from '@/shared/utils/date.utils';
 import {
   CreatedEmployeeRowSchema,
   EmployeeDetailRowSchema,
   EmployeeRowSchema,
   FormOptionsRowSchema,
+  OffboardedRowSchema,
   StageCountRowSchema,
   UpdatedJobRowSchema,
   type CreateEmployeeValues,
@@ -15,6 +18,7 @@ import {
   type EmployeeList,
   type EmployeeListQuery,
   type InviteOutcome,
+  type OffboardValues,
   type UpdateJobValues,
 } from '../schemas/employees.schema';
 import { countsByStage } from '../utils/employees.utils';
@@ -101,6 +105,32 @@ export const employeesRepository = {
     );
     if (!row) throw new Error('hr_update_job returned no row');
     return row;
+  },
+
+  /**
+   * Schedules (or changes) an exit. exited: true when the last day had already passed, so the
+   * exit happened at once.
+   */
+  async offboard(actorId: string, input: OffboardValues): Promise<{ exited: boolean }> {
+    const [row] = await callFn(
+      'hr_schedule_offboarding',
+      [
+        actorId,
+        input.employeeId,
+        input.lastDay,
+        input.reason,
+        input.reportsTo || null,
+        input.note || null,
+        todayIn(APP_TIME_ZONE),
+      ],
+      OffboardedRowSchema,
+    );
+    if (!row) throw new Error('hr_schedule_offboarding returned no row');
+    return row;
+  },
+
+  cancelOffboarding(actorId: string, employeeId: string): Promise<void> {
+    return execFn('hr_cancel_offboarding', [actorId, employeeId]);
   },
 
   sendInvite(actorId: string, employeeId: string): Promise<{ emailed: boolean }> {

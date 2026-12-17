@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { ROUTES } from '@/shared/constants/routes';
+import { EmployeeStage } from '../enums/employees.enums';
 import type { EmployeeDetail } from '../schemas/employees.schema';
 
 /** How this person signs in. Read-only here: roles change on Roles & access. */
@@ -14,7 +15,15 @@ export function AccountCard({ person, now }: { person: EmployeeDetail; now: Date
     ...(person.hasGoogle ? [t('google')] : []),
   ];
   const rows = [
-    { label: t('signIn'), value: methods.length ? methods.join(' · ') : t('notSetUp') },
+    {
+      label: t('signIn'),
+      value:
+        person.stage === EmployeeStage.Exited
+          ? t('switchedOff')
+          : methods.length
+            ? methods.join(' · ')
+            : t('notSetUp'),
+    },
     {
       label: t('lastSignedIn'),
       value: person.lastLoginAt

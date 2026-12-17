@@ -21,7 +21,12 @@ returns table (
   has_google       boolean,
   last_login_at    timestamptz,
   roles            text[],
-  direct_reports   jsonb
+  direct_reports   jsonb,
+  last_working_day text,
+  exit_reason      text,
+  exit_note        text,
+  exit_reports_to  uuid,
+  exit_reports_to_name text
 )
 language plpgsql
 stable
@@ -43,7 +48,10 @@ begin
                where ur.user_id = u.id order by r.key),
          coalesce((select jsonb_agg(jsonb_build_object('id', re.id, 'name', ru.name) order by ru.name)
                    from employees re join users ru on ru.id = re.user_id
-                   where re.manager_id = e.id and re.status <> 'exited'), '[]'::jsonb)
+                   where re.manager_id = e.id and re.status <> 'exited'), '[]'::jsonb),
+         e.last_working_day::text, e.exit_reason::text, e.exit_note, e.exit_reports_to,
+         (select xu.name from employees x join users xu on xu.id = x.user_id
+          where x.id = e.exit_reports_to)
   from employees e
   join users u          on u.id = e.user_id
   join departments d    on d.id = e.department_id

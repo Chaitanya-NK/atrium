@@ -53,6 +53,7 @@ returns table (
   manager_name      text,
   emp_code          text,
   join_date         text,
+  last_working_day  text,
   invite_sent_at    timestamptz,
   invite_expires_at timestamptz
 )
@@ -69,7 +70,7 @@ begin
 
   return query
   select e.id, u.name, u.email, e.title, d.name, l.name, mu.name, e.emp_code, e.join_date::text,
-         inv.created_at, inv.expires_at
+         e.last_working_day::text, inv.created_at, inv.expires_at
   from employees e
   join users u        on u.id = e.user_id
   join departments d  on d.id = e.department_id
@@ -91,8 +92,12 @@ begin
          or u.name     ilike '%' || v_search || '%'
          or u.email    ilike '%' || v_search || '%'
          or e.emp_code ilike '%' || v_search || '%')
-  -- People still to join are listed by start date; everyone else by name.
-  order by case when p_stage = 'invited' then e.join_date end, u.name
+  -- People still to join by start date, leavers by last day (soonest first, latest exit first
+  -- once gone); everyone else by name.
+  order by case when p_stage = 'invited' then e.join_date end,
+           case when p_stage = 'leaving' then e.last_working_day end,
+           case when p_stage = 'exited' then e.last_working_day end desc,
+           u.name
   limit 500;
 end;
 $$;

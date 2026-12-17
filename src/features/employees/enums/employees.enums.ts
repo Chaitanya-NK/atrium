@@ -6,6 +6,14 @@ export enum EmployeeStage {
   Exited = 'exited',
 }
 
+/** Why someone left. Must match the exit_reason type in SQL. */
+export enum ExitReason {
+  Resigned = 'resigned',
+  EndOfContract = 'end_of_contract',
+  LetGo = 'let_go',
+  Other = 'other',
+}
+
 /** Where an invited person's link stands. */
 export enum InviteState {
   /** Sent and still usable. */

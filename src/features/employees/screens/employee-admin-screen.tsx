@@ -1,15 +1,18 @@
 'use client';
 
+import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { Button, EmptyState, Skeleton } from '@kineticui/ui';
-import { BriefcaseIcon, ChevronLeftIcon, UserIcon } from '@kineticui/icons';
+import { BriefcaseIcon, ChevronLeftIcon, LogOutIcon, UserIcon } from '@kineticui/icons';
 import { PersonAvatar } from '@/features/people';
 import { ApiError } from '@/shared/lib/api-error';
 import { ROUTES } from '@/shared/constants/routes';
 import { AccountCard } from '../components/account-card';
 import { DirectReportsCard } from '../components/direct-reports-card';
+import { ExitBanner } from '../components/exit-banner';
 import { JobDetailsCard } from '../components/job-details-card';
+import { OffboardDialog } from '../components/offboard-dialog';
 import { StageBadge } from '../components/stage-badge';
 import { EmployeeStage } from '../enums/employees.enums';
 import { useEmployee, useEmployeeFormOptions } from '../hooks/use-employees';
@@ -19,6 +22,7 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
   const t = useTranslations('employees');
   const person = useEmployee(employeeId);
   const options = useEmployeeFormOptions();
+  const [offboarding, setOffboarding] = useState(false);
   const now = new Date();
 
   const back = (
@@ -55,6 +59,7 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
   }
 
   const p = person.data;
+  const canOffboard = p.stage === EmployeeStage.Active || p.stage === EmployeeStage.Invited;
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
       {back}
@@ -75,12 +80,33 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
             <span className="font-mono text-xs">{p.empCode}</span>
           </p>
         </div>
-        <Button variant="outline" asChild>
-          <Link href={ROUTES.person(p.employeeId)}>
-            <UserIcon size={16} aria-hidden /> {t('admin.viewProfile')}
-          </Link>
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" asChild>
+            <Link href={ROUTES.person(p.employeeId)}>
+              <UserIcon size={16} aria-hidden /> {t('admin.viewProfile')}
+            </Link>
+          </Button>
+          {canOffboard ? (
+            <Button
+              variant="outline"
+              className="border-danger/50 text-danger hover:bg-danger-soft"
+              onClick={() => setOffboarding(true)}
+            >
+              <LogOutIcon size={16} aria-hidden /> {t('offboard.button')}
+            </Button>
+          ) : null}
+        </div>
       </header>
+
+      <ExitBanner person={p} onChange={() => setOffboarding(true)} />
+      {/* Keyed by the scheduled day, so reopening after a change starts from the saved values. */}
+      <OffboardDialog
+        key={`${p.lastWorkingDay}-${p.exitReportsTo}`}
+        person={p}
+        managers={options.data.managers}
+        open={offboarding}
+        onOpenChange={setOffboarding}
+      />
 
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_320px]">
         <JobDetailsCard person={p} options={options.data} now={now} />

@@ -2,12 +2,16 @@
 
 import { createAction } from '@/server/actions/action';
 import {
+  CANCEL_OFFBOARDING_RULES,
   CREATE_EMPLOYEE_RULES,
+  OFFBOARD_RULES,
   SEND_INVITE_RULES,
   UPDATE_JOB_RULES,
 } from '../constants/employees.constants';
 import {
+  CancelOffboardingSchema,
   createEmployeeSchema,
+  offboardSchema,
   SendInviteSchema,
   updateJobSchema,
 } from '../schemas/employees.schema';
@@ -47,4 +51,17 @@ export const updateJobAction = createAction({
   input: updateJobSchema({ ...JOB_CODES, birthDateInvalid: 'birthDateInvalid' }),
   rules: UPDATE_JOB_RULES,
   run: ({ session, input }) => employeesRepository.updateJob(session.userId, input),
+});
+
+export const offboardAction = createAction({
+  input: offboardSchema({ lastDayRequired: 'lastDayRequired', noteTooLong: 'noteTooLong' }),
+  rules: OFFBOARD_RULES,
+  run: ({ session, input }) => employeesRepository.offboard(session.userId, input),
+});
+
+export const cancelOffboardingAction = createAction({
+  input: CancelOffboardingSchema,
+  rules: CANCEL_OFFBOARDING_RULES,
+  run: ({ session, input }) =>
+    employeesRepository.cancelOffboarding(session.userId, input.employeeId),
 });

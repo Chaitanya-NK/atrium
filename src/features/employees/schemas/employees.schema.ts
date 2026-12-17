@@ -5,9 +5,10 @@ import {
   EMP_CODE_PATTERN,
   EMPLOYEE_NAME_MAX,
   EMPLOYEE_TITLE_MAX,
+  EXIT_NOTE_MAX,
   EXTRA_ROLES,
 } from '../constants/employees.constants';
-import { EmployeeStage } from '../enums/employees.enums';
+import { EmployeeStage, ExitReason } from '../enums/employees.enums';
 
 // ---- What the app uses ----
 
@@ -21,6 +22,7 @@ export const EmployeeSchema = z.object({
   managerName: z.string().nullable(),
   empCode: z.string(),
   joinDate: z.iso.date(),
+  lastWorkingDay: z.iso.date().nullable(),
   inviteSentAt: z.iso.datetime().nullable(),
   inviteExpiresAt: z.iso.datetime().nullable(),
 });
@@ -115,6 +117,27 @@ export function updateJobSchema(m: JobMessages & { birthDateInvalid: string }) {
 export type UpdateJobInput = z.input<ReturnType<typeof updateJobSchema>>;
 export type UpdateJobValues = z.output<ReturnType<typeof updateJobSchema>>;
 
+export interface OffboardMessages {
+  lastDayRequired: string;
+  noteTooLong: string;
+}
+
+/** HR schedules (or changes) an exit. reportsTo '' = nobody reports to them. */
+export function offboardSchema(m: OffboardMessages) {
+  return z.object({
+    employeeId: z.uuid(),
+    lastDay: z.iso.date(m.lastDayRequired),
+    reason: z.enum(ExitReason),
+    reportsTo: z.uuid().or(z.literal('')),
+    note: z.string().trim().max(EXIT_NOTE_MAX, m.noteTooLong),
+  });
+}
+export type OffboardInput = z.input<ReturnType<typeof offboardSchema>>;
+export type OffboardValues = z.output<ReturnType<typeof offboardSchema>>;
+
+export const CancelOffboardingSchema = z.object({ employeeId: z.uuid() });
+export type CancelOffboardingInput = z.infer<typeof CancelOffboardingSchema>;
+
 /** How the invite went, for the message after saving. */
 export type InviteOutcome = 'sent' | 'not_sent' | 'email_failed';
 
@@ -144,6 +167,12 @@ export const EmployeeDetailSchema = z.object({
   lastLoginAt: z.iso.datetime().nullable(),
   roles: z.array(z.enum(RoleKey)),
   directReports: z.array(DirectReportSchema),
+  lastWorkingDay: z.iso.date().nullable(),
+  exitReason: z.enum(ExitReason).nullable(),
+  /** HR only: never on the profile. */
+  exitNote: z.string().nullable(),
+  exitReportsTo: z.uuid().nullable(),
+  exitReportsToName: z.string().nullable(),
 });
 export type EmployeeDetail = z.infer<typeof EmployeeDetailSchema>;
 
@@ -164,6 +193,7 @@ export const EmployeeRowSchema = z
     manager_name: z.string().nullable(),
     emp_code: z.string(),
     join_date: z.iso.date(),
+    last_working_day: z.iso.date().nullable(),
     invite_sent_at: z.date().nullable(),
     invite_expires_at: z.date().nullable(),
   })
@@ -177,6 +207,7 @@ export const EmployeeRowSchema = z
     managerName: r.manager_name,
     empCode: r.emp_code,
     joinDate: r.join_date,
+    lastWorkingDay: r.last_working_day,
     inviteSentAt: isoOrNull(r.invite_sent_at),
     inviteExpiresAt: isoOrNull(r.invite_expires_at),
   }));
@@ -230,6 +261,11 @@ export const EmployeeDetailRowSchema = z
     last_login_at: z.date().nullable(),
     roles: z.array(z.enum(RoleKey)),
     direct_reports: z.array(DirectReportSchema),
+    last_working_day: z.iso.date().nullable(),
+    exit_reason: z.enum(ExitReason).nullable(),
+    exit_note: z.string().nullable(),
+    exit_reports_to: z.uuid().nullable(),
+    exit_reports_to_name: z.string().nullable(),
   })
   .transform((r): EmployeeDetail => ({
     employeeId: r.employee_id,
@@ -252,6 +288,13 @@ export const EmployeeDetailRowSchema = z
     lastLoginAt: isoOrNull(r.last_login_at),
     roles: r.roles,
     directReports: r.direct_reports,
+    lastWorkingDay: r.last_working_day,
+    exitReason: r.exit_reason,
+    exitNote: r.exit_note,
+    exitReportsTo: r.exit_reports_to,
+    exitReportsToName: r.exit_reports_to_name,
   }));
 
 export const UpdatedJobRowSchema = z.object({ changed: z.number().int() });
+
+export const OffboardedRowSchema = z.object({ exited: z.boolean() });

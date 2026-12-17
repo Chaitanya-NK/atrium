@@ -37,7 +37,8 @@ begin
   if v_kind = 'kudos' then
     if p_kudos_to is null or p_kudos_to = v_me
        or not exists (select 1 from employees
-                      where id = p_kudos_to and status = 'active' and archived_at is null) then
+                      where id = p_kudos_to and status in ('active', 'notice_period')
+                        and archived_at is null) then
       raise exception 'invalid_kudos_recipient' using errcode = 'AT422';
     end if;
     if not exists (select 1 from company_values where key = p_kudos_value) then
@@ -62,7 +63,8 @@ begin
     raise exception 'too_many_tags' using errcode = 'AT422';
   end if;
   if (select count(*) from employees
-      where id = any(v_tags) and id <> v_me and status = 'active' and archived_at is null)
+      where id = any(v_tags) and id <> v_me and status in ('active', 'notice_period')
+        and archived_at is null)
      <> cardinality(v_tags) then
     raise exception 'invalid_tag' using errcode = 'AT422';
   end if;

@@ -4,12 +4,16 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { employeesApi } from '../api/employees.api';
 import { employeeKeys, type EmployeeListFilters } from '../constants/employees.constants';
 import type {
+  CancelOffboardingInput,
   CreateEmployeeInput,
+  OffboardInput,
   SendInviteInput,
   UpdateJobInput,
 } from '../schemas/employees.schema';
 import {
+  cancelOffboardingAction,
   createEmployeeAction,
+  offboardAction,
   sendInviteAction,
   updateJobAction,
 } from '../server/employees.actions';
@@ -56,6 +60,26 @@ export function useUpdateJob() {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (input: UpdateJobInput) => updateJobAction(input),
+    onSuccess: (result) => {
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: employeeKeys.all });
+    },
+  });
+}
+
+export function useOffboard() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: OffboardInput) => offboardAction(input),
+    onSuccess: (result) => {
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: employeeKeys.all });
+    },
+  });
+}
+
+export function useCancelOffboarding() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: CancelOffboardingInput) => cancelOffboardingAction(input),
     onSuccess: (result) => {
       if (result.ok) void queryClient.invalidateQueries({ queryKey: employeeKeys.all });
     },

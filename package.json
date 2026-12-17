@@ -26,6 +26,7 @@
     "test": "vitest run --project unit",
     "test:db": "vitest run --project db",
     "jobs:cleanup-uploads": "tsx --conditions=react-server --env-file=.env.local scripts/cleanup-uploads.ts",
+    "jobs:offboarding": "tsx --conditions=react-server --env-file=.env.local scripts/offboarding.ts",
     "email:dev": "email dev --dir src/emails --port 3001",
     "email:test": "tsx --tsconfig scripts/tsconfig.json --env-file=.env.local scripts/send-test-email.tsx"
   },

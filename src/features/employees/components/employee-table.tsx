@@ -25,6 +25,14 @@ const INVITE_BADGE: Record<InviteState, BadgeVariant> = {
   [InviteState.NotSent]: 'neutral',
 };
 
+/** Which date each tab shows: start for invites, last day for leavers. */
+const DATE_COLUMN = {
+  [EmployeeStage.Active]: 'joined',
+  [EmployeeStage.Invited]: 'starts',
+  [EmployeeStage.Leaving]: 'lastDay',
+  [EmployeeStage.Exited]: 'lastDay',
+} as const;
+
 interface EmployeeTableProps {
   stage: EmployeeStage;
   rows: Employee[];
@@ -83,9 +91,7 @@ export function EmployeeTable({ stage, rows, now, sendingId, onSendInvite }: Emp
             <th className="px-3 py-3 font-medium">{t('columns.job')}</th>
             <th className="px-3 py-3 font-medium">{t('columns.manager')}</th>
             <th className="px-3 py-3 font-medium">{t('columns.id')}</th>
-            <th className="px-3 py-3 font-medium">
-              {invited ? t('columns.starts') : t('columns.joined')}
-            </th>
+            <th className="px-3 py-3 font-medium">{t(`columns.${DATE_COLUMN[stage]}`)}</th>
             <th className="px-5 py-3 font-medium">{t('columns.status')}</th>
           </tr>
         </thead>
@@ -118,7 +124,13 @@ export function EmployeeTable({ stage, rows, now, sendingId, onSendInvite }: Emp
               </td>
               <td className="text-muted px-3 py-3">{person.managerName ?? '—'}</td>
               <td className="text-muted px-3 py-3 font-mono text-xs">{person.empCode}</td>
-              <td className="text-muted px-3 py-3 whitespace-nowrap">{day(person.joinDate)}</td>
+              <td className="text-muted px-3 py-3 whitespace-nowrap">
+                {day(
+                  DATE_COLUMN[stage] === 'lastDay'
+                    ? (person.lastWorkingDay ?? person.joinDate)
+                    : person.joinDate,
+                )}
+              </td>
               <td className="px-5 py-3">{status(person)}</td>
             </tr>
           ))}
