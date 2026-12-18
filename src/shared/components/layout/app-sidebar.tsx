@@ -16,6 +16,8 @@ import {
   type IconComponent,
   CheckCircleIcon,
   UserIcon,
+  TreeIcon,
+  UserCheckIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -24,10 +26,12 @@ import { AtriumMark } from './atrium-mark';
 const NAV_ICONS: Record<NavKey, IconComponent> = {
   home: HomeIcon,
   people: UsersIcon,
+  orgChart: TreeIcon,
   moments: SparkleIcon,
   leaves: CalendarIcon,
   holidays: CalendarDaysIcon,
   roles: ShieldIcon,
+  myTeam: UserCheckIcon,
   approvals: CheckCircleIcon,
   employees: BriefcaseIcon,
   teamCalendar: CalendarCheckIcon,

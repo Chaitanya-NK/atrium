@@ -64,7 +64,14 @@ export function OrgSnippetCard({ person, overview }: OrgSnippetCardProps) {
   const { manager, reports, reportCount } = overview;
 
   return (
-    <ProfileSectionCard title={t('title', { name: firstName(person.name) })}>
+    <ProfileSectionCard
+      title={t('title', { name: firstName(person.name) })}
+      action={
+        <Link href={ROUTES.orgChartAt(person.id)} className="text-accent text-xs hover:underline">
+          {t('openChart')}
+        </Link>
+      }
+    >
       <div className="flex flex-col">
         {manager ? (
           <>

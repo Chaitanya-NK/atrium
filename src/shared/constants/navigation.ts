@@ -5,11 +5,13 @@ export type NavSection = 'workspace' | 'me' | 'manage' | 'admin';
 export type NavKey =
   | 'home'
   | 'people'
+  | 'orgChart'
   | 'moments'
   | 'profile'
   | 'leaves'
   | 'teamCalendar'
   | 'holidays'
+  | 'myTeam'
   | 'approvals'
   | 'employees'
   | 'roles';
@@ -27,11 +29,13 @@ export const NAV_SECTIONS: readonly NavSection[] = ['workspace', 'me', 'manage',
 export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'home', href: ROUTES.dashboard, section: 'workspace', roles: [] },
   { key: 'people', href: ROUTES.people, section: 'workspace', roles: [] },
+  { key: 'orgChart', href: ROUTES.orgChart, section: 'workspace', roles: [] },
   { key: 'moments', href: ROUTES.moments, section: 'workspace', roles: [] },
   { key: 'profile', href: ROUTES.editProfile, section: 'me', roles: [] },
   { key: 'leaves', href: ROUTES.leaves, section: 'me', roles: [] },
   { key: 'teamCalendar', href: ROUTES.teamCalendar, section: 'me', roles: [] },
   { key: 'holidays', href: ROUTES.holidays, section: 'me', roles: [] },
+  { key: 'myTeam', href: ROUTES.myTeam, section: 'manage', roles: [RoleKey.Manager] },
   {
     key: 'approvals',
     href: ROUTES.approvals,

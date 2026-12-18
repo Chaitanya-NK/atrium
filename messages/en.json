@@ -128,6 +128,7 @@
     "sections": { "workspace": "Workspace", "me": "Me", "manage": "Manage", "admin": "Admin" },
     "home": "Home",
     "people": "People",
+    "orgChart": "Org chart",
     "moments": "Moments",
     "leaves": "Leaves",
     "teamCalendar": "Team calendar",
@@ -135,7 +136,8 @@
     "approvals": "Approvals",
     "employees": "Employees",
     "roles": "Roles & access",
-    "profile": "My profile"
+    "profile": "My profile",
+    "myTeam": "My team"
   },
   "auth": {
     "signOut": "Sign out"
@@ -258,7 +260,8 @@
       "title": "Where {name} sits",
       "manager": "{title} · manager",
       "top": "Top of the organisation",
-      "reports": "{count, plural, one {# direct report} other {# direct reports}}"
+      "reports": "{count, plural, one {# direct report} other {# direct reports}}",
+      "openChart": "Open in org chart"
     },
     "week": {
       "title": "This week",
@@ -1062,5 +1065,72 @@
     "empty": "Nobody is on this calendar yet.",
     "errorTitle": "Couldn't load the calendar",
     "errorDescription": "Refresh the page to try again."
+  },
+  "org": {
+    "today": {
+      "working": "In",
+      "leave": "On leave",
+      "leaveUntil": "On leave till {date}",
+      "holiday": "Holiday · {name}"
+    },
+    "chart": {
+      "title": "Org chart",
+      "subtitle": "Who reports to whom. Click a person to open their reports.",
+      "find": "Find a person",
+      "findPlaceholder": "Search by name or title",
+      "noMatch": "Nobody by that name",
+      "top": "Top of the organisation",
+      "levelCaption": "{name}'s {count, plural, one {# direct report} other {# direct reports}}",
+      "reports": "{count, plural, one {# report} other {# reports}}",
+      "noReports": "No reports",
+      "you": "You",
+      "selected": "{name}'s details",
+      "onNotice": "On notice",
+      "manager": "Manager",
+      "reportsLabel": "Reports",
+      "reportsValue": "{direct} direct · {total} in all",
+      "none": "None",
+      "today": "Today",
+      "viewProfile": "View profile",
+      "footnote": "Built from each person's manager, so it changes as soon as HR edits a job. People who have left or haven't started yet aren't on it.",
+      "emptyTitle": "Nobody here yet",
+      "emptyDescription": "The chart fills in as HR adds people and their managers.",
+      "errorTitle": "Couldn't load the org chart",
+      "errorDescription": "Refresh the page to try again."
+    },
+    "myTeam": {
+      "title": "My team",
+      "subtitle": "The people who report to you, and how today looks for them.",
+      "scopeLabel": "Who to show",
+      "scope": {
+        "direct": "Direct reports",
+        "everyone": "Everyone under me"
+      },
+      "columns": {
+        "person": "Person",
+        "manager": "Reports to",
+        "today": "Today",
+        "leaveLeft": "Leave left this year",
+        "nextLeave": "Next leave"
+      },
+      "you": "You",
+      "onNotice": "On notice",
+      "pending": "Pending",
+      "balancesHidden": "Only their own manager and HR see this",
+      "noBalances": "None yet",
+      "stats": {
+        "outToday": "Out today",
+        "everyoneIn": "Everyone is in",
+        "approvals": "Waiting for your approval",
+        "openApprovals": "Open approvals →",
+        "awaySoon": "Leave in the next {days} days",
+        "nobodyAway": "Nobody has leave booked"
+      },
+      "footnote": "{count, plural, one {# person} other {# people}}. Leave left counts pending requests as taken; a dash means only their own manager and HR can see it.",
+      "emptyTitle": "Nobody reports to you yet",
+      "emptyDescription": "When HR sets you as someone's manager, they show up here.",
+      "errorTitle": "Couldn't load your team",
+      "errorDescription": "Refresh the page to try again."
+    }
   }
 }
