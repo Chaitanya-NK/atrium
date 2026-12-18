@@ -11,6 +11,8 @@ const person = (n: number, manager: number | null): OrgPerson => ({
   department: 'Engineering',
   location: 'Hyderabad',
   managerId: manager === null ? null : id(manager),
+  teamId: null,
+  teamName: null,
   photoVersion: null,
   onNotice: false,
   today: { status: TodayStatus.Working, label: null, until: null },

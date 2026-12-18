@@ -12,6 +12,8 @@ const member = (n: number, today: TodayStatus, nextStart: string | null): TeamMe
   managerName: null,
   depth: 1,
   onNotice: false,
+  teamId: null,
+  teamName: null,
   today: { status: today, label: null, until: today === TodayStatus.Leave ? '2026-12-21' : null },
   balances: null,
   nextLeave: nextStart

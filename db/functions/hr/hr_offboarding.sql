@@ -37,7 +37,9 @@ begin
   update employees r set manager_id = v_heir, updated_at = now()
   where r.manager_id = v_emp.id and r.status <> 'exited';
 
-  update employees e set status = 'exited', archived_at = now(), updated_at = now()
+  -- Out of their team, too; a team they led has no lead now.
+  update teams t set lead_id = null, updated_at = now() where t.lead_id = v_emp.id;
+  update employees e set status = 'exited', archived_at = now(), team_id = null, updated_at = now()
   where e.id = v_emp.id;
 
   update users u set status = 'disabled' where u.id = v_emp.user_id;

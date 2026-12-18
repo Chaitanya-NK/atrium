@@ -37,6 +37,8 @@ returns table (
   department    text,
   location      text,
   manager_id    uuid,
+  team_id       uuid,
+  team_name     text,
   photo_version int,
   on_notice     boolean,
   today         text,
@@ -53,7 +55,7 @@ begin
   perform app_require_actor(p_actor_id);
 
   return query
-  select e.id, u.name, e.title, d.name, l.name, e.manager_id,
+  select e.id, u.name, e.title, d.name, l.name, e.manager_id, tm.id, tm.name,
          case when p.photo_upload_id is not null then p.photo_version end,
          e.status = 'notice_period',
          t.status, t.label, t.until_date
@@ -61,6 +63,7 @@ begin
   join users u        on u.id = e.user_id
   join departments d  on d.id = e.department_id
   join locations l    on l.id = e.location_id
+  left join teams tm  on tm.id = e.team_id
   left join employee_profiles p on p.employee_id = e.id
   cross join lateral org_today(e.id, e.location_id, p_today) t
   where e.archived_at is null

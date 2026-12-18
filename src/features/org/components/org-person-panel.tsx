@@ -39,8 +39,9 @@ export function OrgPersonPanel({ person, manager, direct, total }: OrgPersonPane
           {person.title} · {person.department} · {person.location}
         </p>
       </div>
-      <dl className="grid grid-cols-[repeat(3,auto)] gap-x-7 gap-y-1 text-sm">
+      <dl className="grid grid-cols-[repeat(4,auto)] gap-x-7 gap-y-1 text-sm">
         <dt className="text-subtle text-xs">{t('manager')}</dt>
+        <dt className="text-subtle text-xs">{t('team')}</dt>
         <dt className="text-subtle text-xs">{t('reportsLabel')}</dt>
         <dt className="text-subtle text-xs">{t('today')}</dt>
         <dd>
@@ -50,6 +51,15 @@ export function OrgPersonPanel({ person, manager, direct, total }: OrgPersonPane
             </Link>
           ) : (
             '—'
+          )}
+        </dd>
+        <dd>
+          {person.teamId && person.teamName ? (
+            <Link href={ROUTES.team(person.teamId)} className="hover:underline">
+              {person.teamName}
+            </Link>
+          ) : (
+            <span className="text-subtle">{t('noTeam')}</span>
           )}
         </dd>
         <dd>{direct > 0 ? t('reportsValue', { direct, total }) : t('none')}</dd>

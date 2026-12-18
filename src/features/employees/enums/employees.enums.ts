@@ -27,7 +27,7 @@ export enum EmployeeHistoryAction {
   InviteAccepted = 'auth.invite_accepted',
 }
 
-/** Fields a change can name: job details (hr_update_job) and offboarding (hr_schedule_offboarding). */
+/** Fields a change can name: job details (hr_update_job), offboarding (hr_schedule_offboarding) and teams (team_move). */
 export enum HistoryField {
   Title = 'title',
   Department = 'department',
@@ -39,6 +39,8 @@ export enum HistoryField {
   LastWorkingDay = 'last_working_day',
   ExitReason = 'exit_reason',
   ReportsTo = 'reports_to',
+  /** Moved between teams (team_move). */
+  Team = 'team',
 }
 
 /** Where an invited person's link stands. */

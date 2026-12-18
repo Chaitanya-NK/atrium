@@ -17,6 +17,7 @@ import {
   CheckCircleIcon,
   UserIcon,
   TreeIcon,
+  LayersIcon,
   UserCheckIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
@@ -27,6 +28,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   home: HomeIcon,
   people: UsersIcon,
   orgChart: TreeIcon,
+  teams: LayersIcon,
   moments: SparkleIcon,
   leaves: CalendarIcon,
   holidays: CalendarDaysIcon,

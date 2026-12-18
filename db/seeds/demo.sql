@@ -12,6 +12,8 @@ on conflict (email) do nothing;
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
 update departments set head_id = null;
+update employees set team_id = null;
+delete from teams;
 delete from leave_requests;
 delete from leave_balances where employee_id in (select id from employees where emp_code like 'LUM%');
 delete from holidays;
@@ -124,6 +126,31 @@ join (values ('LUM001', 'ceo'), ('LUM005', 'hr'), ('LUM022', 'hr'), ('LUM006', '
              ('LUM027', 'finance'), ('LUM031', 'admin')) as x(code, role) on x.code = e.emp_code
 join roles r on r.key = x.role::role_key
 on conflict do nothing;
+
+-- 8b. Teams: who works with whom. Meera and Arjun lead from above and aren't in one.
+create temp table demo_teams (name text, dept text, lead text, members text[], about text) on commit drop;
+insert into demo_teams values
+  ('Platform', 'Engineering', 'LUM009', array['LUM009','LUM010','LUM011','LUM012','LUM013'],
+   'APIs, the database and the jobs that run every night.'),
+  ('Core app', 'Engineering', 'LUM031', array['LUM031','LUM014','LUM015','LUM016'],
+   'The Atrium app people use every day.'),
+  ('Product design', 'Design', 'LUM003', array['LUM003','LUM017','LUM018','LUM019'], null),
+  ('Product', 'Product', 'LUM004', array['LUM004','LUM020','LUM021'], null),
+  ('People team', 'People', 'LUM005', array['LUM005','LUM022','LUM023'], null),
+  ('IT ops', 'IT', 'LUM006', array['LUM006','LUM024','LUM025'], null),
+  ('Finance & payroll', 'Finance', 'LUM007', array['LUM007','LUM026','LUM027'], null),
+  ('Sales', 'Sales', 'LUM008', array['LUM008','LUM028','LUM029','LUM030'], null);
+
+insert into teams (name, department_id, description)
+select t.name, d.id, t.about from demo_teams t join departments d on d.name = t.dept;
+
+update employees e set team_id = tm.id
+from demo_teams t join teams tm on tm.name = t.name
+where e.emp_code = any(t.members);
+
+update teams tm set lead_id = e.id
+from demo_teams t join employees e on e.emp_code = t.lead
+where tm.name = t.name;
 
 -- 9. Holidays (fixed-date national holidays, every location).
 --    Holidays that move each year (Holi, Diwali, Eid…) are added by HR yearly.

@@ -5,10 +5,16 @@ import { cn } from '@kineticui/core';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import { TODAY_STATUS_CLASS } from '../constants/org.constants';
 import { TodayStatus } from '../enums/org.enums';
-import type { Today } from '../schemas/org.schema';
+
+/** Where someone is today; any feature's shape with these three fields. */
+export interface TodayLike {
+  status: `${TodayStatus}`;
+  label: string | null;
+  until: string | null;
+}
 
 /** "In", "On leave till 21 Dec" or "Holiday · Christmas". */
-export function TodayBadge({ today }: { today: Today }) {
+export function TodayBadge({ today }: { today: TodayLike }) {
   const t = useTranslations('org.today');
   const format = useFormatter();
 
@@ -31,7 +37,7 @@ export function TodayBadge({ today }: { today: Today }) {
     <span
       className={cn(
         'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap',
-        TODAY_STATUS_CLASS[today.status],
+        TODAY_STATUS_CLASS[today.status as TodayStatus],
       )}
     >
       <span aria-hidden className="size-1.5 rounded-full bg-current" />

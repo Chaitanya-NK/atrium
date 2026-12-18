@@ -11,6 +11,8 @@ returns table (
   photo_version int,
   manager_id    uuid,
   manager_name  text,
+  team_id       uuid,
+  team_name     text,
   depth         int,
   on_notice     boolean,
   today         text,
@@ -47,7 +49,7 @@ begin
   )
   select e.id, u.name, e.title,
          case when p.photo_upload_id is not null then p.photo_version end,
-         e.manager_id, mu.name, b.depth,
+         e.manager_id, mu.name, tm.id, tm.name, b.depth,
          e.status = 'notice_period',
          t.status, t.label, t.until_date,
          case when app_can_access_employee(p_actor_id, 'leave.balance.read', e.id) then
@@ -79,6 +81,7 @@ begin
   join users u     on u.id = e.user_id
   left join employees m on m.id = e.manager_id
   left join users mu    on mu.id = m.user_id
+  left join teams tm    on tm.id = e.team_id
   left join employee_profiles p on p.employee_id = e.id
   cross join lateral org_today(e.id, e.location_id, p_today) t
   where e.status in ('active', 'notice_period') and e.join_date <= p_today

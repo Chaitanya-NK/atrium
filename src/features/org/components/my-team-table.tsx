@@ -22,10 +22,11 @@ export function MyTeamTable({ members, showManager, myEmployeeId }: MyTeamTableP
 
   return (
     <div className="border-border bg-surface overflow-x-auto rounded-2xl border">
-      <table className="w-full min-w-[860px] border-collapse text-sm">
+      <table className="w-full min-w-[960px] border-collapse text-sm">
         <thead>
           <tr className="text-subtle text-left text-xs">
             <th className="px-5 py-3 font-medium">{t('columns.person')}</th>
+            <th className="px-3 py-3 font-medium">{t('columns.team')}</th>
             {showManager ? <th className="px-3 py-3 font-medium">{t('columns.manager')}</th> : null}
             <th className="px-3 py-3 font-medium">{t('columns.today')}</th>
             <th className="px-3 py-3 font-medium">{t('columns.leaveLeft')}</th>
@@ -49,6 +50,15 @@ export function MyTeamTable({ members, showManager, myEmployeeId }: MyTeamTableP
                     <span className="text-subtle block truncate text-xs">{m.title}</span>
                   </span>
                 </Link>
+              </td>
+              <td className="px-3 py-3">
+                {m.teamId && m.teamName ? (
+                  <Link href={ROUTES.team(m.teamId)} className="hover:underline">
+                    {m.teamName}
+                  </Link>
+                ) : (
+                  <span className="text-subtle">—</span>
+                )}
               </td>
               {showManager ? (
                 <td className="text-muted px-3 py-3">
