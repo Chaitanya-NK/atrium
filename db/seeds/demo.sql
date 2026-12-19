@@ -14,6 +14,8 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from attendance_fixes;
+delete from attendance_days;
 delete from leave_requests;
 delete from leave_balances where employee_id in (select id from employees where emp_code like 'LUM%');
 delete from holidays;
@@ -325,5 +327,40 @@ select a.id, (select id from leave_types order by name limit 1), w.d, w.d, 1, 'P
 from employees a join users u on u.id = a.user_id,
      lateral (select current_date - extract(isodow from current_date)::int + 4 as d) w
 where u.name = 'Arjun Rao';
+
+-- 19. Attendance for the last six weeks: everyone clocks in on working days they weren't away.
+-- Times and office/remote vary by person and day, but the same on every reseed. About one day
+-- in 25 has no clock-out, so there's something to fix; Rahul has already asked about one.
+insert into attendance_days (employee_id, day, clock_in, clock_out, mode)
+select e.id, d::date,
+       att_local_moment(d::date, time '09:00' + (abs(hashtext(e.emp_code || d::date)) % 75) * interval '1 minute'),
+       case when abs(hashtext(d::date || e.emp_code)) % 25 = 0 and d::date < current_date - 1 then null
+            else att_local_moment(d::date, time '18:00' + (abs(hashtext(e.emp_code || 'out' || d::date)) % 80) * interval '1 minute') end,
+       case when l.name = 'Remote' or abs(hashtext(e.emp_code || 'mode' || d::date)) % 4 = 0
+            then 'remote'::work_mode else 'office'::work_mode end
+from employees e
+join locations l on l.id = e.location_id
+cross join generate_series(current_date - 42, current_date - 1, interval '1 day') d
+where e.emp_code like 'LUM%' and e.status in ('active', 'notice_period')
+  and d::date >= e.join_date
+  and extract(isodow from d) between 1 and 5
+  and not exists (select 1 from holidays h where h.date = d::date and not h.is_optional
+                    and (h.location_id = e.location_id or h.location_id is null))
+  and not exists (select 1 from leave_requests r where r.employee_id = e.id and r.status = 'approved'
+                    and d::date between r.start_date and r.end_date);
+
+-- Rahul forgot twice: one he has asked to fix, one still waiting for him.
+update attendance_days a set clock_out = null
+where a.id in (select a2.id from attendance_days a2 join employees e on e.id = a2.employee_id
+               where e.emp_code = 'LUM014' and a2.day < current_date - 1
+               order by a2.day desc offset 1 limit 2);
+
+insert into attendance_fixes (employee_id, day, clock_in, clock_out, mode, reason)
+select a.employee_id, a.day, a.clock_in, att_local_moment(a.day, time '18:45'), a.mode,
+       'Forgot to clock out after the release call.'
+from attendance_days a join employees e on e.id = a.employee_id
+where e.emp_code = 'LUM014' and a.clock_out is null
+order by a.day
+limit 1;
 
 commit;

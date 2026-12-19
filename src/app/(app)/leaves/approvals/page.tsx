@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
+import { FixApprovals } from '@/features/attendance';
 import { ApprovalsScreen } from '@/features/leave';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -8,5 +9,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function ApprovalsPage() {
-  return <ApprovalsScreen />;
+  return <ApprovalsScreen more={<FixApprovals />} />;
 }

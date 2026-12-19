@@ -131,6 +131,7 @@
     "orgChart": "Org chart",
     "teams": "Teams",
     "moments": "Moments",
+    "attendance": "Attendance",
     "leaves": "Leaves",
     "teamCalendar": "Team calendar",
     "holidays": "Holidays",
@@ -484,7 +485,7 @@
     },
     "approvals": {
       "title": "Approvals",
-      "description": "Leave requests waiting for your decision.",
+      "description": "Leave and attendance fixes waiting for your decision.",
       "empty": "You're all caught up.",
       "emptyDescription": "New requests from your team will show up here.",
       "requested": "Requested {date}",
@@ -508,7 +509,9 @@
         "forbidden": "You can't decide on this person's leave.",
         "invalid_input": "Something's wrong with that request.",
         "server_error": "Something went wrong. Try again."
-      }
+      },
+      "leaveTitle": "Leave",
+      "noLeave": "No leave requests waiting."
     }
   },
   "holidays": {
@@ -1258,6 +1261,179 @@
       "moved": "{name} moved to {team}",
       "removed": "{name} is no longer in a team",
       "failed": "Couldn't move them. Try again."
+    }
+  },
+  "attendance": {
+    "title": "Attendance",
+    "subtitle": "Clock in when you start and out when you finish. Leave and holidays fill in by themselves.",
+    "fixHint": "Forgot to clock out, or clocked in late by mistake? Click the day on the calendar to ask your manager to fix it. Days up to 60 days back can be fixed.",
+    "stats": {
+      "worked": "Days worked",
+      "average": "Average day",
+      "split": "Office · remote",
+      "toFix": "Need a fix"
+    },
+    "today": {
+      "label": "Attendance today",
+      "title": "Today",
+      "titleShort": "Today",
+      "open": "Attendance →",
+      "notIn": "Not clocked in",
+      "notInYet": "Not clocked in yet",
+      "workingOffice": "Office · working",
+      "workingRemote": "Remote · working",
+      "done": "Done for today",
+      "where": "Where are you working today?",
+      "office": "Office",
+      "remote": "Remote",
+      "inOffice": "Office",
+      "inRemote": "Remote",
+      "clockIn": "Clock in",
+      "clockOut": "Clock out",
+      "in": "Clocked in",
+      "out": "Clocked out",
+      "soFar": "So far",
+      "worked": "Worked",
+      "clockedIn": "Clocked in at {time}",
+      "clockedOut": "Clocked out at {time}",
+      "missing": "{count, plural, one {# day has no clock-out · fix it} other {# days have no clock-out · fix them}}",
+      "shift": "Shift {start} – {end}, Monday to Friday.",
+      "errors": {
+        "not_an_employee": "Only people who work here can clock in",
+        "already_clocked_in": "You've already clocked in today",
+        "already_clocked_out": "You've already clocked out today. To change the time, fix the day.",
+        "not_clocked_in": "Clock in first",
+        "invalid_input": "Something's off. Refresh and try again.",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do that",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "calendar": {
+      "previous": "Previous month",
+      "next": "Next month",
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "kind": {
+        "office": "Office",
+        "remote": "Remote",
+        "worked": "Worked",
+        "open": "Working",
+        "missing": "No clock-out",
+        "holiday": "Holiday",
+        "leave": "On leave",
+        "weekend": "Weekend",
+        "absent": "Absent",
+        "today": "Today",
+        "upcoming": "",
+        "none": ""
+      },
+      "fixPending": "Fix sent",
+      "fixDay": "Fix day {day}",
+      "legend": {
+        "office": "Office",
+        "remote": "Remote",
+        "leave": "On leave",
+        "holiday": "Holiday",
+        "missing": "No clock-out",
+        "absent": "Absent"
+      }
+    },
+    "fix": {
+      "title": "Fix {day}",
+      "subtitle": "Set the times you actually worked. {name} approves it, like leave.",
+      "subtitleHr": "Set the times you actually worked. HR approves it, like leave.",
+      "day": "Day",
+      "dayPlaceholder": "Pick a day",
+      "clockIn": "Clock in",
+      "clockOut": "Clock out",
+      "where": "Where",
+      "office": "Office",
+      "remote": "Remote",
+      "reason": "Why",
+      "reasonPlaceholder": "e.g. Forgot to clock out after the release call",
+      "cancel": "Cancel",
+      "submit": "Send request",
+      "sending": "Sending…",
+      "sentShort": "Sent",
+      "sent": "Sent to HR",
+      "sentTo": "Sent to {name}",
+      "errors": {
+        "dayRequired": "Pick a day",
+        "timeRequired": "Enter a time like 09:30",
+        "outAfterIn": "Clock out must be after clock in",
+        "reasonRequired": "Say why, in a few words",
+        "reasonTooLong": "Keep it under {max} characters",
+        "day_in_future": "Pick today or a day before",
+        "too_old": "Only the last {days} days can be fixed",
+        "before_joining": "That's before your first day",
+        "times_invalid": "Clock out must be after clock in",
+        "times_in_future": "That time hasn't happened yet",
+        "reason_required": "Say why, in a few words",
+        "already_pending": "You've already asked to fix this day",
+        "not_an_employee": "Only people who work here can fix days",
+        "invalid_input": "Check the fields and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do that",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "myFixes": {
+      "title": "My fix requests",
+      "none": "None yet.",
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "rejectedBecause": "{name}: {note}",
+      "withdraw": "Withdraw",
+      "cancelled": "Request withdrawn",
+      "errors": {
+        "not_found": "That request is gone",
+        "already_decided": "It's already been decided",
+        "invalid_input": "Something's off. Refresh and try again.",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do that",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "approvals": {
+      "title": "Attendance fixes",
+      "none": "No attendance fixes waiting.",
+      "asks": "Asks for {from} – {to}, {mode}",
+      "recorded": "recorded {from} – {to}",
+      "noOut": "no clock-out",
+      "nothingRecorded": "nothing recorded",
+      "mode": {
+        "office": "office",
+        "remote": "remote"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "Fix for {name} approved",
+      "rejected": "Fix for {name} rejected",
+      "rejectTitle": "Reject {name}'s fix?",
+      "rejectHint": "They'll see your note. The day stays as it is.",
+      "rejectNote": "Why",
+      "cancel": "Cancel",
+      "errors": {
+        "not_found": "That request is gone",
+        "own_request": "You can't decide your own request",
+        "already_decided": "It's already been decided",
+        "note_required": "Say why you're rejecting it",
+        "invalid_input": "Something's off. Refresh and try again.",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "Only their manager or HR can decide this",
+        "server_error": "Something went wrong. Try again."
+      }
     }
   }
 }

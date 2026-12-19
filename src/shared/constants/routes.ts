@@ -20,6 +20,7 @@ export const ROUTES = {
   person: (id: string) => `/people/${id}`,
   approvals: '/leaves/approvals',
   teamCalendar: '/leaves/team',
+  attendance: '/attendance',
   orgChart: '/org',
   /** The org chart opened at one person. Keep in step with ORG_PERSON_PARAM. */
   orgChartAt: (employeeId: string) => `/org?person=${employeeId}`,

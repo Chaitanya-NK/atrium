@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { EmptyState, PageHeader, SkeletonList, toast } from '@kineticui/ui';
 import { CheckCircleIcon } from '@kineticui/icons';
@@ -10,7 +10,12 @@ import { useApprovals } from '../hooks/use-approvals';
 import { useDecideLeave } from '../hooks/use-decide-leave';
 import type { Approval } from '../schemas/leave.schema';
 
-export function ApprovalsScreen() {
+interface ApprovalsScreenProps {
+  /** Other things waiting for a decision (attendance fixes), shown after leave. */
+  more?: ReactNode;
+}
+
+export function ApprovalsScreen({ more }: ApprovalsScreenProps) {
   const t = useTranslations('leave.approvals');
   const approvals = useApprovals();
   const decide = useDecideLeave();
@@ -34,14 +39,21 @@ export function ApprovalsScreen() {
     <div className="flex flex-col gap-6 p-8">
       <PageHeader title={t('title')} description={t('description')} />
 
+      {more ? (
+        <h2 className="font-display -mb-3 text-lg font-semibold">{t('leaveTitle')}</h2>
+      ) : null}
       {approvals.isPending ? (
         <SkeletonList rows={3} />
       ) : approvals.isError || approvals.data.length === 0 ? (
-        <EmptyState
-          icon={<CheckCircleIcon />}
-          title={t('empty')}
-          description={t('emptyDescription')}
-        />
+        more ? (
+          <p className="text-subtle text-sm">{t('noLeave')}</p>
+        ) : (
+          <EmptyState
+            icon={<CheckCircleIcon />}
+            title={t('empty')}
+            description={t('emptyDescription')}
+          />
+        )
       ) : (
         <ul className="flex flex-col gap-3">
           {approvals.data.map((approval) => (
@@ -56,6 +68,8 @@ export function ApprovalsScreen() {
           ))}
         </ul>
       )}
+
+      {more}
 
       <RejectDialog
         employeeName={rejecting?.employeeName ?? null}

@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { EmptyState, SkeletonDashboard } from '@kineticui/ui';
 import { CalendarIcon, CheckCircleIcon, ClockIcon, DashboardIcon, SunIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
+import { TodayCard } from '@/features/attendance';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import { OutToday } from '../components/out-today';
 import { StatLink } from '../components/stat-link';
@@ -82,7 +83,8 @@ export function HomeScreen({ today }: HomeScreenProps) {
         ) : null}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-3">
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <TodayCard compact />
         <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-5">
           <h2 className="text-sm font-medium">{t('nextLeave')}</h2>
           {data.nextLeave ? (

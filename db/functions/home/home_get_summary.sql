@@ -37,7 +37,9 @@ begin
                   and extract(year from r.start_date) = v_year), 0),
 
     (select count(*)::int from leave_requests r where r.employee_id = v_me and r.status = 'pending'),
-    (select count(*)::int from leave_list_approvals(p_actor_id)),
+    -- Leave and attendance fixes: both wait on the same Approvals page.
+    (select count(*)::int from leave_list_approvals(p_actor_id))
+      + (select count(*)::int from att_list_fix_approvals(p_actor_id)),
     app_permission_scope(p_actor_id, 'leave.request.approve') is not null,
 
     nh.date::text, nh.name,

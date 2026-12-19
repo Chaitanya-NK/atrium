@@ -1,0 +1,87 @@
+import 'server-only';
+import { callFn, execFn } from '@/server/db/call';
+import {
+  ClockInRowSchema,
+  ClockOutRowSchema,
+  FixApprovalRowSchema,
+  FixIdRowSchema,
+  MonthDayRowSchema,
+  MyFixRowSchema,
+  TodayRowSchema,
+  type AttendanceMonth,
+  type AttendanceToday,
+  type ClockInInput,
+  type DecideFixInput,
+  type FixApproval,
+  type FixRequestValues,
+  type MyFix,
+} from '../schemas/attendance.schema';
+
+async function single<T>(rows: Promise<T[]>, fn: string): Promise<T> {
+  const [row] = await rows;
+  if (!row) throw new Error(`${fn} returned no row`);
+  return row;
+}
+
+export const attendanceRepository = {
+  /** null: this account doesn't belong to someone who works here now (the route answers 404). */
+  async getToday(actorId: string): Promise<AttendanceToday | null> {
+    const [row] = await callFn('att_get_today', [actorId], TodayRowSchema);
+    return row ?? null;
+  },
+
+  /** Your own month ('YYYY-MM'). */
+  async getMonth(actorId: string, month: string): Promise<AttendanceMonth> {
+    const days = await callFn('att_month', [actorId, null, `${month}-01`], MonthDayRowSchema);
+    return { month, days };
+  },
+
+  async clockIn(actorId: string, input: ClockInInput): Promise<{ clockIn: string }> {
+    const row = await single(
+      callFn('att_clock_in', [actorId, input.mode], ClockInRowSchema),
+      'att_clock_in',
+    );
+    return { clockIn: row.clock_in };
+  },
+
+  async clockOut(actorId: string): Promise<{ clockOut: string }> {
+    const row = await single(
+      callFn('att_clock_out', [actorId], ClockOutRowSchema),
+      'att_clock_out',
+    );
+    return { clockOut: row.clock_out };
+  },
+
+  async requestFix(actorId: string, input: FixRequestValues): Promise<{ fixId: string }> {
+    const row = await single(
+      callFn(
+        'att_request_fix',
+        [actorId, input.day, input.clockIn, input.clockOut, input.mode, input.reason],
+        FixIdRowSchema,
+      ),
+      'att_request_fix',
+    );
+    return { fixId: row.fix_id };
+  },
+
+  cancelFix(actorId: string, fixId: string): Promise<void> {
+    return execFn('att_cancel_fix', [actorId, fixId]);
+  },
+
+  listMyFixes(actorId: string): Promise<MyFix[]> {
+    return callFn('att_list_my_fixes', [actorId], MyFixRowSchema);
+  },
+
+  listApprovals(actorId: string): Promise<FixApproval[]> {
+    return callFn('att_list_fix_approvals', [actorId], FixApprovalRowSchema);
+  },
+
+  decideFix(actorId: string, input: DecideFixInput): Promise<void> {
+    return execFn('att_decide_fix', [
+      actorId,
+      input.fixId,
+      input.decision === 'approve',
+      input.note ?? null,
+    ]);
+  },
+};
