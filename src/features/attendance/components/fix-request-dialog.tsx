@@ -12,7 +12,6 @@ import {
   DialogDescription,
   DialogHeader,
   DialogTitle,
-  Input,
   SegmentedControl,
   Textarea,
   toast,
@@ -35,6 +34,7 @@ import {
   type MonthDay,
 } from '../schemas/attendance.schema';
 import { clockTime } from '../utils/attendance.utils';
+import { TimeField } from './time-field';
 
 const FIELD_RULES = {
   day_in_future: 'day',
@@ -152,10 +152,24 @@ export function FixRequestDialog({ day, today, managerName, onClose }: FixReques
           </FormField>
           <div className="grid grid-cols-2 gap-3">
             <FormField name="clockIn" label={t('clockIn')} required>
-              {(field) => <Input {...field} type="time" />}
+              {(field) => (
+                <TimeField
+                  aria-label={t('clockIn')}
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={field.invalid}
+                />
+              )}
             </FormField>
             <FormField name="clockOut" label={t('clockOut')} required>
-              {(field) => <Input {...field} type="time" />}
+              {(field) => (
+                <TimeField
+                  aria-label={t('clockOut')}
+                  value={field.value}
+                  onChange={field.onChange}
+                  invalid={field.invalid}
+                />
+              )}
             </FormField>
           </div>
           <FormField name="mode" label={t('where')}>

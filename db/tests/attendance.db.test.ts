@@ -247,3 +247,73 @@ describe('fix requests', () => {
     });
   });
 });
+
+describe('team and report', () => {
+  it("shows a manager their direct reports' day, and nobody else's", async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      await tx`select * from att_clock_in(${rahulUser}, 'remote')`;
+      const mine = await tx<{ employee_id: string; kind: string; mode: string }[]>`
+        select employee_id, kind, mode from att_team_today(${managerUser})`;
+      const rahulsTeam = await tx`select 1 from att_team_today(${rahulUser})`;
+      return { mine, rahulsTeam: rahulsTeam.length };
+    });
+    expect(result.mine.find((r) => r.employee_id === rahul)).toMatchObject({
+      kind: 'open',
+      mode: 'remote',
+    });
+    expect(result.rahulsTeam).toBe(0);
+  });
+
+  it('counts each kind of day for HR, and only for HR', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      const [week] = await tx<{ monday: string; month: string }[]>`
+        select (m + ((8 - extract(isodow from m)::int) % 7))::text as monday, m::text as month
+        from (select (date_trunc('month', att_local_today()) - interval '2 months')::date as m) x`;
+      const { monday, month } = week!;
+      await tx`insert into attendance_days (employee_id, day, clock_in, clock_out, mode)
+               values (${rahul}, ${monday}::date, att_local_moment(${monday}::date, '09:00'),
+                       att_local_moment(${monday}::date, '17:00'), 'remote'),
+                      (${rahul}, ${monday}::date + 1, att_local_moment(${monday}::date + 1, '09:00'), null, 'office')`;
+      await tx`insert into leave_requests (employee_id, leave_type_id, start_date, end_date, days, reason, status)
+               select ${rahul}, id, ${monday}::date + 2, ${monday}::date + 2, 1, 'Away', 'approved'
+               from leave_types where code = 'casual'`;
+      const hr = await userIdOf(PEOPLE.hr);
+      const [row] = await tx<
+        {
+          worked: number;
+          remote: number;
+          office: number;
+          missing: number;
+          leave_days: number;
+          total_minutes: number;
+          absent: number;
+          working_days: number;
+        }[]
+      >`select worked, remote, office, missing, leave_days, total_minutes, absent, working_days
+        from att_report(${hr}, ${month}::date, null) where employee_id = ${rahul}`;
+      const forbidden = await inRollback(
+        app,
+        (atx) => atx`select * from att_report(${rahulUser}, ${month}::date, null)`,
+      ).then(
+        () => 'ok',
+        (e: { code: string }) => e.code,
+      );
+      return { row: row!, forbidden };
+    });
+    expect(result.row).toMatchObject({
+      worked: 2,
+      remote: 1,
+      office: 1,
+      missing: 1,
+      leave_days: 1,
+      total_minutes: 480,
+    });
+    // Every other working day of the month had nothing: absent, and expected.
+    expect(result.row.working_days).toBe(
+      result.row.worked + result.row.leave_days + result.row.absent,
+    );
+    expect(result.forbidden).toBe('AT403');
+  });
+});

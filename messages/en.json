@@ -137,9 +137,11 @@
     "holidays": "Holidays",
     "approvals": "Approvals",
     "employees": "Employees",
+    "attendanceReport": "Attendance report",
     "roles": "Roles & access",
     "profile": "My profile",
-    "myTeam": "My team"
+    "myTeam": "My team",
+    "teamAttendance": "Team attendance"
   },
   "auth": {
     "signOut": "Sign out"
@@ -1434,6 +1436,82 @@
         "forbidden": "Only their manager or HR can decide this",
         "server_error": "Something went wrong. Try again."
       }
+    },
+    "team": {
+      "title": "Team attendance",
+      "subtitle": "Your direct reports. Times are when they clocked in and out.",
+      "viewLabel": "View",
+      "views": {
+        "today": "Today",
+        "month": "Month"
+      },
+      "stats": {
+        "office": "In the office",
+        "remote": "Remote",
+        "leave": "On leave",
+        "notIn": "Not clocked in"
+      },
+      "columns": {
+        "person": "Person",
+        "today": "Today · {date}",
+        "in": "In",
+        "out": "Out",
+        "month": "This month"
+      },
+      "status": {
+        "office": "Office",
+        "remote": "Remote",
+        "done": "Done for today",
+        "leave": "On leave",
+        "leaveUntil": "On leave till {date}",
+        "holiday": "Holiday",
+        "weekend": "Weekend",
+        "notIn": "Not clocked in"
+      },
+      "monthSummary": "{days, plural, =0 {No days yet} one {# day} other {# days}} · {average} avg",
+      "toFix": "{count} to fix",
+      "nobody": "Nobody to show this month.",
+      "emptyTitle": "Nobody reports to you yet",
+      "emptyDescription": "When HR sets you as someone's manager, their attendance shows up here.",
+      "errorTitle": "Couldn't load your team's attendance",
+      "errorDescription": "Refresh the page to try again."
+    },
+    "report": {
+      "title": "Attendance report",
+      "subtitle": "Everyone's month at a glance. Weekends and holidays aren't working days.",
+      "previous": "Previous month",
+      "next": "Next month",
+      "department": "Department",
+      "allDepartments": "All departments",
+      "download": "Download CSV",
+      "stats": {
+        "people": "People",
+        "attendance": "Attendance",
+        "attendanceHint": "of working days, leave left out",
+        "remote": "Remote share",
+        "remoteHint": "of days worked",
+        "missing": "Still to fix",
+        "missingHint": "days with no clock-out"
+      },
+      "columns": {
+        "person": "Person",
+        "code": "Employee code",
+        "name": "Name",
+        "department": "Department",
+        "workingDays": "Working days",
+        "worked": "Worked",
+        "office": "Office",
+        "remote": "Remote",
+        "leave": "Leave",
+        "absent": "Absent",
+        "missing": "No clock-out",
+        "average": "Average day"
+      },
+      "footnote": "Working days are the days someone was expected to work: worked, on leave or absent. The average leaves out days with no clock-out. The CSV has the same columns, one row per person.",
+      "emptyTitle": "Nobody to report",
+      "emptyDescription": "Nobody worked here in this month, or in this department.",
+      "errorTitle": "Couldn't load the report",
+      "errorDescription": "Refresh the page to try again."
     }
   }
 }

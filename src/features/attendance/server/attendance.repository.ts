@@ -1,4 +1,5 @@
 import 'server-only';
+import { z } from 'zod';
 import { callFn, execFn } from '@/server/db/call';
 import {
   ClockInRowSchema,
@@ -7,7 +8,14 @@ import {
   FixIdRowSchema,
   MonthDayRowSchema,
   MyFixRowSchema,
+  ReportDbRowSchema,
+  TeamMonthRowSchema,
+  TeamTodayRowSchema,
   TodayRowSchema,
+  type AttendanceReport,
+  type ReportQuery,
+  type TeamMonth,
+  type TeamTodayMember,
   type AttendanceMonth,
   type AttendanceToday,
   type ClockInInput,
@@ -83,5 +91,33 @@ export const attendanceRepository = {
       input.decision === 'approve',
       input.note ?? null,
     ]);
+  },
+
+  teamToday(actorId: string): Promise<TeamTodayMember[]> {
+    return callFn('att_team_today', [actorId], TeamTodayRowSchema);
+  },
+
+  async teamMonth(actorId: string, month: string): Promise<TeamMonth> {
+    const rows = await callFn('att_team_month', [actorId, `${month}-01`], TeamMonthRowSchema);
+    // One row per person per day, in name order: group them back into people.
+    const people = new Map<string, TeamMonth['people'][number]>();
+    for (const r of rows) {
+      const person = people.get(r.employee_id) ?? { id: r.employee_id, name: r.name, days: [] };
+      person.days.push({ day: r.day, kind: r.kind, mode: r.mode, label: r.label });
+      people.set(r.employee_id, person);
+    }
+    return { month, people: [...people.values()] };
+  },
+
+  async report(actorId: string, query: ReportQuery): Promise<AttendanceReport> {
+    const [rows, departments] = await Promise.all([
+      callFn(
+        'att_report',
+        [actorId, `${query.month}-01`, query.department || null],
+        ReportDbRowSchema,
+      ),
+      callFn('att_report_departments', [actorId], z.object({ id: z.uuid(), name: z.string() })),
+    ]);
+    return { month: query.month, rows, departments };
   },
 };

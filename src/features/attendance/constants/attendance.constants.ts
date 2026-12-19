@@ -1,3 +1,4 @@
+import { RoleKey } from '@/shared/enums/role-key.enum';
 import { DayKind } from '../enums/attendance.enums';
 
 export const ATTENDANCE_ENDPOINTS = {
@@ -5,6 +6,9 @@ export const ATTENDANCE_ENDPOINTS = {
   month: '/api/v1/attendance/month',
   fixes: '/api/v1/attendance/fixes',
   approvals: '/api/v1/attendance/fixes/approvals',
+  teamToday: '/api/v1/attendance/team/today',
+  teamMonth: '/api/v1/attendance/team/month',
+  report: '/api/v1/attendance/report',
 } as const;
 
 export const attendanceKeys = {
@@ -13,6 +17,10 @@ export const attendanceKeys = {
   month: (month: string) => [...attendanceKeys.all, 'month', month] as const,
   fixes: () => [...attendanceKeys.all, 'fixes'] as const,
   approvals: () => [...attendanceKeys.all, 'approvals'] as const,
+  teamToday: () => [...attendanceKeys.all, 'team', 'today'] as const,
+  teamMonth: (month: string) => [...attendanceKeys.all, 'team', 'month', month] as const,
+  report: (month: string, department: string) =>
+    [...attendanceKeys.all, 'report', month, department] as const,
 };
 
 /** How far back a day can be fixed. Keep in step with att_fix_window_days() in SQL. */
@@ -59,3 +67,6 @@ export const REMOTE_CLASS = { chip: 'bg-info-soft text-info', dot: 'bg-info' } a
 
 /** Days a person can ask to fix: a missed clock-out, or a working day with nothing. */
 export const FIXABLE_KINDS: readonly DayKind[] = [DayKind.Missing, DayKind.Absent, DayKind.Worked];
+
+/** Who sees the monthly report. A friendly gate: the real one is attendance.read (all) in SQL. */
+export const ATTENDANCE_REPORT_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Ceo];

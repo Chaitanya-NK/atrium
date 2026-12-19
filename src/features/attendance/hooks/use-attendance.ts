@@ -30,6 +30,26 @@ export function useFixApprovals() {
   return useQuery({ queryKey: attendanceKeys.approvals(), queryFn: attendanceApi.approvals });
 }
 
+export function useTeamToday() {
+  return useQuery({ queryKey: attendanceKeys.teamToday(), queryFn: attendanceApi.teamToday });
+}
+
+export function useTeamMonth(month: string) {
+  return useQuery({
+    queryKey: attendanceKeys.teamMonth(month),
+    queryFn: () => attendanceApi.teamMonth(month),
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useAttendanceReport(month: string, department: string) {
+  return useQuery({
+    queryKey: attendanceKeys.report(month, department),
+    queryFn: () => attendanceApi.report(month, department),
+    placeholderData: keepPreviousData,
+  });
+}
+
 /** Any change can show on today's card, the calendar, the fix lists and Home. */
 function useRefresh() {
   const queryClient = useQueryClient();

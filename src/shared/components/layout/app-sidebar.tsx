@@ -18,6 +18,8 @@ import {
   UserIcon,
   TreeIcon,
   ClockIcon,
+  BarChartIcon,
+  TableIcon,
   LayersIcon,
   UserCheckIcon,
 } from '@kineticui/icons';
@@ -36,6 +38,8 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   holidays: CalendarDaysIcon,
   roles: ShieldIcon,
   myTeam: UserCheckIcon,
+  teamAttendance: BarChartIcon,
+  attendanceReport: TableIcon,
   approvals: CheckCircleIcon,
   employees: BriefcaseIcon,
   teamCalendar: CalendarCheckIcon,

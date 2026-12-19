@@ -14,7 +14,9 @@ export type NavKey =
   | 'teamCalendar'
   | 'holidays'
   | 'myTeam'
+  | 'teamAttendance'
   | 'approvals'
+  | 'attendanceReport'
   | 'employees'
   | 'roles';
 
@@ -41,6 +43,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'holidays', href: ROUTES.holidays, section: 'me', roles: [] },
   { key: 'myTeam', href: ROUTES.myTeam, section: 'manage', roles: [RoleKey.Manager] },
   {
+    key: 'teamAttendance',
+    href: ROUTES.teamAttendance,
+    section: 'manage',
+    roles: [RoleKey.Manager],
+  },
+  {
     key: 'approvals',
     href: ROUTES.approvals,
     section: 'manage',
@@ -51,6 +59,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: ROUTES.employees,
     section: 'manage',
     roles: [RoleKey.Hr, RoleKey.Admin],
+  },
+  {
+    key: 'attendanceReport',
+    href: ROUTES.attendanceReport,
+    section: 'manage',
+    roles: [RoleKey.Hr, RoleKey.Ceo],
   },
   { key: 'roles', href: ROUTES.roles, section: 'admin', roles: [RoleKey.Admin, RoleKey.Hr] },
 ];

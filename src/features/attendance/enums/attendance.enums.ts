@@ -24,3 +24,9 @@ export enum FixStatus {
   Approved = 'approved',
   Rejected = 'rejected',
 }
+
+/** Team attendance's two views; the value is what ?view= holds. */
+export enum TeamView {
+  Today = 'today',
+  Month = 'month',
+}

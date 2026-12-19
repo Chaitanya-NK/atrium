@@ -220,3 +220,137 @@ export const FixApprovalRowSchema = z
 export const ClockInRowSchema = z.object({ clock_in: Moment });
 export const ClockOutRowSchema = z.object({ clock_out: Moment });
 export const FixIdRowSchema = z.object({ fix_id: z.uuid() });
+
+// ---- Team (managers) and report (HR) ----
+
+export const TeamTodayMemberSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  title: z.string(),
+  photoVersion: z.number().nullable(),
+  kind: z.enum(DayKind),
+  mode: z.enum(WorkMode).nullable(),
+  clockIn: z.iso.datetime({ offset: true }).nullable(),
+  clockOut: z.iso.datetime({ offset: true }).nullable(),
+  label: z.string().nullable(),
+  leaveUntil: z.iso.date().nullable(),
+  monthWorked: z.number().int(),
+  monthMinutes: z.number().int(),
+  monthMissing: z.number().int(),
+});
+export type TeamTodayMember = z.infer<typeof TeamTodayMemberSchema>;
+export const TeamTodaySchema = z.object({ members: z.array(TeamTodayMemberSchema) });
+
+const TeamDaySchema = z.object({
+  day: z.iso.date(),
+  kind: z.enum(DayKind),
+  mode: z.enum(WorkMode).nullable(),
+  label: z.string().nullable(),
+});
+export type TeamDay = z.infer<typeof TeamDaySchema>;
+export const TeamMonthSchema = z.object({
+  month: z.string(),
+  people: z.array(z.object({ id: z.uuid(), name: z.string(), days: z.array(TeamDaySchema) })),
+});
+export type TeamMonth = z.infer<typeof TeamMonthSchema>;
+
+export const ReportQuerySchema = z.object({
+  month: z.string().regex(MONTH_PATTERN),
+  /** Empty: every department. */
+  department: z.uuid().or(z.literal('')).default(''),
+});
+export type ReportQuery = z.infer<typeof ReportQuerySchema>;
+
+export const ReportRowSchema = z.object({
+  id: z.uuid(),
+  empCode: z.string(),
+  name: z.string(),
+  department: z.string(),
+  /** Days they were expected to work: worked, forgot to clock out, on leave or absent. */
+  workingDays: z.number().int(),
+  worked: z.number().int(),
+  office: z.number().int(),
+  remote: z.number().int(),
+  leave: z.number().int(),
+  absent: z.number().int(),
+  missing: z.number().int(),
+  totalMinutes: z.number().int(),
+});
+export type ReportRow = z.infer<typeof ReportRowSchema>;
+export const AttendanceReportSchema = z.object({
+  month: z.string(),
+  rows: z.array(ReportRowSchema),
+  departments: z.array(z.object({ id: z.uuid(), name: z.string() })),
+});
+export type AttendanceReport = z.infer<typeof AttendanceReportSchema>;
+
+export const TeamTodayRowSchema = z
+  .object({
+    employee_id: z.uuid(),
+    name: z.string(),
+    title: z.string(),
+    photo_version: z.number().nullable(),
+    kind: z.enum(DayKind),
+    mode: z.enum(WorkMode).nullable(),
+    clock_in: MaybeMoment,
+    clock_out: MaybeMoment,
+    label: z.string().nullable(),
+    leave_until: z.iso.date().nullable(),
+    month_worked: z.number().int(),
+    month_minutes: z.number().int(),
+    month_missing: z.number().int(),
+  })
+  .transform((r): TeamTodayMember => ({
+    id: r.employee_id,
+    name: r.name,
+    title: r.title,
+    photoVersion: r.photo_version,
+    kind: r.kind,
+    mode: r.mode,
+    clockIn: r.clock_in,
+    clockOut: r.clock_out,
+    label: r.label,
+    leaveUntil: r.leave_until,
+    monthWorked: r.month_worked,
+    monthMinutes: r.month_minutes,
+    monthMissing: r.month_missing,
+  }));
+
+export const TeamMonthRowSchema = z.object({
+  employee_id: z.uuid(),
+  name: z.string(),
+  day: z.iso.date(),
+  kind: z.enum(DayKind),
+  mode: z.enum(WorkMode).nullable(),
+  label: z.string().nullable(),
+});
+
+export const ReportDbRowSchema = z
+  .object({
+    employee_id: z.uuid(),
+    emp_code: z.string(),
+    name: z.string(),
+    department: z.string(),
+    working_days: z.number().int(),
+    worked: z.number().int(),
+    office: z.number().int(),
+    remote: z.number().int(),
+    leave_days: z.number().int(),
+    absent: z.number().int(),
+    missing: z.number().int(),
+    total_minutes: z.number().int(),
+  })
+  .transform((r): ReportRow => ({
+    id: r.employee_id,
+    empCode: r.emp_code,
+    name: r.name,
+    department: r.department,
+    workingDays: r.working_days,
+    worked: r.worked,
+    office: r.office,
+    remote: r.remote,
+    leave: r.leave_days,
+    absent: r.absent,
+    missing: r.missing,
+    totalMinutes: r.total_minutes,
+  }));

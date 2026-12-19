@@ -328,7 +328,7 @@ from employees a join users u on u.id = a.user_id,
      lateral (select current_date - extract(isodow from current_date)::int + 4 as d) w
 where u.name = 'Arjun Rao';
 
--- 19. Attendance for the last six weeks: everyone clocks in on working days they weren't away.
+-- 19. Attendance for the last two months: everyone clocks in on working days they weren't away.
 -- Times and office/remote vary by person and day, but the same on every reseed. About one day
 -- in 25 has no clock-out, so there's something to fix; Rahul has already asked about one.
 insert into attendance_days (employee_id, day, clock_in, clock_out, mode)
@@ -340,7 +340,7 @@ select e.id, d::date,
             then 'remote'::work_mode else 'office'::work_mode end
 from employees e
 join locations l on l.id = e.location_id
-cross join generate_series(current_date - 42, current_date - 1, interval '1 day') d
+cross join generate_series(current_date - 62, current_date - 1, interval '1 day') d
 where e.emp_code like 'LUM%' and e.status in ('active', 'notice_period')
   and d::date >= e.join_date
   and extract(isodow from d) between 1 and 5
