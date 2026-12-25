@@ -144,7 +144,8 @@
     "teamAttendance": "Team attendance",
     "projects": "Projects",
     "myProjects": "My projects",
-    "allocation": "Allocation"
+    "allocation": "Allocation",
+    "timesheet": "Timesheet"
   },
   "auth": {
     "signOut": "Sign out"
@@ -490,7 +491,7 @@
     },
     "approvals": {
       "title": "Approvals",
-      "description": "Leave and attendance fixes waiting for your decision.",
+      "description": "Leave, attendance fixes and timesheets waiting for your decision.",
       "empty": "You're all caught up.",
       "emptyDescription": "New requests from your team will show up here.",
       "requested": "Requested {date}",
@@ -1850,6 +1851,135 @@
       "emptyDescription": "There's nobody under you here yet.",
       "errorTitle": "Couldn't load allocation",
       "errorDescription": "Refresh the page to try again."
+    }
+  },
+  "timesheets": {
+    "title": "Timesheet",
+    "subtitle": "Your week in hours, against your projects and internal time. Submit it when the week is done; {manager} approves it.",
+    "subtitleNoManager": "Your week in hours, against your projects and internal time. Submit it when the week is done.",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "thisWeek": "This week",
+    "weekRange": "{from} – {to}",
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "returned": "Sent back"
+    },
+    "save": {
+      "saved": "Saved",
+      "saving": "Saving…",
+      "unsaved": "Not saved yet",
+      "invalid": "Fix the red cells to save",
+      "error": "Couldn't save. Try again."
+    },
+    "submit": "Submit week",
+    "returnedTitle": "{name} sent this week back",
+    "returnedTitleUnknown": "This week was sent back",
+    "submittedNote": "Submitted. Waiting for {name}.",
+    "submittedNoteUnknown": "Submitted. Waiting for approval.",
+    "approvedNote": "Approved by {name}.",
+    "approvedNoteUnknown": "Approved.",
+    "grid": {
+      "label": "Hours for the week of {week}",
+      "project": "Project",
+      "total": "Total",
+      "dayTotal": "Day total",
+      "cell": "{row}, {day}",
+      "internal": "Internal time",
+      "billable": "billable",
+      "plan": "plan {hours}h",
+      "addInternal": "Internal time",
+      "remove": "Remove {name}",
+      "holiday": "Holiday",
+      "leave": "Leave",
+      "none": "—",
+      "noRows": "You're not on any project this week. Add internal time to log hours.",
+      "hint": "Half hours, up to 24 a day. Holidays and leave are filled in for you. Under each project: what your share of the week plans for it."
+    },
+    "summary": {
+      "title": "Week total",
+      "of": "of {hours}h expected",
+      "workingDays": "Working days",
+      "workingDaysValue": "{count, plural, =0 {None} one {# day} other {# days}}",
+      "billable": "Billable",
+      "projects": "Projects",
+      "internal": "Internal",
+      "hours": "{hours}h",
+      "planTitle": "Planned vs logged",
+      "planOver": "Your shares add up to more than a week, so the plan is more than the week holds.",
+      "planValue": "{logged} of {planned}h"
+    },
+    "recent": {
+      "title": "Recent weeks",
+      "empty": "No weeks yet.",
+      "open": "Open the week of {week}"
+    },
+    "submitDialog": {
+      "title": "Submit {week}?",
+      "body": "{manager} gets it to approve. You can't change it unless it's sent back.",
+      "bodyNoManager": "It goes for approval. You can't change it unless it's sent back.",
+      "total": "Total",
+      "short": "That's {hours}h short of the {expected}h this week expects.",
+      "cancel": "Cancel",
+      "confirm": "Submit week"
+    },
+    "submitted": "Week submitted",
+    "notEmployeeTitle": "No timesheet here",
+    "notEmployeeBody": "Timesheets are for employees.",
+    "errorTitle": "Couldn't load this week",
+    "errorBody": "Refresh the page to try again.",
+    "errors": {
+      "not_employee": "Only employees have a timesheet.",
+      "week_invalid": "That isn't the start of a week.",
+      "week_future": "This week hasn't started yet.",
+      "week_locked": "This week is submitted, so it can't change now.",
+      "entries_invalid": "Something in the grid isn't right. Refresh and try again.",
+      "day_outside_week": "A day is outside this week. Refresh and try again.",
+      "hours_invalid": "Use half hours, up to 24 a day.",
+      "day_over_24": "A day can't hold more than 24 hours.",
+      "day_not_open": "Holidays and leave days can't hold hours.",
+      "project_not_yours": "You're not on one of these projects that week.",
+      "bucket_invalid": "One kind of internal time has been switched off. Refresh and try again.",
+      "week_empty": "Add some hours before you submit.",
+      "invalid_input": "Check the grid and try again.",
+      "unauthenticated": "You've been signed out. Sign in and try again.",
+      "forbidden": "You can't change this timesheet.",
+      "server_error": "Something went wrong. Try again."
+    },
+    "approvals": {
+      "title": "Timesheets",
+      "none": "No timesheets waiting.",
+      "week": "Week of {week}",
+      "submittedOn": "submitted {when}",
+      "of": "of {hours}h",
+      "showDays": "Show days",
+      "hideDays": "Hide days",
+      "approve": "Approve",
+      "return": "Send back",
+      "approved": "{name}'s week approved",
+      "returned": "{name}'s week sent back",
+      "returnTitle": "Send {name}'s week back?",
+      "returnHint": "It opens again for them with your note.",
+      "returnNote": "What to fix",
+      "cancel": "Cancel",
+      "short": "Short by {hours}h",
+      "overPlan": "{code} is {hours}h over plan",
+      "missingTitle": "Not submitted yet · week of {week}",
+      "missingDraft": "{hours}h saved as a draft",
+      "missingNothing": "Nothing saved yet",
+      "errors": {
+        "not_found": "This timesheet doesn't exist any more.",
+        "own_timesheet": "You can't approve your own timesheet.",
+        "not_submitted": "This week isn't waiting for approval any more.",
+        "note_required": "Say what to fix.",
+        "note_too_long": "Keep the note under 500 characters.",
+        "invalid_input": "Check the note and try again.",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't decide this timesheet.",
+        "server_error": "Something went wrong. Try again."
+      }
     }
   }
 }

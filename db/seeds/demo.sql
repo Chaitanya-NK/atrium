@@ -14,6 +14,7 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from timesheets;
 delete from projects;
 delete from attendance_fixes;
 delete from attendance_days;
@@ -436,5 +437,80 @@ from (values
   ('PAY', 'Parallel run', -120, 'done'), ('PAY', 'First solo run', -60, 'done')
 ) as s(code, name, due, status)
 join projects p on p.code = s.code;
+
+-- 21. Timesheets. Four weeks back everyone's weeks are approved; last week Neha's team has
+-- submitted (Ishita hasn't), Rahul is waiting on Chaitanya, and this week is a draft so far.
+do $$
+declare
+  v_this date := date_trunc('week', current_date)::date;
+  v_emp  record;
+  v_week date;
+  v_day  record;
+  v_ts   uuid;
+  v_left numeric;
+  v_share numeric;
+  v_status timesheet_status;
+  v_scale numeric;
+  v_p record;
+  v_mtg uuid := (select id from time_buckets where code = 'MTG');
+  v_adm uuid := (select id from time_buckets where code = 'ADM');
+  v_decider uuid;
+begin
+  for v_emp in
+    select e.id, e.emp_code, e.manager_id from employees e
+    where e.status in ('active', 'notice_period') and e.archived_at is null
+  loop
+    for v_week in select generate_series(v_this - 28, v_this, interval '7 days')::date loop
+      v_status := case
+        when v_week = v_this then 'draft'
+        when v_week = v_this - 7 and v_emp.emp_code = 'LUM013' then 'draft'
+        when v_week = v_this - 7 and v_emp.emp_code in ('LUM010', 'LUM011', 'LUM012', 'LUM014') then 'submitted'
+        when v_week = v_this - 7 then null
+        else 'approved' end;
+      continue when v_status is null;
+      continue when v_week = v_this and v_emp.emp_code not in ('LUM014', 'LUM010', 'LUM012');
+      v_decider := case when v_status = 'approved' then v_emp.manager_id end;
+      insert into timesheets (employee_id, week_start, status, submitted_at, decided_at, decided_by)
+      values (v_emp.id, v_week, v_status,
+              case when v_status in ('submitted', 'approved') then v_week + 5 end,
+              case when v_status = 'approved' then v_week + 8 end, v_decider)
+      returning id into v_ts;
+
+      select greatest(100, coalesce(sum(m.allocation), 0)) into v_scale
+      from project_members m join projects p on p.id = m.project_id
+      where m.employee_id = v_emp.id and m.left_on is null and p.status in ('planning', 'active')
+        and m.joined_on <= v_week;
+
+      for v_day in select w.day from ts_week_days(v_emp.id, v_week) w
+                   where w.kind = 'work' and w.day < current_date
+                     and not (v_emp.emp_code = 'LUM013' and v_week = v_this - 7 and w.day > v_week + 2) loop
+        v_left := 8;
+        for v_p in select m.project_id, m.allocation from project_members m join projects p on p.id = m.project_id
+                   where m.employee_id = v_emp.id and m.left_on is null and p.status in ('planning', 'active')
+                     and m.joined_on <= v_week loop
+          v_share := round(7 * v_p.allocation / v_scale * 2) / 2;
+          if v_emp.emp_code = 'LUM011' and v_week = v_this - 7 and v_day.day = v_week + 2 then
+            v_share := v_share - 2;
+          end if;
+          if v_share > 0 then
+            insert into timesheet_entries (timesheet_id, project_id, day, hours) values (v_ts, v_p.project_id, v_day.day, v_share);
+            v_left := v_left - v_share;
+          end if;
+        end loop;
+        if v_emp.emp_code = 'LUM011' and v_week = v_this - 7 and v_day.day = v_week + 2 then
+          v_left := v_left - 2;
+        end if;
+        if v_left >= 1 then
+          insert into timesheet_entries (timesheet_id, bucket_id, day, hours) values (v_ts, v_mtg, v_day.day, 1);
+          v_left := v_left - 1;
+        end if;
+        if v_left > 0 then
+          insert into timesheet_entries (timesheet_id, bucket_id, day, hours) values (v_ts, v_adm, v_day.day, v_left);
+        end if;
+      end loop;
+    end loop;
+  end loop;
+end;
+$$;
 
 commit;

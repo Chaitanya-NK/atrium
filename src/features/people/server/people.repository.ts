@@ -1,5 +1,5 @@
 import 'server-only';
-import { callFn, execFn } from '@/server/db/call';
+import { callFn, execFn, jsonArg } from '@/server/db/call';
 import {
   PEOPLE_PAGE_SIZE,
   PHOTO_EXTENSIONS,
@@ -113,12 +113,12 @@ export const peopleRepository = {
     return execFn('profile_update_section', [
       actorId,
       input.section,
-      JSON.stringify(toColumns(input.data)),
+      jsonArg(toColumns(input.data)),
     ]);
   },
 
   setSkills(actorId: string, input: SetSkillsInput): Promise<void> {
-    return execFn('profile_set_skills', [actorId, JSON.stringify(input.skills)]);
+    return execFn('profile_set_skills', [actorId, jsonArg(input.skills)]);
   },
 
   searchSkills(actorId: string, query: string | null): Promise<SkillOption[]> {
@@ -165,7 +165,7 @@ export const peopleRepository = {
   async setAskMeAbout(actorId: string, input: SetAskMeAboutInput): Promise<string[]> {
     const [row] = await callFn(
       'profile_set_ask_me_about',
-      [actorId, JSON.stringify(input.topics)],
+      [actorId, jsonArg(input.topics)],
       AskMeAboutRowSchema,
     );
     if (!row) throw new Error('profile_set_ask_me_about returned no row');

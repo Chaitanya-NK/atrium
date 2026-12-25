@@ -2,8 +2,17 @@ import 'server-only';
 import { z } from 'zod';
 import { getDb } from './client';
 
+/**
+ * A value for a jsonb argument. Pass objects and arrays through jsonArg(): a JSON.stringify()
+ * string would reach Postgres as a JSON *string* ("[…]"), not as the array or object inside it.
+ */
+export class JsonArg {
+  constructor(readonly value: unknown) {}
+}
+export const jsonArg = (value: unknown) => new JsonArg(value);
+
 /** Values we allow as stored-function arguments. */
-export type FnArg = string | number | boolean | null | Date | string[];
+export type FnArg = string | number | boolean | null | Date | string[] | JsonArg;
 
 const FUNCTION_NAME = /^[a-z][a-z0-9_]*$/;
 
@@ -20,7 +29,10 @@ export async function callFn<TRow extends z.ZodType>(
 
   if (!FUNCTION_NAME.test(name)) throw new Error(`Invalid function name: ${name}`);
   const placeholders = args.map((_, i) => `$${i + 1}`).join(', ');
-  const rows = await db.unsafe(`select * from ${name}(${placeholders})`, [...args]);
+  const params = args.map((arg) =>
+    arg instanceof JsonArg ? db.json(arg.value as Parameters<typeof db.json>[0]) : arg,
+  );
+  const rows = await db.unsafe(`select * from ${name}(${placeholders})`, params);
   return rows.map((row) => rowSchema.parse(row));
 }
 

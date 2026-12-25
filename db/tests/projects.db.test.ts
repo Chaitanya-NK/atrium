@@ -31,6 +31,7 @@ const ruleOf = async (
  * Rahul 70%) and Beta (planning, Rahul 50%). Rahul's week is 120%.
  */
 const arrange = async (tx: postgres.TransactionSql) => {
+  await tx`delete from timesheet_entries where project_id is not null`;
   await tx`delete from projects`;
   for (const id of [neha, aditya, rahul, ishita]) {
     await tx`update employees set status = 'active', archived_at = null where id = ${id}`;
