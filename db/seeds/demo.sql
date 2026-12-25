@@ -879,7 +879,7 @@ update tickets set rating = 4, rated_at = now() - interval '16 days' where subje
 
 
 -- 26. Onboarding. Department extras on top of the company checklist, then six joiners:
--- Riya starts in 10 days and is nearly ready (her laptop still to hand out); Arnav starts
+-- Riya starts in 10 days and is nearly ready (her documents and laptop still to come); Arnav starts
 -- tomorrow with late tasks and no buddy; Zoya hasn't accepted her invite yet; Kabir (your
 -- report, with Rahul as buddy) and Meghna are in their first month; Ira is done.
 insert into onboarding_template_tasks (department_id, title, hint, owner, due_days, joiner_sees, link)
@@ -906,8 +906,7 @@ create temp table demo_joiners (
 insert into demo_joiners values
   ('LUM032', 'Riya', 'Kapoor', 'Engineering', 'Frontend Engineer', 'Hyderabad', 'LUM009', 'Platform', 10, true,
    'LUM022', 'LUM012', array['Send the offer letter and contract', 'Fill in your personal details',
-   'Add your bank details for payroll', 'Pick your welcome kit', 'Upload your ID proof and signed contract',
-   'Pick a buddy', 'Write the first-week plan', 'Email and Slack accounts'], null),
+   'Add your bank details for payroll', 'Pick your welcome kit', 'Pick a buddy', 'Write the first-week plan', 'Email and Slack accounts'], null),
   ('LUM033', 'Arnav', 'Mehta', 'Sales', 'Account Executive', 'Pune', 'LUM008', 'Sales', 1, true,
    'LUM005', null, array['Send the offer letter and contract', 'Fill in your personal details',
    'Pick your welcome kit', 'Write the first-week plan', 'CRM and sales tools', 'Email and Slack accounts'], null),
@@ -964,6 +963,54 @@ begin
           else v_emp.id end
     where t.onboarding_id = v_id
       and (t.title = any(j.done) or (j.done is null and not t.title = any(j.open)));
+  end loop;
+end;
+$$;
+
+-- What the joiners sent before day 1. Bank numbers here are stand-ins, not encrypted with your
+-- key, so "Show" can't read them; a number saved in the app can be.
+insert into employee_personal (employee_id, address, emergency_name, emergency_relation, emergency_phone)
+select e.id, x.address, x.ename, x.rel, x.ephone
+from (values
+  ('LUM032', 'Flat 402, Aparna Towers, Kondapur, Hyderabad 500084', 'Anil Kapoor', 'Father', '+91 98480 11223'),
+  ('LUM033', '12 Baner Road, Pune 411045', 'Sunita Mehta', 'Mother', '+91 98220 33445'),
+  ('LUM035', '7-1-45 Ameerpet, Hyderabad 500016', 'Farah Sethi', 'Sister', '+91 99490 55667'),
+  ('LUM036', '22 4th Cross, Indiranagar, Bengaluru 560038', 'Ravi Rao', 'Husband', '+91 98450 77889'),
+  ('LUM037', '5 Aundh, Pune 411007', 'Meena Joshi', 'Mother', '+91 98230 99001')
+) as x(code, address, ename, rel, ephone)
+join employees e on e.emp_code = x.code;
+
+insert into employee_profiles (employee_id, phone)
+select e.id, x.phone
+from (values ('LUM032', '+91 90000 32032'), ('LUM033', '+91 90000 33033'), ('LUM035', '+91 90000 35035'),
+             ('LUM036', '+91 90000 36036'), ('LUM037', '+91 90000 37037')) as x(code, phone)
+join employees e on e.emp_code = x.code
+on conflict (employee_id) do update set phone = excluded.phone;
+
+update employees e set birth_date = x.born::date
+from (values ('LUM032', '1999-08-14'), ('LUM033', '1997-03-02'), ('LUM035', '1998-11-20'),
+             ('LUM036', '1995-06-09'), ('LUM037', '1996-01-27')) as x(code, born)
+where e.emp_code = x.code;
+
+insert into employee_bank_accounts (employee_id, holder_name, account_cipher, account_last4, ifsc, bank_name)
+select e.id, u.name, 'v1:ZGVtbw==', x.last4, x.ifsc, x.bank
+from (values ('LUM032', '4821', 'HDFC0001234', 'HDFC Bank'), ('LUM035', '1190', 'ICIC0000456', 'ICICI Bank'),
+             ('LUM036', '7305', 'SBIN0004321', 'State Bank of India'), ('LUM037', '6618', 'UTIB0000789', 'Axis Bank')
+) as x(code, last4, ifsc, bank)
+join employees e on e.emp_code = x.code
+join users u on u.id = e.user_id;
+
+-- Riya picked a MacBook Pro with a monitor and a headset (IT gets a task for each); Arnav a Dell.
+do $$
+declare
+  j record;
+begin
+  for j in select e.user_id, o.id as onb, x.laptop, x.tshirt, x.extras
+           from (values ('LUM032', 'macbook_pro_14', 'm', array['monitor', 'headset']),
+                        ('LUM033', 'dell_latitude', 'l', array[]::text[])) as x(code, laptop, tshirt, extras)
+           join employees e on e.emp_code = x.code
+           join onboardings o on o.employee_id = e.id loop
+    perform onboarding_save_kit(j.user_id, j.onb, j.laptop, j.tshirt, 'us', j.extras, null, current_date);
   end loop;
 end;
 $$;

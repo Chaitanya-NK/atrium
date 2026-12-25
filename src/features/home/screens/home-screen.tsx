@@ -7,6 +7,7 @@ import {
   CheckCircleIcon,
   ClockIcon,
   DashboardIcon,
+  SparkleIcon,
   SunIcon,
   UserPlusIcon,
 } from '@kineticui/icons';
@@ -89,6 +90,15 @@ export function HomeScreen({ today }: HomeScreenProps) {
             label={t('approvalsWaiting')}
             value={data.approvalsWaiting}
             icon={<CheckCircleIcon />}
+          />
+        ) : null}
+        {onboarding.data?.hasWelcome ? (
+          <StatLink
+            href={ROUTES.welcome}
+            label={t('welcome')}
+            value={onboarding.data.welcomeTodos}
+            hint={t('welcomeHint')}
+            icon={<SparkleIcon />}
           />
         ) : null}
         {onboardingTasks > 0 ? (

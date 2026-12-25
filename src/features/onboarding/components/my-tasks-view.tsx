@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { Badge, Button, EmptyState, Skeleton, toast } from '@kineticui/ui';
 import { CheckCircleIcon, PlusIcon, TrashIcon } from '@kineticui/icons';
 import { PersonAvatar } from '@/features/people';
-import { MANAGER_TASK_OWNERS } from '../constants/onboarding.constants';
+import { ASSET_LINKS, KIT_EXTRAS, MANAGER_TASK_OWNERS } from '../constants/onboarding.constants';
 import { OnboardingLink, OnboardingOwner } from '../enums/onboarding.enums';
 import { useDayLabels } from '../hooks/use-day-labels';
 import { useMyOnboardingTasks, useRemoveTask, useSetTaskDone } from '../hooks/use-onboarding';
@@ -17,12 +17,19 @@ import { BuddyDialog } from './buddy-dialog';
 import { StatBox } from './stat-box';
 import { TaskRow } from './task-row';
 
-type AssignTarget = { kind: AssetLink; employeeId: string; name: string; location: string };
+type AssignTarget = {
+  kind: AssetLink;
+  employeeId: string;
+  name: string;
+  location: string;
+  prefer: string | null;
+};
 
 /** The viewer's own tasks for people joining: IT's, a manager's, a buddy's. */
 export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
   const t = useTranslations('onboarding.mine');
   const tl = useTranslations('onboarding.link');
+  const tk = useTranslations('onboarding.kit');
   const days = useDayLabels(today);
   const mine = useMyOnboardingTasks();
   const setDone = useSetTaskDone();
@@ -78,8 +85,8 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
         </Button>
       );
     }
-    if (!task.doneAt && task.link && task.link !== OnboardingLink.Buddy && isIt) {
-      const kind = task.link;
+    if (!task.doneAt && task.link && ASSET_LINKS.includes(task.link) && isIt) {
+      const kind = task.link as AssetLink;
       return (
         <Button
           size="sm"
@@ -89,10 +96,17 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
               employeeId: joiner.person.id,
               name: joiner.person.name,
               location: joiner.location,
+              // Their kit's laptop, or the desk extra this task is for, comes first in stock.
+              prefer:
+                kind === OnboardingLink.Laptop ? (task.kit?.match ?? null) : (task.kitItem ?? null),
             })
           }
         >
-          {t('assign', { what: tl(task.link) })}
+          {t('assign', {
+            what: task.kitItem
+              ? tk(`extraNames.${task.kitItem as (typeof KIT_EXTRAS)[number]}`).toLowerCase()
+              : tl(task.link),
+          })}
         </Button>
       );
     }
@@ -163,6 +177,17 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
                 <span className="text-muted text-sm">
                   {[joiner.person.title, joiner.department, joiner.location].join(' · ')}
                 </span>
+                {isIt && joiner.tasks[0]?.kit ? (
+                  <span className="text-muted text-xs">
+                    {t('kit', {
+                      laptop: joiner.tasks[0].kit.laptop,
+                      extras: joiner.tasks[0].kit.extras
+                        .map((x) => tk(`extraNames.${x as (typeof KIT_EXTRAS)[number]}`))
+                        .join(', '),
+                      count: joiner.tasks[0].kit.extras.length,
+                    })}
+                  </span>
+                ) : null}
                 <span className="text-subtle text-xs">
                   {t('starts', {
                     date: days.date(joiner.startDate),

@@ -45,6 +45,8 @@ export const ROUTES = {
   /** The printable handover form for one person (its own page, without the sidebar). */
   assetHandover: (employeeId: string) => `/handover/${employeeId}`,
   onboarding: '/onboarding',
+  /** A joiner's own page: to-dos before day 1, their people, their first weeks. */
+  welcome: '/welcome',
   /** HR's page for one joiner's checklist. */
   onboardingPerson: (id: string) => `/onboarding/${id}`,
   onboardingTemplates: '/onboarding/templates',

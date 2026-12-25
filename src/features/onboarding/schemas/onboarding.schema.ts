@@ -16,6 +16,9 @@ export const ViewerSchema = z.object({
   isIt: z.boolean(),
   /** The viewer's own tasks still to do. */
   openTasks: z.number().int(),
+  /** The viewer is joining: they have a welcome page, and to-dos still open on it. */
+  hasWelcome: z.boolean(),
+  welcomeTodos: z.number().int(),
 });
 export type OnboardingViewer = z.infer<typeof ViewerSchema>;
 
@@ -103,6 +106,18 @@ export const MyTaskSchema = z.object({
   doneBy: z.string().nullable(),
   oneOff: z.boolean(),
   canRemove: z.boolean(),
+  /** IT tasks made from the welcome kit: which extra. */
+  kitItem: z.string().nullable(),
+  /** The kit the joiner picked, for IT. match: how the laptop's stock names start. */
+  kit: z
+    .object({
+      laptop: z.string(),
+      match: z.string(),
+      tshirt: z.string(),
+      keyboard: z.string(),
+      extras: z.array(z.string()),
+    })
+    .nullable(),
 });
 export type MyTask = z.infer<typeof MyTaskSchema>;
 export const MyTasksSchema = z.object({ tasks: z.array(MyTaskSchema) });
@@ -218,11 +233,19 @@ const TimeRowSchema = z.union([
 ]);
 
 export const ViewerRowSchema = z
-  .object({ can_manage: z.boolean(), is_it: z.boolean(), open_tasks: z.number().int() })
+  .object({
+    can_manage: z.boolean(),
+    is_it: z.boolean(),
+    open_tasks: z.number().int(),
+    has_welcome: z.boolean(),
+    welcome_todos: z.number().int(),
+  })
   .transform((r): OnboardingViewer => ({
     canManage: r.can_manage,
     isIt: r.is_it,
     openTasks: r.open_tasks,
+    hasWelcome: r.has_welcome,
+    welcomeTodos: r.welcome_todos,
   }));
 
 export const BoardRowRowSchema = z
@@ -329,6 +352,8 @@ export const MyTaskRowSchema = z
     done_by: z.string().nullable(),
     one_off: z.boolean(),
     can_remove: z.boolean(),
+    kit_item: z.string().nullable(),
+    kit: MyTaskSchema.shape.kit,
   })
   .transform((r): MyTask => ({
     id: r.id,
@@ -349,6 +374,8 @@ export const MyTaskRowSchema = z
     doneBy: r.done_by,
     oneOff: r.one_off,
     canRemove: r.can_remove,
+    kitItem: r.kit_item,
+    kit: r.kit,
   }));
 
 export const TemplateListRowSchema = z.object({

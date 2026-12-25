@@ -20,7 +20,9 @@
     "errorTitle": "Couldn't load your dashboard",
     "errorDescription": "Check your connection and try again.",
     "onboardingTasks": "Onboarding tasks",
-    "onboardingTasksHint": "for people joining"
+    "onboardingTasksHint": "for people joining",
+    "welcome": "Your onboarding",
+    "welcomeHint": "to-dos left on your welcome page"
   },
   "login": {
     "title": "Sign in to Atrium",
@@ -3166,7 +3168,11 @@
       "laptop": "laptop",
       "phone": "phone",
       "accessory": "accessory",
-      "access_card": "access card"
+      "access_card": "access card",
+      "personal": "personal details",
+      "bank": "bank details",
+      "documents": "documents",
+      "kit": "welcome kit"
     },
     "phase": {
       "before": "Before day 1",
@@ -3258,7 +3264,8 @@
       "starts": "{date} · {when}",
       "joinerProgress": "{name}'s own to-dos: {done} of {total} done",
       "doneBy": "done by {name}",
-      "addTask": "Add a task just for {name}"
+      "addTask": "Add a task just for {name}",
+      "kit": "Kit: {laptop}{count, plural, =0 {} other {, {extras}}}"
     },
     "checklist": {
       "back": "Onboarding",
@@ -3370,7 +3377,7 @@
       "emptyBody": "People in this department get the company tasks only.",
       "joinerSees": "Joiner sees it",
       "teamOnly": "Team only",
-      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} other {ticks itself when IT hands over the {label}}}"
+      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} personal {ticks itself when they send their details} bank {ticks itself when they send their bank details} documents {ticks itself when their ID proof and contract are in} kit {ticks itself when they pick their kit} other {ticks itself when IT hands over the {label}}}"
     },
     "templateTask": {
       "newTitle": "New task for {template}",
@@ -3384,7 +3391,7 @@
       "dueHint": "Days from the start date: −7 is a week before, 0 is day 1.",
       "link": "Ticks itself",
       "noLink": "No, someone ticks it",
-      "linkOption": "{what, select, buddy {When a buddy is picked} other {When IT hands over a {label}}}",
+      "linkOption": "{what, select, buddy {When a buddy is picked} personal {When they send their personal details} bank {When they send their bank details} documents {When their ID proof and contract are in} kit {When they pick their welcome kit} other {When IT hands over a {label}}}",
       "joinerSees": "The joiner sees it on their welcome page",
       "joinerAlwaysSees": "Joiners always see their own tasks.",
       "remove": "Remove",
@@ -3403,10 +3410,210 @@
         "hint_too_long": "Keep the details under {max} characters.",
         "owner_not_allowed": "Pick who does it.",
         "due_out_of_range": "Pick a day within {max} days of the start date.",
-        "link_wrong_owner": "Only IT's tasks can tick on an asset, and only the manager's on a buddy.",
+        "link_wrong_owner": "That doesn't fit who does it: assets are IT's, a buddy the manager's, and details, documents and the kit the joiner's.",
         "not_found": "This task is gone. Reload the page.",
         "forbidden": "Only HR can change templates.",
         "unauthenticated": "Your session ended. Sign in again.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "welcome": {
+      "pageTitle": "Welcome",
+      "kicker": "Welcome aboard",
+      "title": "Hi {name}, you start on {date}",
+      "titleStarted": "Hi {name}, welcome to your first month",
+      "intro": "{title} in {team}, {location} office.",
+      "introBefore": "A few things to sort before then, so day one is about people, not paperwork.",
+      "introStarted": "Here's what's still ahead in your first weeks.",
+      "daysToGo": "{count, plural, one {day to go} other {days to go}}",
+      "todosDone": "to-dos done",
+      "beforeTitle": "Before you start",
+      "laterTitle": "Your first weeks",
+      "laterHint": "What's planned, and who's doing it. Tick your own as you go.",
+      "change": "Change",
+      "open": {
+        "personal": "Fill in",
+        "bank": "Add",
+        "documents": "Upload",
+        "kit": "Pick"
+      },
+      "status": {
+        "personal": "Saved",
+        "bank": "Saved · account ending {last4}",
+        "documents": "{ids, plural, =0 {No ID proof yet} one {# ID proof} other {# ID proofs}} · {contracts, plural, =0 {no contract yet} other {contract in}}",
+        "kit": "{laptop} · T-shirt {size}"
+      },
+      "dueBy": "by {date}",
+      "lateBy": "was due {date}",
+      "toggleFailed": "Couldn't save that. Try again.",
+      "peopleTitle": "Your people",
+      "manager": "Your manager",
+      "buddy": "Your buddy",
+      "hr": "HR, for anything",
+      "noManager": "Your manager will show here.",
+      "noBuddy": "Your buddy will show here once they're picked.",
+      "noHr": "",
+      "team": "{team} · {count, plural, one {# person} other {# people}}",
+      "dayOneTitle": "Day one",
+      "office": "{location} office",
+      "ask": "Questions? Write to {name}",
+      "errorTitle": "Your welcome page isn't here",
+      "errorBody": "It's for people joining, until the end of their first month.",
+      "beforeTitleStarted": "Before day 1",
+      "openApp": "Open Atrium"
+    },
+    "personal": {
+      "title": "Personal details",
+      "subtitle": "Only you and HR see these.",
+      "address": "Home address",
+      "addressHint": "Flat, street, area, city, PIN",
+      "birthDate": "Date of birth",
+      "datePlaceholder": "Pick a date",
+      "phone": "Mobile number",
+      "emergency": "Emergency contact",
+      "emergencyName": "Name",
+      "emergencyRelation": "Relationship",
+      "relationHint": "Mother, partner, friend…",
+      "emergencyPhone": "Their phone",
+      "cancel": "Cancel",
+      "submit": "Save details",
+      "saving": "Saving…",
+      "savedShort": "Saved",
+      "saved": "Your details are saved",
+      "errors": {
+        "address_invalid": "Add your address, up to {max} characters.",
+        "birth_date_invalid": "Pick your date of birth.",
+        "phone_invalid": "Enter a phone number, like +91 98765 43210.",
+        "emergency_name_invalid": "Add their name, up to {max} characters.",
+        "emergency_relation_invalid": "Say how you know them, in a few words.",
+        "emergency_phone_invalid": "Enter their phone number, like +91 98765 43210.",
+        "not_found": "Your checklist is gone. Reload the page.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "bank": {
+      "title": "Bank details for payroll",
+      "subtitle": "Where your salary goes. Only HR and Finance can see the full number.",
+      "holder": "Account holder's name",
+      "account": "Account number",
+      "confirm": "Account number again",
+      "ifsc": "IFSC",
+      "bankName": "Bank (optional)",
+      "privacy": "Encrypted before it's stored. After saving, you'll see only its last four digits.",
+      "replacing": "Saving replaces the account ending {last4}.",
+      "cancel": "Cancel",
+      "submit": "Save bank details",
+      "saving": "Saving…",
+      "savedShort": "Saved",
+      "saved": "Your bank details are saved",
+      "errors": {
+        "holder_invalid": "Add the name on the account, up to {max} characters.",
+        "account_invalid": "Account numbers are 9 to 18 digits.",
+        "account_mismatch": "The two numbers don't match.",
+        "ifsc_invalid": "IFSC is 11 characters, like HDFC0001234.",
+        "bank_name_too_long": "Keep the bank's name under {max} characters.",
+        "bank_key_missing": "Bank details can't be saved yet: the encryption key isn't set up. Tell HR.",
+        "not_found": "Your checklist is gone. Reload the page.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "documents": {
+      "title": "Your documents",
+      "subtitle": "Only you and HR can open them.",
+      "kinds": {
+        "id_proof": {
+          "title": "ID proof",
+          "hint": "PAN card and Aadhaar, front and back"
+        },
+        "contract": {
+          "title": "Signed contract",
+          "hint": "Every page, signed"
+        }
+      },
+      "upload": "Upload",
+      "sending": "Sending",
+      "none": "Nothing yet.",
+      "remove": "Remove {name}",
+      "removeFailed": "Couldn't remove it. Try again.",
+      "added": "{count, plural, one {File added} other {# files added}}",
+      "rules": "PDF, PNG, JPG or WEBP, up to {max} MB each.",
+      "done": "Done",
+      "errors": {
+        "type": "Send a PDF or a photo (PNG, JPG or WEBP).",
+        "size": "Each file can be up to {max} MB.",
+        "upload": "The upload didn't go through. Try again.",
+        "save": "The file is up, but couldn't be added. Try again."
+      }
+    },
+    "kit": {
+      "title": "Your welcome kit",
+      "subtitle": "Ready on your desk on day one. You can change it until then.",
+      "laptop": "Laptop",
+      "tshirt": "T-shirt size",
+      "keyboard": "Keyboard layout",
+      "keyboards": {
+        "us": "US layout",
+        "uk": "UK layout",
+        "in": "Indian layout"
+      },
+      "extras": "Desk extras",
+      "extraNames": {
+        "monitor": "Monitor",
+        "headset": "Headset",
+        "mouse": "Mouse"
+      },
+      "note": "Anything else?",
+      "notePlaceholder": "Optional: a left-handed mouse, a standing desk…",
+      "cancel": "Cancel",
+      "submit": "Save my kit",
+      "saving": "Saving…",
+      "savedShort": "Saved",
+      "saved": "Your kit is saved",
+      "errors": {
+        "laptop_invalid": "Pick a laptop.",
+        "tshirt_invalid": "Pick a T-shirt size.",
+        "keyboard_invalid": "Pick a keyboard layout.",
+        "extras_invalid": "Pick from the extras listed.",
+        "note_too_long": "Keep it under {max} characters.",
+        "kit_locked": "You've started, so the kit can't change now. Ask IT.",
+        "not_found": "Your checklist is gone. Reload the page.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "sent": {
+      "title": "What {name} sent",
+      "personal": "Personal details",
+      "address": "Address",
+      "born": "Born",
+      "phone": "Phone",
+      "emergency": "Emergency",
+      "bank": "Bank",
+      "show": "Show",
+      "ifsc": "IFSC {ifsc}",
+      "logged": "showing the number is logged",
+      "documents": "Documents",
+      "kinds": {
+        "id_proof": "ID proof",
+        "contract": "Contract"
+      },
+      "kit": "Welcome kit",
+      "size": "T-shirt {size}",
+      "notYet": "Not sent yet",
+      "revealErrors": {
+        "cannot_decrypt": "This number can't be read with the current key.",
+        "not_found": "No bank details saved.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
         "invalid_input": "Check the fields and try again.",
         "server_error": "Something went wrong. Try again."
       }

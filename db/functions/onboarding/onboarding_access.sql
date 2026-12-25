@@ -149,7 +149,8 @@ create trigger employees_onboarding_join_date
   for each row when (old.join_date is distinct from new.join_date)
   execute function onboarding_follow_join_date();
 
--- IT handed the joiner an asset: the open task for that kind ticks itself.
+-- IT handed the joiner an asset: one open task for that kind ticks itself. With several (a
+-- monitor and a headset from the welcome kit), the one whose item the asset's name mentions.
 create or replace function onboarding_tick_asset()
 returns trigger
 language plpgsql
@@ -159,9 +160,15 @@ as $$
 begin
   update onboarding_tasks t
   set done_at = now(), done_by = new.actor_id
-  from onboardings o, assets a
-  where o.employee_id = new.employee_id and t.onboarding_id = o.id and t.done_at is null
-    and a.id = new.asset_id and t.link::text = a.kind::text;
+  where t.id = (
+    select x.id
+    from onboarding_tasks x
+    join onboardings o on o.id = x.onboarding_id
+    join assets a on a.id = new.asset_id
+    where o.employee_id = new.employee_id and x.done_at is null and x.link::text = a.kind::text
+    order by (x.kit_item is not null and a.name ilike '%' || x.kit_item || '%') desc, x.due_date,
+             x.created_at
+    limit 1);
   return null;
 end;
 $$;
@@ -172,3 +179,67 @@ create trigger asset_events_onboarding
   after insert on asset_events
   for each row when (new.kind = 'assigned' and new.employee_id is not null)
   execute function onboarding_tick_asset();
+
+-- Ticks (or unticks) a checklist's tasks that tick themselves on this link.
+create or replace function onboarding_tick_link(
+  p_onboarding_id uuid,
+  p_link          onboarding_link,
+  p_done          boolean,
+  p_by            uuid
+)
+returns void
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  if p_done then
+    update onboarding_tasks t set done_at = now(), done_by = p_by
+    where t.onboarding_id = p_onboarding_id and t.link = p_link and t.done_at is null;
+  else
+    update onboarding_tasks t set done_at = null, done_by = null
+    where t.onboarding_id = p_onboarding_id and t.link = p_link and t.done_at is not null;
+  end if;
+end;
+$$;
+revoke execute on function onboarding_tick_link(uuid, onboarding_link, boolean, uuid)
+  from public, app_exec;
+
+-- A joiner's own checklist, or any for HR; locked for a change. Anyone else: a 403. A missing
+-- checklist is a rule.
+create or replace function onboarding_lock_joiner(p_actor_id uuid, p_onboarding_id uuid)
+returns onboardings
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+  v_o onboardings;
+begin
+  perform app_require_actor(p_actor_id);
+  select * into v_o from onboardings o where o.id = p_onboarding_id for update;
+  if v_o.id is null then
+    raise exception 'not_found' using errcode = 'AT422';
+  end if;
+  if v_o.employee_id is distinct from app_actor_employee(p_actor_id)
+     and not onboarding_can_manage(p_actor_id) then
+    raise exception 'Not allowed: onboarding joiner' using errcode = 'AT403';
+  end if;
+  return v_o;
+end;
+$$;
+revoke execute on function onboarding_lock_joiner(uuid, uuid) from public, app_exec;
+
+-- Whether the viewer may read this joiner's details: the joiner, or HR.
+create or replace function onboarding_can_see_joiner(p_actor_id uuid, p_onboarding_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select onboarding_can_manage(p_actor_id)
+      or exists (select 1 from onboardings o where o.id = p_onboarding_id
+                 and o.employee_id = app_actor_employee(p_actor_id));
+$$;
+revoke execute on function onboarding_can_see_joiner(uuid, uuid) from public, app_exec;

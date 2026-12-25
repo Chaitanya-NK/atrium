@@ -12,6 +12,14 @@ const SecretsSchema = z.object({
   /** Google sign-in. Optional: without them the app works, and "Continue with Google" says it's off. */
   GOOGLE_CLIENT_ID: z.string().min(1).optional(),
   GOOGLE_CLIENT_SECRET: z.string().min(1).optional(),
+  /**
+   * Encrypts bank account numbers (AES-256-GCM): 32 random bytes, base64. Optional: without it
+   * the app works, and saving bank details says it isn't set up.
+   */
+  BANK_DETAILS_KEY: z
+    .string()
+    .refine((v) => Buffer.from(v, 'base64').length === 32, 'must be 32 bytes, base64')
+    .optional(),
 });
 export type AppSecrets = z.infer<typeof SecretsSchema>;
 
@@ -27,6 +35,7 @@ async function load(): Promise<AppSecrets> {
       APP_DATABASE_URL: process.env.APP_DATABASE_URL,
       GOOGLE_CLIENT_ID: process.env.GOOGLE_CLIENT_ID,
       GOOGLE_CLIENT_SECRET: process.env.GOOGLE_CLIENT_SECRET,
+      BANK_DETAILS_KEY: process.env.BANK_DETAILS_KEY,
     });
   }
 

@@ -9,6 +9,7 @@ import { PersonAvatar } from '@/features/people';
 import { ROUTES } from '@/shared/constants/routes';
 import { AddTaskDialog } from '../components/add-task-dialog';
 import { BuddyDialog } from '../components/buddy-dialog';
+import { JoinerSentCard } from '../components/joiner-sent-card';
 import { TaskRow } from '../components/task-row';
 import { OWNER_ORDER } from '../constants/onboarding.constants';
 import { OnboardingOwner } from '../enums/onboarding.enums';
@@ -180,6 +181,7 @@ function ChecklistBody({ data, today }: { data: Checklist; today: string }) {
             </Button>
             <PersonLine label={t('hr')} person={data.hr} empty={t('noHr')} />
           </section>
+          <JoinerSentCard onboardingId={data.id} name={data.person.name} />
           <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-5">
             <h2 className="font-medium">{t('byOwner')}</h2>
             {OWNER_ORDER.map((owner) => {

@@ -2,12 +2,15 @@ import { Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { UserCard } from '@/features/auth';
 import { getSession } from '@/server/auth/get-session';
+import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
 import { AppSidebar } from '@/shared/components/layout/app-sidebar';
 import { ROUTES } from '@/shared/constants/routes';
 
 async function ShellSidebar() {
   const session = await getSession();
   if (!session) redirect(ROUTES.login);
+  // Until their start date, a joiner has only the welcome page.
+  if (await isWelcomeOnly(session.userId)) redirect(ROUTES.welcome);
   return (
     <AppSidebar
       roles={session.roles}

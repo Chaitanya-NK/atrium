@@ -116,6 +116,8 @@ describe('groupByJoiner and percentDone', () => {
       doneBy: null,
       oneOff: false,
       canRemove: false,
+      kitItem: null,
+      kit: null,
     });
     const groups = groupByJoiner([task('a', '1'), task('b', '2'), task('a', '3')]);
     expect(groups.map((g) => [g.onboardingId, g.tasks.map((t) => t.title)])).toEqual([

@@ -17,11 +17,22 @@ import type { OnboardingLink } from '../enums/onboarding.enums';
 import { useRefreshOnboarding } from '../hooks/use-onboarding';
 
 /** The links that are asset kinds. */
-export type AssetLink = Exclude<OnboardingLink, OnboardingLink.Buddy>;
+export type AssetLink =
+  | OnboardingLink.Laptop
+  | OnboardingLink.Phone
+  | OnboardingLink.Accessory
+  | OnboardingLink.AccessCard;
 
 interface AssignAssetDialogProps {
   /** null: closed. */
-  target: { kind: AssetLink; employeeId: string; name: string; location: string } | null;
+  target: {
+    kind: AssetLink;
+    employeeId: string;
+    name: string;
+    location: string;
+    /** Words the best match's name holds: the kit's laptop, or a desk extra. */
+    prefer: string | null;
+  } | null;
   today: string;
   onClose: () => void;
 }
@@ -35,12 +46,13 @@ export function AssignAssetDialog({ target, today, onClose }: AssignAssetDialogP
   const refresh = useRefreshOnboarding();
   const [picked, setPicked] = useState('');
 
-  // In stock, the joiner's office first.
+  // In stock: what they picked first, then the joiner's office.
+  const score = (a: { name: string; location: string | null }) =>
+    (target?.prefer && a.name.toLowerCase().includes(target.prefer.toLowerCase()) ? 2 : 0) +
+    (a.location === target?.location ? 1 : 0);
   const stock = (assets.data?.assets ?? [])
     .filter((a) => target && (a.kind as string) === target.kind && a.status === AssetStatus.InStock)
-    .sort(
-      (a, b) => Number(b.location === target?.location) - Number(a.location === target?.location),
-    );
+    .sort((a, b) => score(b) - score(a));
   const assetId = picked || stock[0]?.id || '';
 
   function close() {

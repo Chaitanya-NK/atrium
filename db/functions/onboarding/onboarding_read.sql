@@ -2,9 +2,16 @@
 -- tasks that are the viewer's own.
 
 -- can_manage: HR's board and templates. open_tasks: the viewer's own tasks not done yet, for
--- checklists that aren't done.
+-- checklists that aren't done. welcome: the viewer is a joiner with a checklist still going,
+-- and their own to-dos not done yet.
 create or replace function onboarding_viewer(p_actor_id uuid, p_today date)
-returns table (can_manage boolean, is_it boolean, open_tasks integer)
+returns table (
+  can_manage     boolean,
+  is_it          boolean,
+  open_tasks     integer,
+  has_welcome    boolean,
+  welcome_todos  integer
+)
 language plpgsql
 stable
 security definer
@@ -13,8 +20,12 @@ as $$
 declare
   v_me    uuid := app_actor_employee(p_actor_id);
   v_is_it boolean := onboarding_is_it(p_actor_id);
+  v_own   onboardings;
 begin
   perform app_require_actor(p_actor_id);
+  select * into v_own from onboardings o
+  where o.employee_id = v_me and o.start_date + 30 >= p_today;
+
   return query
   select onboarding_can_manage(p_actor_id), v_is_it,
          (select count(*)::int
@@ -23,7 +34,28 @@ begin
           join employees e on e.id = o.employee_id
           where t.done_at is null and t.owner in ('it', 'manager', 'buddy')
             and e.status <> 'exited' and o.start_date + 30 >= p_today
-            and onboarding_owns(v_me, v_is_it, t.owner, e.id, e.manager_id, o.buddy_id));
+            and onboarding_owns(v_me, v_is_it, t.owner, e.id, e.manager_id, o.buddy_id)),
+         v_own.id is not null,
+         (select count(*)::int from onboarding_tasks t
+          where t.onboarding_id = v_own.id and t.owner = 'joiner' and t.done_at is null);
+end;
+$$;
+
+-- True while the viewer is a joiner whose start date is still ahead: they see only the
+-- welcome page.
+create or replace function onboarding_welcome_only(p_actor_id uuid, p_today date)
+returns table (welcome_only boolean)
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+#variable_conflict use_column
+begin
+  perform app_require_actor(p_actor_id);
+  return query
+  select exists (select 1 from onboardings o
+                 where o.employee_id = app_actor_employee(p_actor_id) and o.start_date > p_today);
 end;
 $$;
 
@@ -217,7 +249,9 @@ returns table (
   done_at       timestamptz,
   done_by       text,
   one_off       boolean,
-  can_remove    boolean
+  can_remove    boolean,
+  kit_item      text,
+  kit           jsonb
 )
 language plpgsql
 stable
@@ -248,7 +282,10 @@ begin
          (select count(j.done_at)::int from onboarding_tasks j
           where j.onboarding_id = o.id and j.owner = 'joiner'),
          t.title, t.hint, t.owner, t.due_date, t.due_date - o.start_date, t.link, t.done_at,
-         du.name, t.one_off, t.one_off and t.added_by = v_me
+         du.name, t.one_off, t.one_off and t.added_by = v_me, t.kit_item,
+         case when k.onboarding_id is not null then jsonb_build_object(
+           'laptop', kl.name, 'match', kl.match, 'tshirt', k.tshirt, 'keyboard', k.keyboard,
+           'extras', to_jsonb(k.extras)) end
   from mine o
   join employees e on e.id = o.employee_id
   join departments d on d.id = e.department_id
@@ -256,6 +293,8 @@ begin
   join onboarding_tasks t on t.onboarding_id = o.id
   left join employees de on de.id = t.done_by
   left join users du on du.id = de.user_id
+  left join onboarding_kits k on k.onboarding_id = o.id
+  left join onboarding_kit_laptops kl on kl.key = k.laptop
   where t.owner in ('it', 'manager', 'buddy')
     and onboarding_owns(v_me, v_is_it, t.owner, e.id, e.manager_id, o.buddy_id)
   order by o.start_date, e.id, t.due_date, t.created_at, t.title;

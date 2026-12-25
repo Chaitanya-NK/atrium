@@ -14,6 +14,16 @@ export enum OnboardingLink {
   Phone = 'phone',
   Accessory = 'accessory',
   AccessCard = 'access_card',
+  Personal = 'personal',
+  Bank = 'bank',
+  Documents = 'documents',
+  Kit = 'kit',
+}
+
+/** Must match onboarding_document_kind in SQL. */
+export enum DocumentKind {
+  IdProof = 'id_proof',
+  Contract = 'contract',
 }
 
 /** Where a checklist is. Must match onboarding_stage in SQL. */
