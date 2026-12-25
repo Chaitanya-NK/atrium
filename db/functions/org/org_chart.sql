@@ -7,6 +7,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
   select case when h.name is not null then 'holiday'
               when q.end_date is not null then 'leave'
@@ -49,6 +50,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 begin

@@ -25,6 +25,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare

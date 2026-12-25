@@ -1,43 +1,76 @@
 -- Shared pieces for the timesheet functions. Internal: not for the app login on its own.
 
--- The seven days of someone's week and what each one is:
+-- Timesheet functions run with jit = off: the planner thinks these day-by-day queries are
+-- big, and compiling them takes far longer (about 150 ms a call) than running them (about 2 ms).
+
+-- Every day from p_from to p_to for someone, and what each one is:
 --   work     a working day: expected to hold day_hours
 --   weekend  not a working day; hours are still allowed
 --   holiday  a holiday at their office: filled in, can't hold hours
 --   leave    approved leave: filled in, can't hold hours
 --   none     before they joined or after they left
+create or replace function ts_days(p_employee_id uuid, p_from date, p_to date)
+returns table (day date, kind text, label text)
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+set jit = off
+as $$
+  -- Whole days as integers: generate_series over dates and an interval goes through
+  -- timestamps with time zones, which is many times slower.
+  select d.day,
+         case
+           when d.day < e.join_date or (e.last_working_day is not null and d.day > e.last_working_day) then 'none'
+           when h.name is not null then 'holiday'
+           when lv.type_name is not null then 'leave'
+           when not (extract(isodow from d.day)::int = any(pol.work_days)) then 'weekend'
+           else 'work'
+         end,
+         coalesce(h.name, lv.type_name)
+  from employees e
+  cross join attendance_policy pol
+  cross join lateral (select p_from + i as day from generate_series(0, p_to - p_from) i) d
+  left join lateral (
+    select ho.name from holidays ho
+    where ho.date = d.day and not ho.is_optional
+      and (ho.location_id = e.location_id or ho.location_id is null)
+    limit 1) h on true
+  left join lateral (
+    select lt.name as type_name from leave_requests r join leave_types lt on lt.id = r.leave_type_id
+    where r.employee_id = e.id and r.status = 'approved' and d.day between r.start_date and r.end_date
+    limit 1) lv on true
+  where e.id = p_employee_id
+  order by d.day;
+$$;
+revoke execute on function ts_days(uuid, date, date) from public, app_exec;
+
+-- The seven days of someone's week.
 create or replace function ts_week_days(p_employee_id uuid, p_week_start date)
 returns table (day date, kind text, label text)
 language sql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
-  select d::date,
-         case
-           when d < e.join_date or (e.last_working_day is not null and d > e.last_working_day) then 'none'
-           when h.name is not null then 'holiday'
-           when lv.type_name is not null then 'leave'
-           when not (extract(isodow from d)::int = any(pol.work_days)) then 'weekend'
-           else 'work'
-         end,
-         coalesce(h.name, lv.type_name)
-  from employees e
-  cross join attendance_policy pol
-  cross join generate_series(p_week_start, p_week_start + 6, interval '1 day') d
-  left join lateral (
-    select ho.name from holidays ho
-    where ho.date = d::date and not ho.is_optional
-      and (ho.location_id = e.location_id or ho.location_id is null)
-    limit 1) h on true
-  left join lateral (
-    select lt.name as type_name from leave_requests r join leave_types lt on lt.id = r.leave_type_id
-    where r.employee_id = e.id and r.status = 'approved' and d::date between r.start_date and r.end_date
-    limit 1) lv on true
-  where e.id = p_employee_id
-  order by d;
+  select * from ts_days(p_employee_id, p_week_start, p_week_start + 6);
 $$;
 revoke execute on function ts_week_days(uuid, date) from public, app_exec;
+
+-- Hours expected from p_from to p_to: day_hours for each working day.
+create or replace function ts_expected_between(p_employee_id uuid, p_from date, p_to date)
+returns numeric
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+set jit = off
+as $$
+  select coalesce(count(*) filter (where w.kind = 'work'), 0) * (select day_hours from attendance_policy)
+  from ts_days(p_employee_id, p_from, p_to) w;
+$$;
+revoke execute on function ts_expected_between(uuid, date, date) from public, app_exec;
 
 -- Hours the week is expected to hold: day_hours for each working day.
 create or replace function ts_expected_hours(p_employee_id uuid, p_week_start date)
@@ -46,6 +79,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
   select coalesce(count(*) filter (where w.kind = 'work'), 0) * (select day_hours from attendance_policy)
   from ts_week_days(p_employee_id, p_week_start) w;
@@ -62,6 +96,7 @@ language sql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
   with expected as (select ts_expected_hours(p_employee_id, p_week_start) as hours),
   member as (

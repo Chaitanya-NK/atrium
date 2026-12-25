@@ -20,6 +20,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare
@@ -59,6 +60,7 @@ returns table (total numeric)
 language plpgsql
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare
@@ -140,6 +142,7 @@ returns table (total numeric)
 language plpgsql
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare
@@ -177,6 +180,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare

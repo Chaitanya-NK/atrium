@@ -145,7 +145,8 @@
     "projects": "Projects",
     "myProjects": "My projects",
     "allocation": "Allocation",
-    "timesheet": "Timesheet"
+    "timesheet": "Timesheet",
+    "timesheetReport": "Timesheet report"
   },
   "auth": {
     "signOut": "Sign out"
@@ -1980,6 +1981,149 @@
         "forbidden": "You can't decide this timesheet.",
         "server_error": "Something went wrong. Try again."
       }
+    },
+    "projectHours": {
+      "tabs": {
+        "overview": "Overview",
+        "hours": "Hours"
+      },
+      "tabsLabel": "Project sections",
+      "ranges": {
+        "week": "Week",
+        "month": "Month",
+        "all": "Since start"
+      },
+      "rangeLabel": "Range",
+      "previous": "Earlier",
+      "next": "Later",
+      "sinceStart": "Since {date}",
+      "download": "Download CSV",
+      "logged": "Logged",
+      "loggedHint": "submitted and approved",
+      "planned": "Planned",
+      "plannedHint": "from each share of the week",
+      "billable": "Billable to {client}",
+      "billableNone": "Billable",
+      "billableHint": "every hour on this project",
+      "internalHint": "internal project, not billable",
+      "waiting": "Waiting for approval",
+      "waitingHint": "submitted, not approved yet",
+      "columns": {
+        "person": "Person",
+        "role": "Role",
+        "share": "Share",
+        "planned": "Planned",
+        "logged": "Logged",
+        "versus": "Logged vs planned"
+      },
+      "left": "Left the project",
+      "team": "Team",
+      "empty": "No hours logged in this range yet.",
+      "footnote": "Planned is each person's share of the working hours while they were on the project (8h a working day, less leave and holidays). Drafts don't count until they're submitted.",
+      "csv": {
+        "name": "Name",
+        "role": "Role",
+        "share": "Share (%)",
+        "planned": "Planned hours",
+        "logged": "Logged hours",
+        "waiting": "Waiting for approval"
+      },
+      "errorTitle": "Couldn't load the hours",
+      "errorBody": "Refresh the page to try again."
+    },
+    "report": {
+      "title": "Timesheet report",
+      "subtitle": "Where the month went, by project and by person. Submitted and approved weeks count; drafts don't.",
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "department": "Department",
+      "allDepartments": "All departments",
+      "download": "Download CSV",
+      "logged": "Hours logged",
+      "loggedHint": "of {hours}h expected so far",
+      "billable": "Billable",
+      "billableHint": "{share}% of logged hours",
+      "waiting": "Waiting for approval",
+      "waitingValue": "{count, plural, one {# week} other {# weeks}}",
+      "waitingHint": "submitted, not approved yet",
+      "late": "Not submitted",
+      "lateValue": "{count, plural, one {# week} other {# weeks}}",
+      "nobody": "Everyone's up to date",
+      "views": {
+        "projects": "By project",
+        "people": "By person"
+      },
+      "viewLabel": "Group by",
+      "projects": {
+        "project": "Project",
+        "client": "Client",
+        "people": "People",
+        "hours": "Hours",
+        "billable": "Billable",
+        "share": "Share of all hours",
+        "internal": "Internal time"
+      },
+      "people": {
+        "person": "Person",
+        "expected": "Expected",
+        "logged": "Logged",
+        "billable": "Billable",
+        "internal": "Internal",
+        "weeks": "Weeks"
+      },
+      "week": {
+        "approved": "approved",
+        "submitted": "submitted",
+        "returned": "sent back",
+        "draft": "draft, not submitted",
+        "none": "not submitted",
+        "upcoming": "not due yet"
+      },
+      "weekTitle": "Week of {week}: {status}",
+      "legend": "Approved · Submitted · Sent back · Not submitted · Not due yet",
+      "legendItems": {
+        "approved": "Approved",
+        "submitted": "Submitted",
+        "returned": "Sent back",
+        "late": "Not submitted",
+        "upcoming": "Not due yet"
+      },
+      "reopenHint": "Click a submitted or approved week to reopen it.",
+      "empty": "No hours this month yet.",
+      "footnote": "HR and the CEO see this report. The CSV has one row per person, week and project or internal time, for finance or billing.",
+      "csv": {
+        "code": "Employee ID",
+        "name": "Name",
+        "department": "Department",
+        "week": "Week starting",
+        "status": "Status",
+        "project": "Code",
+        "projectName": "Project or internal time",
+        "client": "Client",
+        "billable": "Billable",
+        "hours": "Hours",
+        "yes": "Yes",
+        "no": "No"
+      },
+      "reopen": {
+        "title": "Reopen {name}'s week of {week}?",
+        "body": "It goes back to them as sent back, with your note. They fix it and submit again.",
+        "note": "Why",
+        "cancel": "Cancel",
+        "confirm": "Reopen week",
+        "done": "{name}'s week reopened",
+        "errors": {
+          "not_found": "This timesheet doesn't exist any more.",
+          "not_submitted": "Only submitted or approved weeks can be reopened.",
+          "note_required": "Say why you're reopening it.",
+          "invalid_input": "Say why you're reopening it.",
+          "unauthenticated": "You've been signed out. Sign in and try again.",
+          "forbidden": "Only HR can reopen a week.",
+          "server_error": "Something went wrong. Try again."
+        }
+      },
+      "errorTitle": "Couldn't load the report",
+      "errorBody": "Refresh the page to try again."
     }
   }
 }

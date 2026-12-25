@@ -1,3 +1,4 @@
+import { toCsv } from '@/shared/utils/csv.utils';
 import type { ReportRow } from '../schemas/attendance.schema';
 import { formatMinutes } from './attendance.utils';
 
@@ -52,12 +53,6 @@ export interface CsvHeadings {
 }
 
 /** Quotes a value when Excel would otherwise split or misread it. */
-function cell(value: string | number): string {
-  const text = String(value);
-  // A leading = + - @ would run as a formula in a spreadsheet: make it plain text.
-  const safe = /^[=+\-@]/.test(text) ? `'${text}` : text;
-  return /[",\n]/.test(safe) ? `"${safe.replace(/"/g, '""')}"` : safe;
-}
 
 /** One row per person, in the order given, with a heading row. CRLF line ends, as Excel expects. */
 export function reportCsv(rows: readonly ReportRow[], headings: CsvHeadings): string {
@@ -92,5 +87,5 @@ export function reportCsv(rows: readonly ReportRow[], headings: CsvHeadings): st
       ];
     }),
   ];
-  return lines.map((line) => line.map(cell).join(',')).join('\r\n') + '\r\n';
+  return toCsv(lines);
 }

@@ -3,11 +3,13 @@
 import { createAction } from '@/server/actions/action';
 import {
   DECIDE_RULES,
+  REOPEN_RULES,
   SAVE_WEEK_RULES,
   SUBMIT_WEEK_RULES,
 } from '../constants/timesheets.constants';
 import {
   DecideTimesheetSchema,
+  ReopenTimesheetSchema,
   SaveWeekSchema,
   SubmitWeekSchema,
 } from '../schemas/timesheets.schema';
@@ -29,4 +31,10 @@ export const decideTimesheetAction = createAction({
   input: DecideTimesheetSchema,
   rules: DECIDE_RULES,
   run: ({ session, input }) => timesheetsRepository.decide(session.userId, input),
+});
+
+export const reopenTimesheetAction = createAction({
+  input: ReopenTimesheetSchema,
+  rules: REOPEN_RULES,
+  run: ({ session, input }) => timesheetsRepository.reopen(session.userId, input),
 });

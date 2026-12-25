@@ -1,12 +1,18 @@
 import 'server-only';
 import { callFn, execFn, jsonArg } from '@/server/db/call';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
-import { todayIn } from '@/shared/utils/date.utils';
+import { monthRange, todayIn } from '@/shared/utils/date.utils';
 import { RECENT_WEEKS } from '../constants/timesheets.constants';
 import {
   ApprovalRowSchema,
   MissingRowSchema,
   MyWeekRowSchema,
+  ProjectHoursRowSchema,
+  ReportLineRowSchema,
+  ReportPersonRowSchema,
+  type ProjectHoursPerson,
+  type ReopenTimesheetInput,
+  type TimesheetReport,
   TotalRowSchema,
   WeekRowSchema,
   type DecideTimesheetInput,
@@ -55,6 +61,34 @@ export const timesheetsRepository = {
   async submit(actorId: string, input: SubmitWeekInput): Promise<{ total: number }> {
     const [row] = await callFn('ts_week_submit', [actorId, input.weekStart], TotalRowSchema);
     return { total: row?.total ?? 0 };
+  },
+
+  async projectHours(
+    actorId: string,
+    projectId: string,
+    from: string,
+    to: string,
+  ): Promise<{ people: ProjectHoursPerson[] }> {
+    return {
+      people: await callFn(
+        'ts_project_hours',
+        [actorId, projectId, from, to],
+        ProjectHoursRowSchema,
+      ),
+    };
+  },
+
+  async report(actorId: string, month: string): Promise<TimesheetReport> {
+    const { from, to } = monthRange(month);
+    const [lines, people] = await Promise.all([
+      callFn('ts_report_lines', [actorId, from, to], ReportLineRowSchema),
+      callFn('ts_report_people', [actorId, from, to], ReportPersonRowSchema),
+    ]);
+    return { lines, people };
+  },
+
+  reopen(actorId: string, input: ReopenTimesheetInput): Promise<void> {
+    return execFn('ts_reopen', [actorId, input.timesheetId, input.note]);
   },
 
   decide(actorId: string, input: DecideTimesheetInput): Promise<void> {

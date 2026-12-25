@@ -1,6 +1,11 @@
 import 'server-only';
 import { createHandler } from '@/server/http/handler';
-import { WeekQuerySchema } from '../schemas/timesheets.schema';
+import {
+  ProjectHoursParamsSchema,
+  ProjectHoursQuerySchema,
+  ReportQuerySchema,
+  WeekQuerySchema,
+} from '../schemas/timesheets.schema';
 import { timesheetsRepository } from './timesheets.repository';
 
 export const getWeekHandler = createHandler({
@@ -23,4 +28,16 @@ export const missingHandler = createHandler({
   run: async ({ session, query }) => ({
     people: await timesheetsRepository.missing(session.userId, query.week),
   }),
+});
+
+export const projectHoursHandler = createHandler({
+  params: ProjectHoursParamsSchema,
+  query: ProjectHoursQuerySchema,
+  run: ({ session, params, query }) =>
+    timesheetsRepository.projectHours(session.userId, params.id, query.from, query.to),
+});
+
+export const reportHandler = createHandler({
+  query: ReportQuerySchema,
+  run: ({ session, query }) => timesheetsRepository.report(session.userId, query.month),
 });

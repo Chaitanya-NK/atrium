@@ -20,3 +20,16 @@ export enum RowKind {
   Project = 'project',
   Bucket = 'bucket',
 }
+
+/** The project Hours tab's ranges. */
+export enum HoursRange {
+  Week = 'week',
+  Month = 'month',
+  All = 'all',
+}
+
+/** The report's two tables. */
+export enum ReportView {
+  Projects = 'projects',
+  People = 'people',
+}

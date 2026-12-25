@@ -5,6 +5,7 @@ import { timesheetsApi } from '../api/timesheets.api';
 import { timesheetKeys } from '../constants/timesheets.constants';
 import type {
   DecideTimesheetInput,
+  ReopenTimesheetInput,
   SaveWeekInput,
   SubmitWeekInput,
 } from '../schemas/timesheets.schema';
@@ -61,6 +62,30 @@ export function useDecideTimesheet() {
         void queryClient.invalidateQueries({ queryKey: timesheetKeys.all });
         void queryClient.invalidateQueries({ queryKey: ['home'] });
       }
+    },
+  });
+}
+
+export function useProjectHours(projectId: string, from: string, to: string) {
+  return useQuery({
+    queryKey: timesheetKeys.project(projectId, from, to),
+    queryFn: () => timesheetsApi.project(projectId, from, to),
+  });
+}
+
+export function useTimesheetReport(month: string) {
+  return useQuery({
+    queryKey: timesheetKeys.report(month),
+    queryFn: () => timesheetsApi.report(month),
+  });
+}
+
+export function useReopenTimesheet() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (input: ReopenTimesheetInput) => timesheetsApi.reopen(input),
+    onSuccess: (result) => {
+      if (result.ok) void queryClient.invalidateQueries({ queryKey: timesheetKeys.all });
     },
   });
 }

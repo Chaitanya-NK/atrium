@@ -10,6 +10,7 @@ export type NavKey =
   | 'projects'
   | 'myProjects'
   | 'timesheet'
+  | 'timesheetReport'
   | 'allocation'
   | 'moments'
   | 'profile'
@@ -76,6 +77,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
   {
     key: 'attendanceReport',
     href: ROUTES.attendanceReport,
+    section: 'manage',
+    roles: [RoleKey.Hr, RoleKey.Ceo],
+  },
+  {
+    key: 'timesheetReport',
+    href: ROUTES.timesheetReport,
     section: 'manage',
     roles: [RoleKey.Hr, RoleKey.Ceo],
   },

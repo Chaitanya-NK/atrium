@@ -26,6 +26,7 @@ import {
   FolderIcon,
   GaugeIcon,
   TimerIcon,
+  FileTextIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -39,6 +40,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   projects: KanbanIcon,
   myProjects: FolderIcon,
   timesheet: TimerIcon,
+  timesheetReport: FileTextIcon,
   allocation: GaugeIcon,
   moments: SparkleIcon,
   attendance: ClockIcon,

@@ -2,6 +2,7 @@
 
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useFormatter, useTranslations } from 'next-intl';
 import {
   Badge,
@@ -16,6 +17,9 @@ import {
   TableHead,
   TableHeader,
   TableRow,
+  Tabs,
+  TabsList,
+  TabsTrigger,
   toast,
 } from '@kineticui/ui';
 import {
@@ -28,6 +32,7 @@ import {
   UserPlusIcon,
 } from '@kineticui/icons';
 import { PersonAvatar } from '@/features/people';
+import { ProjectHoursPanel } from '@/features/timesheets';
 import { ROUTES } from '@/shared/constants/routes';
 import { ApiError } from '@/shared/lib/api-error';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
@@ -40,6 +45,12 @@ import { MilestoneStatus, ProjectStatus } from '../enums/projects.enums';
 import { useProject, useRemoveMember } from '../hooks/use-projects';
 import type { Milestone, ProjectDetail, ProjectMember } from '../schemas/projects.schema';
 import { daysBetween, fullTimeEquivalent, nextMilestone } from '../utils/projects.utils';
+
+/** The project page's two tabs; Hours is for the lead and HR. */
+enum ProjectTab {
+  Overview = 'overview',
+  Hours = 'hours',
+}
 
 const MILESTONE_BADGE = {
   [MilestoneStatus.Done]: 'success',
@@ -60,6 +71,15 @@ export function ProjectScreen({ projectId, today }: { projectId: string; today: 
   const project = useProject(projectId);
   const remove = useRemoveMember();
   const [editing, setEditing] = useState(false);
+  const params = useSearchParams();
+  const [tab, setTab] = useState(
+    params.get('tab') === ProjectTab.Hours ? ProjectTab.Hours : ProjectTab.Overview,
+  );
+  const th = useTranslations('timesheets.projectHours');
+  const chooseTab = (next: ProjectTab) => {
+    setTab(next);
+    window.history.replaceState(null, '', next === ProjectTab.Hours ? '?tab=hours' : '?');
+  };
   /** undefined: closed; null: adding someone. */
   const [member, setMember] = useState<ProjectMember | null | undefined>(undefined);
   const [milestone, setMilestone] = useState<Milestone | null | undefined>(undefined);
@@ -147,243 +167,284 @@ export function ProjectScreen({ projectId, today }: { projectId: string; today: 
         ) : null}
       </header>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat label={t('dates')} hint={<DatesHint project={data} today={today} day={day} />}>
-          {data.endDate ? `${day(data.startDate)} → ${day(data.endDate)}` : day(data.startDate)}
-        </Stat>
-        <Stat label={t('team')} hint={t('fullTime', { count: fullTimeEquivalent(data.members) })}>
-          {data.members.length}
-        </Stat>
-        <Stat
-          label={t('client')}
-          hint={data.client ? (data.billable ? tp('billable') : tp('notBillable')) : null}
+      {data.canEdit ? (
+        <Tabs
+          defaultValue={ProjectTab.Overview}
+          value={tab}
+          onValueChange={(v) => chooseTab(v as ProjectTab)}
+          variant="pill"
         >
-          {data.client ?? tp('internal')}
-        </Stat>
-        <Stat
-          label={t('milestones')}
-          hint={
-            data.milestones.length === 0
-              ? t('noMilestones')
-              : next
-                ? t('nextMilestone', { name: next.name, date: day(next.dueDate) })
-                : t('allDone')
-          }
-        >
-          {done}{' '}
-          <span className="text-subtle text-sm font-normal">
-            {t('milestonesValue', { total: data.milestones.length })}
-          </span>
-        </Stat>
-      </div>
+          <TabsList aria-label={th('tabsLabel')}>
+            <TabsTrigger value={ProjectTab.Overview}>{th('tabs.overview')}</TabsTrigger>
+            <TabsTrigger value={ProjectTab.Hours}>{th('tabs.hours')}</TabsTrigger>
+          </TabsList>
+        </Tabs>
+      ) : null}
 
-      <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
-        <section
-          aria-labelledby="project-team"
-          className="border-border bg-surface overflow-x-auto rounded-2xl border"
-        >
-          <div className="flex flex-wrap items-baseline gap-3 px-5 pt-4">
-            <h2 id="project-team" className="flex-1 font-semibold">
-              {t('teamTitle')}
-            </h2>
-            <span className="text-subtle text-xs">{t('teamHint')}</span>
+      {data.canEdit && tab === ProjectTab.Hours ? (
+        <ProjectHoursPanel
+          projectId={data.id}
+          code={data.code}
+          startDate={data.startDate}
+          client={data.client}
+          billable={data.billable}
+          today={today}
+        />
+      ) : (
+        <>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <Stat label={t('dates')} hint={<DatesHint project={data} today={today} day={day} />}>
+              {data.endDate ? `${day(data.startDate)} → ${day(data.endDate)}` : day(data.startDate)}
+            </Stat>
+            <Stat
+              label={t('team')}
+              hint={t('fullTime', { count: fullTimeEquivalent(data.members) })}
+            >
+              {data.members.length}
+            </Stat>
+            <Stat
+              label={t('client')}
+              hint={data.client ? (data.billable ? tp('billable') : tp('notBillable')) : null}
+            >
+              {data.client ?? tp('internal')}
+            </Stat>
+            <Stat
+              label={t('milestones')}
+              hint={
+                data.milestones.length === 0
+                  ? t('noMilestones')
+                  : next
+                    ? t('nextMilestone', { name: next.name, date: day(next.dueDate) })
+                    : t('allDone')
+              }
+            >
+              {done}{' '}
+              <span className="text-subtle text-sm font-normal">
+                {t('milestonesValue', { total: data.milestones.length })}
+              </span>
+            </Stat>
           </div>
-          {data.members.length === 0 ? (
-            <p className="text-muted px-5 py-10 text-center text-sm">{t('emptyTeam')}</p>
-          ) : (
-            <Table withBorder={false} className="mt-2 w-full min-w-[640px] text-sm">
-              <TableHead>
-                <TableRow className="text-subtle text-left text-xs">
-                  <TableHeader className="px-5 py-2.5 font-medium">
-                    {t('columns.person')}
-                  </TableHeader>
-                  <TableHeader className="px-3 py-2.5 font-medium">{t('columns.role')}</TableHeader>
-                  <TableHeader className="px-3 py-2.5 text-right font-medium">
-                    {t('columns.here')}
-                  </TableHeader>
-                  <TableHeader className="px-3 py-2.5 text-right font-medium">
-                    {t('columns.all')}
-                  </TableHeader>
-                  <TableHeader className="px-3 py-2.5 font-medium">
-                    {t('columns.since')}
-                  </TableHeader>
-                  {canChangeTeam ? (
-                    <TableHeader className="px-5 py-2.5 text-right font-medium">
-                      <span className="sr-only">{t('columns.actions')}</span>
-                    </TableHeader>
-                  ) : null}
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {data.members.map((m) => {
-                  const over = m.totalAllocation > FULL_WEEK;
-                  return (
-                    <TableRow key={m.id}>
-                      <TableCell className="px-5 py-3">
-                        <Link
-                          href={ROUTES.person(m.id)}
-                          className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
-                        >
-                          <PersonAvatar
-                            id={m.id}
-                            name={m.name}
-                            photoVersion={m.photoVersion}
-                            size="sm"
-                          />
-                          <span className="min-w-0">
-                            <span className="flex items-center gap-2 font-medium">
-                              <span className="truncate">{m.name}</span>
-                              {m.isLead ? <Badge variant="success">{t('leadBadge')}</Badge> : null}
-                              {m.onNotice ? <Badge variant="warning">{t('onNotice')}</Badge> : null}
-                            </span>
-                            <span className="text-subtle block truncate text-xs">{m.title}</span>
-                          </span>
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-muted px-3 py-3">{m.role}</TableCell>
-                      <TableCell className="px-3 py-3 text-right font-mono text-xs">
-                        {m.allocation}%
-                      </TableCell>
-                      <TableCell
-                        className={`px-3 py-3 text-right font-mono text-xs ${over ? 'text-warning font-semibold' : 'text-muted'}`}
-                        title={over ? t('overWeek') : undefined}
-                      >
-                        {m.totalAllocation}%
-                      </TableCell>
-                      <TableCell className="text-muted px-3 py-3 whitespace-nowrap">
-                        {day(m.joinedOn, true)}
-                      </TableCell>
+
+          <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px]">
+            <section
+              aria-labelledby="project-team"
+              className="border-border bg-surface overflow-x-auto rounded-2xl border"
+            >
+              <div className="flex flex-wrap items-baseline gap-3 px-5 pt-4">
+                <h2 id="project-team" className="flex-1 font-semibold">
+                  {t('teamTitle')}
+                </h2>
+                <span className="text-subtle text-xs">{t('teamHint')}</span>
+              </div>
+              {data.members.length === 0 ? (
+                <p className="text-muted px-5 py-10 text-center text-sm">{t('emptyTeam')}</p>
+              ) : (
+                <Table withBorder={false} className="mt-2 w-full min-w-[640px] text-sm">
+                  <TableHead>
+                    <TableRow className="text-subtle text-left text-xs">
+                      <TableHeader className="px-5 py-2.5 font-medium">
+                        {t('columns.person')}
+                      </TableHeader>
+                      <TableHeader className="px-3 py-2.5 font-medium">
+                        {t('columns.role')}
+                      </TableHeader>
+                      <TableHeader className="px-3 py-2.5 text-right font-medium">
+                        {t('columns.here')}
+                      </TableHeader>
+                      <TableHeader className="px-3 py-2.5 text-right font-medium">
+                        {t('columns.all')}
+                      </TableHeader>
+                      <TableHeader className="px-3 py-2.5 font-medium">
+                        {t('columns.since')}
+                      </TableHeader>
                       {canChangeTeam ? (
-                        <TableCell className="px-5 py-3">
-                          <span className="flex justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => setMember(m)}
-                              aria-label={t('editMember', { name: m.name })}
-                            >
-                              <PencilIcon size={15} aria-hidden />
-                            </Button>
-                            {m.isLead ? null : (
-                              <ConfirmDialog
-                                trigger={
-                                  <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    aria-label={t('removeMember', { name: m.name })}
-                                  >
-                                    <TrashIcon size={15} aria-hidden />
-                                  </Button>
-                                }
-                                title={t('removeTitle', { name: m.name, project: data.name })}
-                                description={t('removeBody')}
-                                confirmLabel={t('removeConfirm')}
-                                tone="destructive"
-                                onConfirm={() => handleRemove(m)}
-                              />
-                            )}
-                          </span>
-                        </TableCell>
+                        <TableHeader className="px-5 py-2.5 text-right font-medium">
+                          <span className="sr-only">{t('columns.actions')}</span>
+                        </TableHeader>
                       ) : null}
                     </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-        </section>
+                  </TableHead>
+                  <TableBody>
+                    {data.members.map((m) => {
+                      const over = m.totalAllocation > FULL_WEEK;
+                      return (
+                        <TableRow key={m.id}>
+                          <TableCell className="px-5 py-3">
+                            <Link
+                              href={ROUTES.person(m.id)}
+                              className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
+                            >
+                              <PersonAvatar
+                                id={m.id}
+                                name={m.name}
+                                photoVersion={m.photoVersion}
+                                size="sm"
+                              />
+                              <span className="min-w-0">
+                                <span className="flex items-center gap-2 font-medium">
+                                  <span className="truncate">{m.name}</span>
+                                  {m.isLead ? (
+                                    <Badge variant="success">{t('leadBadge')}</Badge>
+                                  ) : null}
+                                  {m.onNotice ? (
+                                    <Badge variant="warning">{t('onNotice')}</Badge>
+                                  ) : null}
+                                </span>
+                                <span className="text-subtle block truncate text-xs">
+                                  {m.title}
+                                </span>
+                              </span>
+                            </Link>
+                          </TableCell>
+                          <TableCell className="text-muted px-3 py-3">{m.role}</TableCell>
+                          <TableCell className="px-3 py-3 text-right font-mono text-xs">
+                            {m.allocation}%
+                          </TableCell>
+                          <TableCell
+                            className={`px-3 py-3 text-right font-mono text-xs ${over ? 'text-warning font-semibold' : 'text-muted'}`}
+                            title={over ? t('overWeek') : undefined}
+                          >
+                            {m.totalAllocation}%
+                          </TableCell>
+                          <TableCell className="text-muted px-3 py-3 whitespace-nowrap">
+                            {day(m.joinedOn, true)}
+                          </TableCell>
+                          {canChangeTeam ? (
+                            <TableCell className="px-5 py-3">
+                              <span className="flex justify-end gap-1">
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setMember(m)}
+                                  aria-label={t('editMember', { name: m.name })}
+                                >
+                                  <PencilIcon size={15} aria-hidden />
+                                </Button>
+                                {m.isLead ? null : (
+                                  <ConfirmDialog
+                                    trigger={
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        aria-label={t('removeMember', { name: m.name })}
+                                      >
+                                        <TrashIcon size={15} aria-hidden />
+                                      </Button>
+                                    }
+                                    title={t('removeTitle', { name: m.name, project: data.name })}
+                                    description={t('removeBody')}
+                                    confirmLabel={t('removeConfirm')}
+                                    tone="destructive"
+                                    onConfirm={() => handleRemove(m)}
+                                  />
+                                )}
+                              </span>
+                            </TableCell>
+                          ) : null}
+                        </TableRow>
+                      );
+                    })}
+                  </TableBody>
+                </Table>
+              )}
+            </section>
 
-        <div className="flex flex-col gap-5">
-          <section
-            aria-labelledby="project-milestones"
-            className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5"
-          >
-            <div className="flex items-center gap-3">
-              <h2 id="project-milestones" className="flex-1 font-semibold">
-                {t('milestonesTitle')}
-              </h2>
-              {data.canEdit ? (
-                <Button variant="outline" size="sm" onClick={() => setMilestone(null)}>
-                  <PlusIcon size={15} aria-hidden /> {t('addMilestone')}
-                </Button>
-              ) : null}
+            <div className="flex flex-col gap-5">
+              <section
+                aria-labelledby="project-milestones"
+                className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5"
+              >
+                <div className="flex items-center gap-3">
+                  <h2 id="project-milestones" className="flex-1 font-semibold">
+                    {t('milestonesTitle')}
+                  </h2>
+                  {data.canEdit ? (
+                    <Button variant="outline" size="sm" onClick={() => setMilestone(null)}>
+                      <PlusIcon size={15} aria-hidden /> {t('addMilestone')}
+                    </Button>
+                  ) : null}
+                </div>
+                {data.milestones.length === 0 ? (
+                  <p className="text-muted text-sm">{t('emptyMilestones')}</p>
+                ) : (
+                  <ol className="flex flex-col gap-1">
+                    {data.milestones.map((m) => {
+                      const body = (
+                        <>
+                          <span
+                            aria-hidden
+                            className={`mt-1.5 size-2 shrink-0 rounded-full ${MILESTONE_DOT[m.status]}`}
+                          />
+                          <span className="min-w-0 flex-1">
+                            <span className="block truncate text-sm">{m.name}</span>
+                            <span className="text-subtle block text-xs">
+                              {m.doneOn
+                                ? t('doneOn', { date: day(m.doneOn) })
+                                : t('due', { date: day(m.dueDate) })}
+                            </span>
+                          </span>
+                          <Badge variant={MILESTONE_BADGE[m.status]}>
+                            {tp(`milestoneStatus.${m.status}`)}
+                          </Badge>
+                        </>
+                      );
+                      return (
+                        <li key={m.id}>
+                          {data.canEdit ? (
+                            <button
+                              type="button"
+                              onClick={() => setMilestone(m)}
+                              aria-label={t('editMilestone', { name: m.name })}
+                              className="hover:bg-surface-raised -mx-2 flex w-[calc(100%+1rem)] items-start gap-3 rounded-lg px-2 py-1.5 text-left focus-visible:outline-2"
+                            >
+                              {body}
+                            </button>
+                          ) : (
+                            <div className="flex items-start gap-3 py-1.5">{body}</div>
+                          )}
+                        </li>
+                      );
+                    })}
+                  </ol>
+                )}
+              </section>
+
+              <section
+                aria-labelledby="project-details"
+                className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5"
+              >
+                <h2 id="project-details" className="font-semibold">
+                  {t('details')}
+                </h2>
+                <DataList
+                  labelWidth={136}
+                  items={[
+                    { label: t('lead'), value: lead?.name ?? '—' },
+                    {
+                      label: t('billing'),
+                      value: data.client
+                        ? data.billable
+                          ? t('billableYes', { client: data.client })
+                          : t('billableNo')
+                        : t('internalProject'),
+                    },
+                    {
+                      label: t('created'),
+                      value: data.createdBy
+                        ? t('createdValue', {
+                            name: data.createdBy,
+                            date: day(data.createdOn, true),
+                          })
+                        : t('createdUnknown', { date: day(data.createdOn, true) }),
+                    },
+                    { label: t('whoEdits'), value: t('whoEditsValue') },
+                  ]}
+                />
+              </section>
             </div>
-            {data.milestones.length === 0 ? (
-              <p className="text-muted text-sm">{t('emptyMilestones')}</p>
-            ) : (
-              <ol className="flex flex-col gap-1">
-                {data.milestones.map((m) => {
-                  const body = (
-                    <>
-                      <span
-                        aria-hidden
-                        className={`mt-1.5 size-2 shrink-0 rounded-full ${MILESTONE_DOT[m.status]}`}
-                      />
-                      <span className="min-w-0 flex-1">
-                        <span className="block truncate text-sm">{m.name}</span>
-                        <span className="text-subtle block text-xs">
-                          {m.doneOn
-                            ? t('doneOn', { date: day(m.doneOn) })
-                            : t('due', { date: day(m.dueDate) })}
-                        </span>
-                      </span>
-                      <Badge variant={MILESTONE_BADGE[m.status]}>
-                        {tp(`milestoneStatus.${m.status}`)}
-                      </Badge>
-                    </>
-                  );
-                  return (
-                    <li key={m.id}>
-                      {data.canEdit ? (
-                        <button
-                          type="button"
-                          onClick={() => setMilestone(m)}
-                          aria-label={t('editMilestone', { name: m.name })}
-                          className="hover:bg-surface-raised -mx-2 flex w-[calc(100%+1rem)] items-start gap-3 rounded-lg px-2 py-1.5 text-left focus-visible:outline-2"
-                        >
-                          {body}
-                        </button>
-                      ) : (
-                        <div className="flex items-start gap-3 py-1.5">{body}</div>
-                      )}
-                    </li>
-                  );
-                })}
-              </ol>
-            )}
-          </section>
-
-          <section
-            aria-labelledby="project-details"
-            className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5"
-          >
-            <h2 id="project-details" className="font-semibold">
-              {t('details')}
-            </h2>
-            <DataList
-              labelWidth={136}
-              items={[
-                { label: t('lead'), value: lead?.name ?? '—' },
-                {
-                  label: t('billing'),
-                  value: data.client
-                    ? data.billable
-                      ? t('billableYes', { client: data.client })
-                      : t('billableNo')
-                    : t('internalProject'),
-                },
-                {
-                  label: t('created'),
-                  value: data.createdBy
-                    ? t('createdValue', { name: data.createdBy, date: day(data.createdOn, true) })
-                    : t('createdUnknown', { date: day(data.createdOn, true) }),
-                },
-                { label: t('whoEdits'), value: t('whoEditsValue') },
-              ]}
-            />
-          </section>
-        </div>
-      </div>
+          </div>
+        </>
+      )}
 
       {data.canEdit ? (
         <>

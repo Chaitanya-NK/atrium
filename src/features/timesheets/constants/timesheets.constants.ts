@@ -1,4 +1,10 @@
+import { RoleKey } from '@/shared/enums/role-key.enum';
 import { DayKind } from '../enums/timesheets.enums';
+
+/** Who sees the Timesheet report. The real gate is timesheet.report in SQL. */
+export const TIMESHEET_REPORT_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Ceo];
+/** Who can reopen a week from the report (timesheet.manage). */
+export const TIMESHEET_REOPEN_ROLES: readonly RoleKey[] = [RoleKey.Hr];
 
 /** Hours go in half-hour steps, up to a whole day. Keep in step with ts_week_save. */
 export const HOURS_STEP = 0.5;
@@ -21,6 +27,8 @@ export const TIMESHEETS_ENDPOINTS = {
   mine: '/api/v1/timesheets/mine',
   approvals: '/api/v1/timesheets/approvals',
   missing: '/api/v1/timesheets/missing',
+  project: (id: string) => `/api/v1/timesheets/project/${id}`,
+  report: '/api/v1/timesheets/report',
 } as const;
 
 export const timesheetKeys = {
@@ -29,6 +37,9 @@ export const timesheetKeys = {
   mine: () => [...timesheetKeys.all, 'mine'] as const,
   approvals: () => [...timesheetKeys.all, 'approvals'] as const,
   missing: (weekStart: string) => [...timesheetKeys.all, 'missing', weekStart] as const,
+  project: (id: string, from: string, to: string) =>
+    [...timesheetKeys.all, 'project', id, from, to] as const,
+  report: (month: string) => [...timesheetKeys.all, 'report', month] as const,
 };
 
 /** Codes ts_week_save can raise. Keep in sync with the SQL. */
@@ -55,3 +66,5 @@ export const DECIDE_RULES = [
   'note_required',
   'note_too_long',
 ] as const;
+
+export const REOPEN_RULES = ['not_found', 'not_submitted', 'note_required'] as const;

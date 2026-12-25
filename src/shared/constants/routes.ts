@@ -22,6 +22,7 @@ export const ROUTES = {
   teamCalendar: '/leaves/team',
   attendance: '/attendance',
   timesheet: '/timesheet',
+  timesheetReport: '/timesheet/report',
   teamAttendance: '/attendance/team',
   attendanceReport: '/attendance/report',
   orgChart: '/org',

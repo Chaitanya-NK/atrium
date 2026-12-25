@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { runUploadsCleanup } from '@/server/jobs/cleanup-uploads';
 import { runLeaveAccrual } from '@/server/jobs/leave-accrual';
 import { runOffboarding } from '@/server/jobs/offboarding';
+import { runTimesheetReminders } from '@/server/jobs/timesheet-reminders';
 import { HttpStatus } from '@/shared/enums/http-status.enum';
 
 /**
@@ -15,6 +16,7 @@ const JOBS = {
   offboarding: async () => (await runOffboarding()).length,
   leaveAccrual: async () => (await runLeaveAccrual()).length,
   cleanupUploads: runUploadsCleanup,
+  timesheetReminders: () => runTimesheetReminders(),
 } as const;
 
 /** Vercel sends "Bearer <CRON_SECRET>". Constant-time compare, so the check leaks nothing. */

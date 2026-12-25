@@ -19,6 +19,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare
@@ -55,6 +56,7 @@ language plpgsql
 stable
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 #variable_conflict use_column
 declare
@@ -89,6 +91,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 declare
   v_me   uuid := app_actor_employee(p_actor_id);
@@ -133,6 +136,7 @@ returns void
 language plpgsql
 security definer
 set search_path = public, pg_temp
+set jit = off
 as $$
 declare
   v_ts   timesheets;
