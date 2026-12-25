@@ -14,6 +14,7 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from projects;
 delete from attendance_fixes;
 delete from attendance_days;
 delete from leave_requests;
@@ -362,5 +363,72 @@ from attendance_days a join employees e on e.id = a.employee_id
 where e.emp_code = 'LUM014' and a.clock_out is null
 order by a.day
 limit 1;
+
+-- 20. Projects. Rahul is on two that add up to 120% of his week, so the warning shows.
+create temp table demo_projects (
+  code text, name text, about text, client text, billable boolean, status project_status,
+  health project_health, lead text, starts int, ends int
+) on commit drop;
+insert into demo_projects values
+  ('NVA', 'Nova loyalty app', 'Loyalty app for 40 stores, with offline-first sync and in-store QR redemption.',
+     'Brightwave Retail', true, 'active', 'at_risk', 'LUM009', -80, 82),
+  ('ATR', 'Atrium', 'Our own employee portal: people, leave, attendance, teams and projects.',
+     null, false, 'active', 'on_track', 'LUM031', -141, 40),
+  ('WEB', 'Website 2027', 'New marketing site and careers pages, on the new brand.',
+     null, false, 'active', 'on_track', 'LUM003', -50, 70),
+  ('HLX', 'Helix data platform', 'One place for finance, sales and people numbers, replacing the monthly spreadsheets.',
+     null, false, 'planning', 'on_track', 'LUM013', 12, 200),
+  ('MRD', 'Meridian CRM rollout', 'Setting up and migrating Meridian Logistics to their new CRM.',
+     'Meridian Logistics', true, 'on_hold', 'blocked', 'LUM004', -120, 30),
+  ('PAY', 'Payroll handover', 'Moving payroll runs from the old provider to the finance team.',
+     null, false, 'completed', 'on_track', 'LUM007', -300, -60);
+
+insert into projects (code, name, description, client, billable, status, health, lead_id,
+                      start_date, end_date, created_by)
+select p.code, p.name, p.about, p.client, p.billable, p.status, p.health, l.id,
+       current_date + p.starts, current_date + p.ends, c.id
+from demo_projects p
+join employees l on l.emp_code = p.lead
+join employees c on c.emp_code = 'LUM002';
+
+insert into project_members (project_id, employee_id, role, allocation, joined_on)
+select p.id, e.id, m.role, m.allocation, greatest(p.start_date, current_date + m.joined)
+from (values
+  ('NVA', 'LUM009', 'Project lead', 40, -80), ('NVA', 'LUM010', 'Backend', 80, -80),
+  ('NVA', 'LUM011', 'Backend', 60, -80),      ('NVA', 'LUM012', 'Mobile', 100, -66),
+  ('NVA', 'LUM014', 'Frontend', 50, -19),     ('NVA', 'LUM015', 'QA', 40, -30),
+  ('NVA', 'LUM017', 'Design', 50, -80),
+  ('ATR', 'LUM031', 'Project lead', 60, -141), ('ATR', 'LUM014', 'Frontend', 70, -141),
+  ('ATR', 'LUM016', 'DevOps', 50, -141),       ('ATR', 'LUM015', 'QA', 30, -100),
+  ('ATR', 'LUM003', 'Design', 20, -141),
+  ('WEB', 'LUM003', 'Project lead', 40, -50), ('WEB', 'LUM018', 'Design', 80, -50),
+  ('WEB', 'LUM013', 'Frontend', 40, -40),     ('WEB', 'LUM021', 'Content', 30, -50),
+  ('HLX', 'LUM013', 'Project lead', 30, 12),  ('HLX', 'LUM026', 'Finance data', 20, 12),
+  ('HLX', 'LUM020', 'Product', 20, 12),
+  ('MRD', 'LUM004', 'Project lead', 20, -120), ('MRD', 'LUM028', 'Account lead', 30, -120),
+  ('MRD', 'LUM025', 'Systems', 40, -120),
+  ('PAY', 'LUM007', 'Project lead', 50, -300), ('PAY', 'LUM027', 'Payroll', 60, -300),
+  ('PAY', 'LUM026', 'Accounts', 40, -300)
+) as m(code, emp, role, allocation, joined)
+join projects p on p.code = m.code
+join employees e on e.emp_code = m.emp;
+
+insert into project_milestones (project_id, name, due_date, status, done_on)
+select p.id, s.name, current_date + s.due, s.status::milestone_status,
+       case when s.status = 'done' then current_date + s.due end
+from (values
+  ('NVA', 'Discovery and store visits', -66, 'done'), ('NVA', 'Design sign-off', -30, 'done'),
+  ('NVA', 'Beta in 10 stores', 26, 'in_progress'),  ('NVA', 'Launch in all 40 stores', 82, 'upcoming'),
+  ('ATR', 'People and leave', -100, 'done'), ('ATR', 'Go live', -20, 'done'),
+  ('ATR', 'Attendance', -2, 'done'),         ('ATR', 'Teams and projects', 26, 'in_progress'),
+  ('WEB', 'Sitemap and copy', -20, 'done'), ('WEB', 'Visual design', 20, 'in_progress'),
+  ('WEB', 'Go live', 70, 'upcoming'),
+  ('HLX', 'Data sources agreed', 30, 'upcoming'), ('HLX', 'First pipeline', 75, 'upcoming'),
+  ('HLX', 'Finance dashboards', 140, 'upcoming'), ('HLX', 'Spreadsheets retired', 200, 'upcoming'),
+  ('MRD', 'Data audit', -90, 'done'), ('MRD', 'Migration', -10, 'in_progress'),
+  ('MRD', 'Training', 30, 'upcoming'),
+  ('PAY', 'Parallel run', -120, 'done'), ('PAY', 'First solo run', -60, 'done')
+) as s(code, name, due, status)
+join projects p on p.code = s.code;
 
 commit;

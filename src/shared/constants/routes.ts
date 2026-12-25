@@ -29,6 +29,8 @@ export const ROUTES = {
   myTeam: '/team',
   teams: '/teams',
   team: (id: string) => `/teams/${id}`,
+  projects: '/projects',
+  project: (id: string) => `/projects/${id}`,
   moment: (id: string) => `/moments/${id}`,
   /** Opens the Moments composer in kudos mode for this person. Keep in step with MOMENT_PARAMS. */
   giveKudos: (employeeId: string) => `/moments?compose=kudos&to=${employeeId}`,

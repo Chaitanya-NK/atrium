@@ -39,6 +39,11 @@ begin
 
   -- Out of their team, too; a team they led has no lead now.
   update teams t set lead_id = null, updated_at = now() where t.lead_id = v_emp.id;
+  -- Off their projects from the last day (kept in history); a project they led needs a new lead.
+  update projects p set lead_id = null, updated_at = now() where p.lead_id = v_emp.id;
+  update project_members m
+  set left_on = greatest(m.joined_on, coalesce(v_emp.last_working_day, current_date))
+  where m.employee_id = v_emp.id and m.left_on is null;
   update employees e set status = 'exited', archived_at = now(), team_id = null, updated_at = now()
   where e.id = v_emp.id;
 
