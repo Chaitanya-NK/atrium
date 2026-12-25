@@ -14,6 +14,7 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from assets;
 delete from timesheets;
 delete from projects;
 delete from attendance_fixes;
@@ -510,6 +511,165 @@ begin
       end loop;
     end loop;
   end loop;
+end;
+$$;
+
+-- 22. Assets. Everyone has a laptop; office people have an access card; leaders and sales have
+-- phones; engineers have a monitor and sales a headset. A few laptops wait in stock, one is in
+-- repair, an old one is retired and a lost card is on record. Rahul's MacBook has been to repair.
+create function pg_temp.demo_asset(
+  p_tag text, p_kind asset_kind, p_name text, p_specs text, p_loc text, p_holder text,
+  p_purchased date, p_cost numeric, p_years int, p_handed text, p_status asset_status
+) returns uuid language plpgsql as $f$
+declare
+  v_id     uuid;
+  v_holder uuid := (select id from employees where emp_code = p_holder);
+  v_it     uuid := (select id from employees where emp_code =
+                      case when p_loc in ('Bengaluru', 'Remote') then 'LUM025' else 'LUM024' end);
+  v_on     date;
+begin
+  if v_holder is not null then
+    select greatest(e.join_date, p_purchased + 3) into v_on from employees e where e.id = v_holder;
+    v_on := least(v_on, current_date - 1);
+  end if;
+  insert into assets (tag, kind, name, serial, specs, location_id, status, holder_id, assigned_on,
+                      handed_with, purchased_on, cost, warranty_until, created_by, created_at)
+  values (p_tag, p_kind, p_name, upper(substr(md5(p_tag || 'lumen'), 1, 12)), p_specs,
+          (select id from locations where name = p_loc),
+          case when v_holder is not null then 'in_use' else p_status end, v_holder, v_on,
+          case when v_holder is not null then p_handed end, p_purchased, p_cost,
+          case when p_years is not null then (p_purchased + make_interval(years => p_years))::date end,
+          v_it, p_purchased::timestamp + interval '11 hours')
+  returning id into v_id;
+  insert into asset_events (asset_id, kind, happened_on, actor_id, created_at)
+  values (v_id, 'added', p_purchased, v_it, p_purchased::timestamp + interval '11 hours');
+  if v_holder is not null then
+    insert into asset_events (asset_id, kind, employee_id, note, happened_on, actor_id, created_at)
+    values (v_id, 'assigned', v_holder, case when p_handed is not null then 'With ' || lower(p_handed) end,
+            v_on, v_it, v_on::timestamp + interval '10 hours');
+  elsif p_status = 'in_repair' then
+    insert into asset_events (asset_id, kind, note, happened_on, actor_id)
+    values (v_id, 'sent_to_repair', 'Battery swelling', current_date - 9, v_it);
+  elsif p_status = 'retired' then
+    insert into asset_events (asset_id, kind, note, happened_on, actor_id)
+    values (v_id, 'retired', 'Too slow for current work; wiped and sent for recycling', current_date - 60, v_it);
+  end if;
+  return v_id;
+end;
+$f$;
+
+-- The helper returns each new id: keep them off the screen.
+\o /dev/null
+
+-- Laptops, one each: bought a week before the person joined, or replaced in the last few years.
+select pg_temp.demo_asset(
+  'LT-' || lpad(substr(e.emp_code, 4)::int::text, 3, '0'),
+  'laptop',
+  case when d.name in ('Engineering', 'Design') then 'MacBook Pro 14" M3'
+       when d.name in ('Sales', 'People') then 'MacBook Air 13" M2'
+       else 'Dell Latitude 7440' end,
+  case when d.name in ('Engineering', 'Design') then '18 GB · 512 GB'
+       when d.name in ('Sales', 'People') then '16 GB · 256 GB'
+       else '16 GB · 512 GB · Windows 11' end,
+  l.name, e.emp_code,
+  greatest(e.join_date - 7, current_date - (300 + (substr(e.emp_code, 4)::int * 97) % 800)),
+  case when d.name in ('Engineering', 'Design') then 189900
+       when d.name in ('Sales', 'People') then 114900 else 128500 end,
+  3, 'Charger, sleeve', null)
+from employees e
+join departments d on d.id = e.department_id
+join locations l on l.id = e.location_id
+where e.emp_code like 'LUM%' and e.status in ('preboarding', 'active', 'notice_period');
+
+-- Aditya's Dell is older: its warranty ended in the summer.
+update assets set purchased_on = current_date - 1240, warranty_until = current_date - 145,
+                  name = 'Dell Latitude 7420', specs = '16 GB · 512 GB · Ubuntu'
+where tag = 'LT-010';
+update asset_events set happened_on = current_date - 1240
+where kind = 'added' and asset_id = (select id from assets where tag = 'LT-010');
+
+-- Phones, monitors, headsets, cards and keys.
+select pg_temp.demo_asset(v.tag, v.kind::asset_kind, v.name, v.specs, l.name, v.holder,
+                          current_date - v.age, v.cost, v.years, v.handed, v.status::asset_status)
+from (values
+  ('PH-001', 'phone', 'iPhone 15', '128 GB', 'LUM001', 400, 79900, 1, 'Case', null),
+  ('PH-002', 'phone', 'iPhone 15', '128 GB', 'LUM002', 400, 79900, 1, 'Case', null),
+  ('PH-003', 'phone', 'iPhone 14', '128 GB', 'LUM009', 700, 69900, 1, null, null),
+  ('PH-005', 'phone', 'iPhone 13', '128 GB', 'LUM005', 900, 59900, 1, null, null),
+  ('PH-008', 'phone', 'Pixel 8', '128 GB', 'LUM008', 380, 75999, 1, 'Case, charger', null),
+  ('PH-011', 'phone', 'Pixel 8', '128 GB', 'LUM028', 380, 75999, 1, null, null),
+  ('PH-012', 'phone', 'Pixel 8', '128 GB', 'LUM029', 380, 75999, 1, null, null),
+  ('PH-013', 'phone', 'Pixel 8', '128 GB', 'LUM030', 200, 75999, 1, null, null),
+  ('PH-020', 'phone', 'Pixel 8', '128 GB', null, 200, 75999, 1, null, 'in_stock'),
+  ('AC-031', 'accessory', 'Dell U2723QE monitor', '27" 4K', 'LUM014', 1300, 52000, 3, 'USB-C cable', null),
+  ('AC-032', 'accessory', 'Dell U2723QE monitor', '27" 4K', 'LUM009', 1250, 52000, 3, null, null),
+  ('AC-033', 'accessory', 'Dell U2723QE monitor', '27" 4K', 'LUM010', 1250, 52000, 3, null, null),
+  ('AC-034', 'accessory', 'Dell U2723QE monitor', '27" 4K', 'LUM011', 600, 52000, 3, null, null),
+  ('AC-035', 'accessory', 'Dell U2723QE monitor', '27" 4K', 'LUM016', 600, 52000, 3, null, null),
+  ('AC-036', 'accessory', 'Dell U2723QE monitor', '27" 4K', null, 120, 52000, 3, null, 'in_stock'),
+  ('AC-044', 'accessory', 'Jabra Evolve2 40 headset', null, 'LUM011', 500, 9500, 2, null, null),
+  ('AC-045', 'accessory', 'Jabra Evolve2 40 headset', null, 'LUM028', 500, 9500, 2, null, null),
+  ('AC-046', 'accessory', 'Jabra Evolve2 40 headset', null, 'LUM030', 500, 9500, 2, null, null),
+  ('AC-047', 'accessory', 'Jabra Evolve2 40 headset', null, null, 90, 9500, 2, null, 'in_stock'),
+  ('AC-050', 'accessory', 'Anker USB-C hub', '7 ports', 'LUM014', 82, 3999, 1, null, null),
+  ('KY-003', 'key', 'Server room key', 'Hyderabad, ground floor', 'LUM006', 1500, null, null, null, null),
+  ('KY-007', 'key', 'Locker key 07', 'Pune, 2nd floor lockers', 'LUM028', 700, null, null, null, null),
+  ('KY-008', 'key', 'Locker key 08', 'Pune, 2nd floor lockers', null, 700, null, null, null, 'in_stock')
+) as v(tag, kind, name, specs, holder, age, cost, years, handed, status)
+left join employees e on e.emp_code = v.holder
+left join locations l on l.id = coalesce(e.location_id,
+  (select id from locations where name = case when v.tag like 'KY-00%' and v.tag <> 'KY-003'
+                                              then 'Pune' else 'Hyderabad' end));
+
+-- An access card for everyone who works from an office.
+select pg_temp.demo_asset('CD-' || lpad((100 + substr(e.emp_code, 4)::int)::text, 3, '0'),
+                          'access_card', 'Office access card', null, l.name, e.emp_code,
+                          e.join_date - 2, null, null, null, null)
+from employees e
+join locations l on l.id = e.location_id
+where e.emp_code like 'LUM%' and l.name <> 'Remote'
+  and e.status in ('preboarding', 'active', 'notice_period');
+
+-- Stock, repair, a retired laptop and a lost card.
+select pg_temp.demo_asset(v.tag, 'laptop', v.name, v.specs, v.loc, null, current_date - v.age,
+                          v.cost, 3, null, v.status::asset_status)
+from (values
+  ('LT-040', 'MacBook Pro 14" M3', '18 GB · 512 GB', 'Hyderabad', 60, 189900, 'in_stock'),
+  ('LT-041', 'MacBook Pro 14" M3', '18 GB · 512 GB', 'Hyderabad', 60, 189900, 'in_stock'),
+  ('LT-042', 'MacBook Air 13" M2', '16 GB · 256 GB', 'Bengaluru', 140, 114900, 'in_stock'),
+  ('LT-043', 'Dell Latitude 7440', '16 GB · 512 GB · Windows 11', 'Pune', 30, 128500, 'in_stock'),
+  ('LT-044', 'MacBook Air 13" M2', '16 GB · 256 GB', 'Hyderabad', 700, 114900, 'in_repair'),
+  ('LT-090', 'Lenovo ThinkPad T480', '8 GB · 256 GB', 'Hyderabad', 2100, 92000, 'retired')
+) as v(tag, name, specs, loc, age, cost, status);
+\o
+
+do $$
+declare
+  v_card uuid;
+  v_harsh uuid := (select id from employees where emp_code = 'LUM030');
+  v_sameer uuid := (select id from employees where emp_code = 'LUM024');
+  v_rahul uuid := (select id from employees where emp_code = 'LUM014');
+  v_lt014 uuid := (select id from assets where tag = 'LT-014');
+begin
+  insert into assets (tag, kind, name, serial, location_id, status, purchased_on, created_by, created_at)
+  values ('CD-207', 'access_card', 'Office access card', 'PUN-0207',
+          (select id from locations where name = 'Pune'), 'lost', current_date - 400, v_sameer,
+          now() - interval '400 days')
+  returning id into v_card;
+  insert into asset_events (asset_id, kind, employee_id, condition, note, happened_on, actor_id) values
+    (v_card, 'added', null, null, null, current_date - 400, v_sameer),
+    (v_card, 'assigned', v_harsh, null, null, current_date - 398, v_sameer),
+    (v_card, 'lost', v_harsh, 'not_returned', 'Lost on the bus; switched off and replaced', current_date - 75, v_sameer);
+
+  -- Rahul's MacBook: its keyboard was replaced under warranty, then the memory was put right.
+  insert into asset_events (asset_id, kind, employee_id, note, changes, happened_on, actor_id) values
+    (v_lt014, 'sent_to_repair', v_rahul, 'Keyboard keys sticking · Apple service centre, Hitech City',
+     null, current_date - 114, v_sameer),
+    (v_lt014, 'back_from_repair', v_rahul, 'Keyboard replaced under warranty', null, current_date - 107, v_sameer),
+    (v_lt014, 'updated', null, null, '{"specs": ["16 GB · 512 GB", "18 GB · 512 GB"]}', current_date - 40,
+     (select id from employees where emp_code = 'LUM025'));
+  update assets set notes = 'Keyboard replaced under warranty. FileVault on; recovery key in the IT vault.'
+  where id = v_lt014;
 end;
 $$;
 
