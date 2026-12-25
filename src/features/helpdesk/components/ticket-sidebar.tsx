@@ -1,13 +1,16 @@
 'use client';
 
 import Link from 'next/link';
-import { useFormatter, useTranslations } from 'next-intl';
-import { Badge, Select, toast } from '@kineticui/ui';
+import { useFormatter, useNow, useTranslations } from 'next-intl';
+import { useState } from 'react';
+import { Badge, Button, Select, toast } from '@kineticui/ui';
 import { PersonAvatar } from '@/features/people';
 import { ROUTES } from '@/shared/constants/routes';
 import { PRIORITY_ORDER, SETTABLE_STATUSES } from '../constants/helpdesk.constants';
 import { TicketStatus, type TicketPriority } from '../enums/helpdesk.enums';
 import { useUpdateTicket } from '../hooks/use-helpdesk';
+import { DueKind, dueInfo, durationLabel } from '../utils/helpdesk.utils';
+import { MoveDialog } from './move-dialog';
 import type { TicketCategory, TicketDetail, UpdateTicketInput } from '../schemas/helpdesk.schema';
 
 /** Nobody has it: the assignee select can't hold an empty value. */
@@ -26,6 +29,10 @@ export function TicketSidebar({ ticket, categories }: TicketSidebarProps) {
   const tc = useTranslations('helpdesk.category');
   const format = useFormatter();
   const update = useUpdateTicket();
+  const [moving, setMoving] = useState(false);
+  const now = useNow({ updateInterval: 60_000 });
+  const due = dueInfo(ticket, now);
+  const fixAt = new Date(ticket.fixDue);
   const closed = ticket.status === TicketStatus.Closed;
   const cat = (key: string) => tc(`${ticket.team}.${key}` as Parameters<typeof tc>[0]);
   const when = (iso: string) =>
@@ -62,6 +69,14 @@ export function TicketSidebar({ ticket, categories }: TicketSidebarProps) {
         return t('events.assigned', { to });
       case 'picked_up':
         return t('events.picked_up');
+      case 'moved':
+        return t('events.moved', { from: String(details.from ?? '') });
+      case 'reopened':
+        return t('events.reopened');
+      case 'rated':
+        return t('events.rated', { stars: Number(details.rating ?? 0) });
+      case 'closed':
+        return t('events.closed');
       default:
         return t('events.created');
     }
@@ -120,6 +135,59 @@ export function TicketSidebar({ ticket, categories }: TicketSidebarProps) {
             ]}
           />
         </label>
+        {!closed && ticket.status !== TicketStatus.Resolved && ticket.moveTeams.length > 0 ? (
+          <Button variant="ghost" size="sm" className="self-start" onClick={() => setMoving(true)}>
+            {t('move')}
+          </Button>
+        ) : null}
+      </section>
+      {moving ? (
+        <MoveDialog ticket={ticket} categories={categories} open onOpenChange={setMoving} />
+      ) : null}
+
+      <section className="border-border bg-surface flex flex-col gap-2.5 rounded-2xl border p-4">
+        <h2 className="text-sm font-semibold">{t('due')}</h2>
+        <div className="flex justify-between gap-3 text-sm">
+          <span className="text-muted">{t('firstReplyDue')}</span>
+          {ticket.firstRepliedAt ? (
+            <span
+              className={
+                new Date(ticket.firstRepliedAt) > new Date(ticket.replyDue)
+                  ? 'text-warning'
+                  : 'text-success'
+              }
+            >
+              {t('repliedIn', {
+                time: durationLabel(
+                  Math.round(
+                    (Date.parse(ticket.firstRepliedAt) - Date.parse(ticket.createdAt)) / 60_000,
+                  ),
+                ),
+              })}
+            </span>
+          ) : (
+            <span className={due.late ? 'text-danger font-medium' : ''}>
+              {due.late
+                ? t('lateBy', { when: format.relativeTime(new Date(ticket.replyDue), now) })
+                : when(ticket.replyDue)}
+            </span>
+          )}
+        </div>
+        <div className="flex justify-between gap-3 text-sm">
+          <span className="text-muted">{t('fixDue')}</span>
+          <span className={due.kind === DueKind.Fix && due.late ? 'text-danger font-medium' : ''}>
+            {due.kind === DueKind.Done
+              ? ticket.fixedLate
+                ? t('fixedLate')
+                : t('fixedOnTime')
+              : due.kind === DueKind.Paused
+                ? t('paused')
+                : `${when(ticket.fixDue)} · ${format.relativeTime(fixAt, now)}`}
+          </span>
+        </div>
+        {due.kind === DueKind.Paused ? (
+          <span className="text-subtle text-xs">{t('pausedHint')}</span>
+        ) : null}
       </section>
 
       <section className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-4">
@@ -150,6 +218,14 @@ export function TicketSidebar({ ticket, categories }: TicketSidebarProps) {
           </Link>
         ) : null}
         <span className="text-subtle text-xs">{t('earlier', { count: ticket.earlier })}</span>
+        {ticket.rating ? (
+          <span className="text-sm">
+            <span className="text-warning">{'★'.repeat(ticket.rating)}</span>
+            {ticket.ratingComment ? (
+              <span className="text-muted"> · “{ticket.ratingComment}”</span>
+            ) : null}
+          </span>
+        ) : null}
       </section>
 
       <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-4">

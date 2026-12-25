@@ -49,6 +49,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   assets: MonitorIcon,
   help: MessageSquareIcon,
   helpQueue: InboxIcon,
+  helpReport: FileTextIcon,
   allocation: GaugeIcon,
   moments: SparkleIcon,
   attendance: ClockIcon,

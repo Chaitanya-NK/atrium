@@ -2,7 +2,11 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/server/auth/get-session';
 import { createHandler } from '@/server/http/handler';
-import { QueueQuerySchema, TicketParamsSchema } from '../schemas/helpdesk.schema';
+import {
+  QueueQuerySchema,
+  ReportPeriodSchema,
+  TicketParamsSchema,
+} from '../schemas/helpdesk.schema';
 import { helpdeskRepository } from './helpdesk.repository';
 
 export const myTicketsHandler = createHandler({
@@ -18,8 +22,13 @@ export const queueHandler = createHandler({
   run: async ({ session, query }) => {
     const options = await helpdeskRepository.options(session.userId);
     if (!options.agentTeams.includes(query.team)) return null;
-    return { tickets: await helpdeskRepository.queue(session.userId, query.team) };
+    return helpdeskRepository.queue(session.userId, query.team);
   },
+});
+
+export const reportHandler = createHandler({
+  query: ReportPeriodSchema,
+  run: ({ session, query }) => helpdeskRepository.report(session.userId, query.days),
 });
 
 export const ticketHandler = createHandler({

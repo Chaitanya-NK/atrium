@@ -37,6 +37,7 @@ export const ROUTES = {
   project: (id: string) => `/projects/${id}`,
   help: '/help',
   helpQueue: '/help/queue',
+  helpReport: '/help/report',
   ticket: (id: string) => `/help/${id}`,
   assets: '/assets',
   myAssets: '/assets/mine',

@@ -9,9 +9,11 @@ import { ROUTES } from '@/shared/constants/routes';
 import { ApiError } from '@/shared/lib/api-error';
 import { firstName } from '@/shared/utils/string.utils';
 import { Conversation } from '../components/conversation';
+import { RatingCard } from '../components/rating-card';
 import { ReplyBox } from '../components/reply-box';
 import { TicketRef, TicketStatusBadge } from '../components/ticket-badges';
 import { TicketSidebar } from '../components/ticket-sidebar';
+import { AUTO_CLOSE_DAYS } from '../constants/helpdesk.constants';
 import { TicketStatus } from '../enums/helpdesk.enums';
 import { useHelpdeskOptions, useTicket, useUpdateTicket } from '../hooks/use-helpdesk';
 
@@ -102,7 +104,7 @@ export function TicketScreen({ ticketId }: { ticketId: string }) {
 
       {data.isRequester && data.status === TicketStatus.Resolved ? (
         <p className="border-success/40 bg-success-soft rounded-2xl border px-4 py-3 text-sm">
-          {t('resolvedBanner', { team })}
+          {t('resolvedBanner', { team, days: AUTO_CLOSE_DAYS })}
         </p>
       ) : data.isRequester && data.status === TicketStatus.Waiting ? (
         <p className="border-warning/40 bg-warning-soft rounded-2xl border px-4 py-3 text-sm">
@@ -119,10 +121,13 @@ export function TicketScreen({ ticketId }: { ticketId: string }) {
       >
         <div className="flex flex-col gap-4">
           <Conversation messages={data.messages} team={team} />
+          {data.isRequester && data.canRate ? (
+            <RatingCard key={`rate-${data.id}`} ticket={data} team={team} />
+          ) : null}
           {data.status === TicketStatus.Closed ? (
             <p className="text-muted text-sm">{t('closed')}</p>
           ) : (
-            <ReplyBox key={data.id} ticket={data} />
+            <ReplyBox key={`reply-${data.id}`} ticket={data} />
           )}
         </div>
         {isAgentView ? (

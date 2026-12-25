@@ -2,12 +2,16 @@ import { httpClient } from '@/shared/lib/http-client';
 import { HELPDESK_ENDPOINTS } from '../constants/helpdesk.constants';
 import type { TicketTeam } from '../enums/helpdesk.enums';
 import {
+  ReportSchema,
   HelpdeskOptionsSchema,
   MyTicketsSchema,
   QueueSchema,
   TicketDetailSchema,
 } from '../schemas/helpdesk.schema';
 import {
+  moveAction,
+  rateAction,
+  reopenAction,
   createTicketAction,
   replyAction,
   requestAttachmentUploadAction,
@@ -23,4 +27,8 @@ export const helpdeskApi = {
   create: createTicketAction,
   reply: replyAction,
   update: updateTicketAction,
+  report: (days: number) => httpClient.get(HELPDESK_ENDPOINTS.report, { days }, ReportSchema),
+  reopen: reopenAction,
+  rate: rateAction,
+  move: moveAction,
 };

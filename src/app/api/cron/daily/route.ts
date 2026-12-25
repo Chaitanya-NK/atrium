@@ -2,6 +2,7 @@ import { timingSafeEqual } from 'node:crypto';
 import { NextResponse, connection, type NextRequest } from 'next/server';
 import { env } from '@/config/env';
 import { runUploadsCleanup } from '@/server/jobs/cleanup-uploads';
+import { runCloseResolvedTickets } from '@/server/jobs/helpdesk-close';
 import { runLeaveAccrual } from '@/server/jobs/leave-accrual';
 import { runOffboarding } from '@/server/jobs/offboarding';
 import { runTimesheetReminders } from '@/server/jobs/timesheet-reminders';
@@ -17,6 +18,7 @@ const JOBS = {
   leaveAccrual: async () => (await runLeaveAccrual()).length,
   cleanupUploads: runUploadsCleanup,
   timesheetReminders: () => runTimesheetReminders(),
+  closeResolvedTickets: () => runCloseResolvedTickets(),
 } as const;
 
 /** Vercel sends "Bearer <CRON_SECRET>". Constant-time compare, so the check leaks nothing. */

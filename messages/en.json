@@ -150,7 +150,8 @@
     "myAssets": "My assets",
     "assets": "Assets",
     "help": "Help",
-    "helpQueue": "Help queue"
+    "helpQueue": "Help queue",
+    "helpReport": "Helpdesk report"
   },
   "auth": {
     "signOut": "Sign out"
@@ -2815,7 +2816,14 @@
       "emptyClosedBody": "Tickets close a week after they're resolved.",
       "lastReply": "{name} replied {when}",
       "updated": "Updated {when}",
-      "footer": "Only you and the team you asked can see a ticket. Something wrong with a laptop or phone IT gave you? Use Report a problem on My assets."
+      "footer": "Only you and the team you asked can see a ticket. Something wrong with a laptop or phone IT gave you? Use Report a problem on My assets.",
+      "rated": "Thanks for rating it",
+      "rateFailed": "Couldn't save your rating. Try again.",
+      "rateTitle": "How did {team} do with {ref}?",
+      "rateBody": "Rate it, or open it to reopen if something's still wrong.",
+      "rateStars": "Your rating",
+      "reopen": "Open",
+      "ratedAria": "{count, plural, one {Rated # star} other {Rated # stars}}"
     },
     "new": {
       "title": "New ticket",
@@ -2894,12 +2902,24 @@
         "status": "Status",
         "with": "With",
         "updated": "Updated",
-        "action": "Next step"
+        "action": "Next step",
+        "due": "Due"
       },
       "opened": "opened {when}",
       "pickUp": "Pick up",
       "pickedUp": "{ref} is yours",
-      "pickFailed": "Couldn't pick it up. Refresh and try again."
+      "pickFailed": "Couldn't pick it up. Refresh and try again.",
+      "notRated": "Not rated",
+      "stats": {
+        "open": "Open",
+        "openHint": "{count, plural, =0 {everything has someone} one {# nobody has picked up} other {# nobody has picked up}}",
+        "late": "Late",
+        "lateNone": "nothing late",
+        "reply": "First reply",
+        "replyHint": "median, last 30 days",
+        "rating": "Rating",
+        "ratingHint": "{count, plural, one {# rating} other {# ratings}}, last 30 days"
+      }
     },
     "ticket": {
       "back": "Help",
@@ -2921,7 +2941,7 @@
         "closed": "Closed"
       },
       "moveFailed": "Couldn't change it. Refresh and try again.",
-      "resolvedBanner": "{team} marked this resolved. If it isn't sorted, reply and it goes back to them.",
+      "resolvedBanner": "{team} marked this resolved. Rate it below, or reopen it if it isn't sorted. It closes by itself after {days} days.",
       "waitingBanner": "{team} asked you something. Reply below so they can carry on.",
       "closed": "This ticket is closed. Raise a new one if you need more help.",
       "withPerson": "{name} from {team} has this ticket.",
@@ -2977,7 +2997,11 @@
         "assigned": "gave it to {to}",
         "status": "moved it to {to}",
         "priority": "set priority to {to}",
-        "category": "moved it to {to}"
+        "category": "moved it to {to}",
+        "moved": "handed it over (was {from})",
+        "reopened": "reopened it",
+        "rated": "rated it {stars} ★",
+        "closed": "closed it after a week resolved"
       },
       "errors": {
         "ticket_closed": "This ticket is closed",
@@ -2988,8 +3012,130 @@
         "unauthenticated": "You've been signed out. Sign in and try again.",
         "forbidden": "You can't do this here",
         "server_error": "Something went wrong. Try again.",
+        "not_found": "This ticket doesn't exist, or isn't yours to see",
+        "same_team": "It is already with this team"
+      },
+      "due": "Due",
+      "firstReplyDue": "First reply",
+      "fixDue": "Fixed by",
+      "repliedIn": "✓ in {time}",
+      "lateBy": "Late · due {when}",
+      "fixedOnTime": "✓ on time",
+      "fixedLate": "Fixed late",
+      "paused": "Paused",
+      "pausedHint": "Waiting on them stops the clock.",
+      "move": "Hand to another team"
+    },
+    "due": {
+      "reply": "first reply",
+      "fix": "fix",
+      "paused": "Paused",
+      "pausedHint": "waiting on them",
+      "late": "Late · due {when}"
+    },
+    "move": {
+      "title": "Hand {ref} to another team",
+      "subtitle": "It gets their next number, nobody has it, and it lands in their queue. Your conversation and notes go with it.",
+      "team": "Team",
+      "category": "Category",
+      "note": "Note for them",
+      "notePlaceholder": "Why it's for {team}",
+      "noteHint": "Optional. An internal note: only {team} sees it.",
+      "cancel": "Cancel",
+      "submit": "Hand to {team}",
+      "done": "Handed to {team} as {ref}",
+      "errors": {
+        "ticket_closed": "Resolved tickets can't be handed over",
+        "same_team": "It is already with this team",
+        "category_invalid": "Pick a category from that team",
+        "body_invalid": "Keep the note under 5,000 characters",
+        "invalid_input": "Check what you wrote and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do this here",
+        "server_error": "Something went wrong. Try again.",
         "not_found": "This ticket doesn't exist, or isn't yours to see"
       }
+    },
+    "rate": {
+      "title": "How did {team} do?",
+      "ratedTitle": "Your rating",
+      "stars": "Stars",
+      "labels": {
+        "1": "Poor",
+        "2": "Not great",
+        "3": "Okay",
+        "4": "Good",
+        "5": "Great"
+      },
+      "comment": "Comment",
+      "commentPlaceholder": "Anything they should know? (optional)",
+      "hint": "{team} sees your rating.",
+      "send": "Send rating",
+      "update": "Update rating",
+      "thanks": "Thanks for rating it",
+      "reopen": "It isn't sorted",
+      "reopenTitle": "Reopen this ticket?",
+      "reopenBody": "It goes back to {team}. Add a reply to say what's still wrong.",
+      "reopenConfirm": "Reopen",
+      "cancel": "Keep it resolved",
+      "reopened": "Reopened: back with {team}",
+      "reopenFailed": "Couldn't reopen it. Refresh and try again.",
+      "errors": {
+        "not_requester": "Only the person who raised it can rate it",
+        "cannot_rate": "It's too late to rate this one",
+        "rating_invalid": "Pick 1 to 5 stars",
+        "comment_too_long": "Keep it under 500 characters",
+        "invalid_input": "Check what you wrote and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do this here",
+        "server_error": "Something went wrong. Try again.",
+        "not_found": "This ticket doesn't exist, or isn't yours to see"
+      }
+    },
+    "report": {
+      "title": "Helpdesk report",
+      "subtitle": "How fast each team answers, how often it's on time, and what people think.",
+      "periodLabel": "Period",
+      "periods": {
+        "7": "7 days",
+        "30": "30 days",
+        "90": "90 days"
+      },
+      "download": "Download CSV",
+      "errorTitle": "Couldn't load the report",
+      "errorBody": "Check your connection and try again.",
+      "stats": {
+        "opened": "Opened",
+        "openedHint": "{count} still open",
+        "resolved": "Resolved",
+        "resolvedHint": "in this period",
+        "onTime": "On time",
+        "onTimeHint": "replied and fixed within due times",
+        "rating": "Rating",
+        "ratingHint": "{count, plural, one {# rating} other {# ratings}}"
+      },
+      "columns": {
+        "team": "Team",
+        "opened": "Opened",
+        "resolved": "Resolved",
+        "openNow": "Open now",
+        "reply": "First reply",
+        "fix": "Fixed in",
+        "onTime": "On time",
+        "rating": "Rating"
+      },
+      "csv": {
+        "replyMinutes": "First reply (median minutes)",
+        "fixMinutes": "Fixed in (median minutes)",
+        "onTime": "On time (%)",
+        "ratings": "Ratings"
+      },
+      "nobody": "Nobody answers these yet",
+      "weekly": "Tickets a week",
+      "topCategories": "What people ask about most",
+      "noCategories": "No tickets in this period.",
+      "footerAll": "Numbers only: no ticket can be opened from here. You see every team.",
+      "footerOwn": "Numbers only: no ticket can be opened from here. You see the teams you answer for."
     }
   }
 }

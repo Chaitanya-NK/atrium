@@ -3,6 +3,9 @@
 import { after } from 'next/server';
 import { createAction } from '@/server/actions/action';
 import {
+  MOVE_RULES,
+  RATE_RULES,
+  REOPEN_RULES,
   CREATE_TICKET_RULES,
   REPLY_RULES,
   UPDATE_TICKET_RULES,
@@ -10,6 +13,9 @@ import {
 } from '../constants/helpdesk.constants';
 import { TicketMessageKind, TicketStatus } from '../enums/helpdesk.enums';
 import {
+  MoveSchema,
+  RateSchema,
+  TicketIdSchema,
   newTicketSchema,
   ReplySchema,
   RequestUploadSchema,
@@ -103,5 +109,52 @@ export const updateTicketAction = createAction({
       );
     }
     return { resolved: row.resolved };
+  },
+});
+
+export const reopenAction = createAction({
+  input: TicketIdSchema,
+  rules: REOPEN_RULES,
+  run: async ({ session, input }) => {
+    const row = await helpdeskRepository.reopen(session.userId, input);
+    after(() =>
+      sendTicketEmails({
+        kind: 'requester_reply',
+        notify: row.notify,
+        ticketId: input.ticketId,
+        ticketRef: row.ref,
+        subject: row.subject,
+        author: session.name,
+        team: row.team,
+        body: "Reopened: it isn't sorted yet.",
+      }),
+    );
+  },
+});
+
+export const rateAction = createAction({
+  input: RateSchema,
+  rules: RATE_RULES,
+  run: ({ session, input }) => helpdeskRepository.rate(session.userId, input),
+});
+
+export const moveAction = createAction({
+  input: MoveSchema,
+  rules: MOVE_RULES,
+  run: async ({ session, input }) => {
+    const row = await helpdeskRepository.move(session.userId, input);
+    after(() =>
+      sendTicketEmails({
+        kind: 'new',
+        notify: row.notify,
+        ticketId: input.ticketId,
+        ticketRef: row.ref,
+        subject: row.subject,
+        author: row.requester,
+        team: input.team,
+        body: input.note || `Handed over by ${session.name} (was ${row.old_ref}).`,
+      }),
+    );
+    return { ref: row.ref };
   },
 });

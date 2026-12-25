@@ -45,6 +45,9 @@ export const MyTicketSchema = z.object({
   lastByTeam: z.boolean(),
   updatedAt: z.iso.datetime({ offset: true }),
   assetTag: z.string().nullable(),
+  rating: z.number().int().nullable(),
+  /** Resolved, or closed less than a week ago: the person can still rate it. */
+  canRate: z.boolean(),
 });
 export type MyTicket = z.infer<typeof MyTicketSchema>;
 export const MyTicketsSchema = z.object({ tickets: z.array(MyTicketSchema) });
@@ -63,9 +66,28 @@ export const QueueTicketSchema = z.object({
   createdAt: z.iso.datetime({ offset: true }),
   updatedAt: z.iso.datetime({ offset: true }),
   replies: z.number().int(),
+  firstRepliedAt: z.iso.datetime({ offset: true }).nullable(),
+  replyDue: z.iso.datetime({ offset: true }),
+  /** Moves later while the ticket waits on the person. */
+  fixDue: z.iso.datetime({ offset: true }),
+  rating: z.number().int().nullable(),
 });
 export type QueueTicket = z.infer<typeof QueueTicketSchema>;
-export const QueueSchema = z.object({ tickets: z.array(QueueTicketSchema) });
+export const QueueStatsSchema = z.object({
+  openNow: z.number().int(),
+  unassigned: z.number().int(),
+  late: z.number().int(),
+  lateRefs: z.array(z.string()),
+  /** Median minutes to the first reply, last 30 days. */
+  replyMinutes: z.number().int().nullable(),
+  rating: z.number().nullable(),
+  ratings: z.number().int(),
+});
+export type QueueStats = z.infer<typeof QueueStatsSchema>;
+export const QueueSchema = z.object({
+  tickets: z.array(QueueTicketSchema),
+  stats: QueueStatsSchema,
+});
 
 export const AttachmentSchema = z.object({
   id: z.uuid(),
@@ -119,6 +141,17 @@ export const TicketDetailSchema = z.object({
   isRequester: z.boolean(),
   /** For the team: who can have it. */
   teamPeople: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  replyDue: z.iso.datetime({ offset: true }),
+  fixDue: z.iso.datetime({ offset: true }),
+  /** Set while it waits on the person: the fix clock is paused. */
+  waitingSince: z.iso.datetime({ offset: true }).nullable(),
+  fixedLate: z.boolean().nullable(),
+  closedAt: z.iso.datetime({ offset: true }).nullable(),
+  rating: z.number().int().nullable(),
+  ratingComment: z.string().nullable(),
+  canRate: z.boolean(),
+  /** For the team: the teams it can be handed to. */
+  moveTeams: z.array(z.enum(TicketTeam)),
   messages: z.array(TicketMessageSchema),
   events: z.array(TicketEventSchema),
 });
@@ -196,6 +229,52 @@ export const UpdateTicketSchema = z.object({
 });
 export type UpdateTicketInput = z.infer<typeof UpdateTicketSchema>;
 
+export const TicketIdSchema = z.object({ ticketId: z.uuid() });
+export type TicketIdInput = z.infer<typeof TicketIdSchema>;
+
+export const RateSchema = z.object({
+  ticketId: z.uuid(),
+  rating: z.number().int().min(1).max(5),
+  comment: z.string().trim().max(500),
+});
+export type RateInput = z.infer<typeof RateSchema>;
+
+export const MoveSchema = z.object({
+  ticketId: z.uuid(),
+  team: z.enum(TicketTeam),
+  categoryId: z.uuid(),
+  note: z.string().trim().max(BODY_MAX),
+});
+export type MoveInput = z.infer<typeof MoveSchema>;
+
+export const ReportPeriodSchema = z.object({ days: z.coerce.number().int().min(1).max(366) });
+
+export const ReportTeamSchema = z.object({
+  team: z.enum(TicketTeam),
+  people: z.array(z.string()),
+  opened: z.number().int(),
+  resolved: z.number().int(),
+  openNow: z.number().int(),
+  replyMinutes: z.number().int().nullable(),
+  fixMinutes: z.number().int().nullable(),
+  onTimePct: z.number().int().nullable(),
+  rating: z.number().nullable(),
+  ratings: z.number().int(),
+});
+export type ReportTeam = z.infer<typeof ReportTeamSchema>;
+export const ReportSchema = z.object({
+  teams: z.array(ReportTeamSchema),
+  weeks: z.array(
+    z.object({ weekStart: z.iso.date(), team: z.enum(TicketTeam), opened: z.number().int() }),
+  ),
+  categories: z.array(
+    z.object({ team: z.enum(TicketTeam), category: z.string(), opened: z.number().int() }),
+  ),
+  /** helpdesk.report: every team, not just the viewer's own. */
+  allTeams: z.boolean(),
+});
+export type HelpdeskReport = z.infer<typeof ReportSchema>;
+
 // ---- What the database returns ----
 
 const PersonCardRowSchema = z
@@ -235,6 +314,8 @@ export const MyTicketRowSchema = z
     last_by_team: z.boolean(),
     updated_at: TimeRowSchema,
     asset_tag: z.string().nullable(),
+    rating: z.number().int().nullable(),
+    can_rate: z.boolean(),
   })
   .transform((r): MyTicket => ({
     id: r.id,
@@ -249,6 +330,8 @@ export const MyTicketRowSchema = z
     lastByTeam: r.last_by_team,
     updatedAt: r.updated_at,
     assetTag: r.asset_tag,
+    rating: r.rating,
+    canRate: r.can_rate,
   }));
 
 export const QueueRowSchema = z
@@ -266,6 +349,10 @@ export const QueueRowSchema = z
     created_at: TimeRowSchema,
     updated_at: TimeRowSchema,
     replies: z.number().int(),
+    first_replied_at: TimeRowSchema.nullable(),
+    reply_due: TimeRowSchema,
+    fix_due: TimeRowSchema,
+    rating: z.number().int().nullable(),
   })
   .transform((r): QueueTicket => ({
     id: r.id,
@@ -281,6 +368,10 @@ export const QueueRowSchema = z
     createdAt: r.created_at,
     updatedAt: r.updated_at,
     replies: r.replies,
+    firstRepliedAt: r.first_replied_at,
+    replyDue: r.reply_due,
+    fixDue: r.fix_due,
+    rating: r.rating,
   }));
 
 export const TicketRowSchema = z.object({
@@ -305,6 +396,15 @@ export const TicketRowSchema = z.object({
   is_agent: z.boolean(),
   is_requester: z.boolean(),
   team_people: z.array(z.object({ id: z.uuid(), name: z.string() })),
+  reply_due: TimeRowSchema,
+  fix_due: TimeRowSchema,
+  waiting_since: TimeRowSchema.nullable(),
+  fixed_late: z.boolean().nullable(),
+  closed_at: TimeRowSchema.nullable(),
+  rating: z.number().int().nullable(),
+  rating_comment: z.string().nullable(),
+  can_rate: z.boolean(),
+  move_teams: z.array(z.enum(TicketTeam)),
 });
 
 export const MessageRowSchema = z
@@ -372,3 +472,77 @@ export const AttachmentRowSchema = z.object({
   content_type: z.string(),
 });
 export const IdRowSchema = z.object({ id: z.uuid() });
+
+/** numeric comes back as a string. */
+const NumericRowSchema = z.union([z.number(), z.string()]).transform((v) => Number(v));
+const DateRowSchema = z.union([
+  z.iso.date(),
+  z.date().transform((d) => d.toISOString().slice(0, 10)),
+]);
+
+export const QueueStatsRowSchema = z
+  .object({
+    open_now: z.number().int(),
+    unassigned: z.number().int(),
+    late: z.number().int(),
+    late_refs: z.array(z.string()),
+    reply_minutes: z.number().int().nullable(),
+    rating: NumericRowSchema.nullable(),
+    ratings: z.number().int(),
+  })
+  .transform((r): QueueStats => ({
+    openNow: r.open_now,
+    unassigned: r.unassigned,
+    late: r.late,
+    lateRefs: r.late_refs,
+    replyMinutes: r.reply_minutes,
+    rating: r.rating,
+    ratings: r.ratings,
+  }));
+
+export const ReportRowSchema = z
+  .object({
+    team: z.enum(TicketTeam),
+    people: z.array(z.string()),
+    opened: z.number().int(),
+    resolved: z.number().int(),
+    open_now: z.number().int(),
+    reply_minutes: z.number().int().nullable(),
+    fix_minutes: z.number().int().nullable(),
+    on_time_pct: z.number().int().nullable(),
+    rating: NumericRowSchema.nullable(),
+    ratings: z.number().int(),
+  })
+  .transform((r): ReportTeam => ({
+    team: r.team,
+    people: r.people,
+    opened: r.opened,
+    resolved: r.resolved,
+    openNow: r.open_now,
+    replyMinutes: r.reply_minutes,
+    fixMinutes: r.fix_minutes,
+    onTimePct: r.on_time_pct,
+    rating: r.rating,
+    ratings: r.ratings,
+  }));
+export const ReportWeekRowSchema = z
+  .object({ week_start: DateRowSchema, team: z.enum(TicketTeam), opened: z.number().int() })
+  .transform((r) => ({ weekStart: r.week_start, team: r.team, opened: r.opened }));
+export const ReportCategoryRowSchema = z.object({
+  team: z.enum(TicketTeam),
+  category: z.string(),
+  opened: z.number().int(),
+});
+export const ReopenedRowSchema = z.object({
+  ref: z.string(),
+  team: z.enum(TicketTeam),
+  subject: z.string(),
+  notify: NotifySchema,
+});
+export const MovedRowSchema = z.object({
+  ref: z.string(),
+  old_ref: z.string(),
+  subject: z.string(),
+  requester: z.string(),
+  notify: NotifySchema,
+});

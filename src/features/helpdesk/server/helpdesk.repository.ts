@@ -1,6 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
-import { callFn, jsonArg } from '@/server/db/call';
+import { z } from 'zod';
+import { callFn, execFn, jsonArg } from '@/server/db/call';
 import { storage } from '@/server/storage/s3';
 import {
   ATTACHMENT_EXTENSIONS,
@@ -10,6 +11,17 @@ import {
 import type { TicketTeam } from '../enums/helpdesk.enums';
 import {
   AttachmentRowSchema,
+  MovedRowSchema,
+  QueueStatsRowSchema,
+  ReopenedRowSchema,
+  ReportCategoryRowSchema,
+  ReportRowSchema,
+  ReportWeekRowSchema,
+  type HelpdeskReport,
+  type MoveInput,
+  type QueueStats,
+  type RateInput,
+  type TicketIdInput,
   CreatedRowSchema,
   EventRowSchema,
   IdRowSchema,
@@ -47,8 +59,52 @@ export const helpdeskRepository = {
     return callFn('helpdesk_my_tickets', [actorId], MyTicketRowSchema);
   },
 
-  queue(actorId: string, team: TicketTeam): Promise<QueueTicket[]> {
-    return callFn('helpdesk_queue', [actorId, team], QueueRowSchema);
+  async queue(
+    actorId: string,
+    team: TicketTeam,
+  ): Promise<{ tickets: QueueTicket[]; stats: QueueStats }> {
+    const [tickets, [stats]] = await Promise.all([
+      callFn('helpdesk_queue', [actorId, team], QueueRowSchema),
+      callFn('helpdesk_queue_stats', [actorId, team], QueueStatsRowSchema),
+    ]);
+    if (!stats) throw new Error('helpdesk_queue_stats returned no row');
+    return { tickets, stats };
+  },
+
+  /** null: the viewer has no report (no team, no helpdesk.report). */
+  async report(actorId: string, days: number): Promise<HelpdeskReport | null> {
+    const [access] = await callFn(
+      'helpdesk_report_access',
+      [actorId],
+      z.object({ teams: z.array(z.string()), all_teams: z.boolean() }),
+    );
+    if (!access || access.teams.length === 0) return null;
+    const [rows, weeks, categories] = await Promise.all([
+      callFn('helpdesk_report', [actorId, days], ReportRowSchema),
+      callFn('helpdesk_report_weeks', [actorId, 8], ReportWeekRowSchema),
+      callFn('helpdesk_report_categories', [actorId, days], ReportCategoryRowSchema),
+    ]);
+    return { teams: rows, weeks, categories, allTeams: access.all_teams };
+  },
+
+  async reopen(actorId: string, input: TicketIdInput) {
+    const [row] = await callFn('helpdesk_reopen', [actorId, input.ticketId], ReopenedRowSchema);
+    if (!row) throw new Error('helpdesk_reopen returned no row');
+    return row;
+  },
+
+  rate(actorId: string, input: RateInput): Promise<void> {
+    return execFn('helpdesk_rate', [actorId, input.ticketId, input.rating, input.comment || null]);
+  },
+
+  async move(actorId: string, input: MoveInput) {
+    const [row] = await callFn(
+      'helpdesk_move',
+      [actorId, input.ticketId, input.team, input.categoryId, input.note || null],
+      MovedRowSchema,
+    );
+    if (!row) throw new Error('helpdesk_move returned no row');
+    return row;
   },
 
   /** null: no such ticket, or not the viewer's to see. */
@@ -79,6 +135,15 @@ export const helpdeskRepository = {
       isAgent: t.is_agent,
       isRequester: t.is_requester,
       teamPeople: t.team_people,
+      replyDue: t.reply_due,
+      fixDue: t.fix_due,
+      waitingSince: t.waiting_since,
+      fixedLate: t.fixed_late,
+      closedAt: t.closed_at,
+      rating: t.rating,
+      ratingComment: t.rating_comment,
+      canRate: t.can_rate,
+      moveTeams: t.move_teams,
       messages,
       events,
     };

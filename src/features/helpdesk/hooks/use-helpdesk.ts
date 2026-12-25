@@ -4,7 +4,14 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { helpdeskApi } from '../api/helpdesk.api';
 import { helpdeskKeys } from '../constants/helpdesk.constants';
 import type { TicketTeam } from '../enums/helpdesk.enums';
-import type { NewTicketInput, ReplyInput, UpdateTicketInput } from '../schemas/helpdesk.schema';
+import type {
+  MoveInput,
+  NewTicketInput,
+  RateInput,
+  ReplyInput,
+  TicketIdInput,
+  UpdateTicketInput,
+} from '../schemas/helpdesk.schema';
 
 export function useMyTickets() {
   return useQuery({ queryKey: helpdeskKeys.mine(), queryFn: helpdeskApi.mine });
@@ -53,4 +60,26 @@ export function useUpdateTicket() {
     mutationFn: (input: UpdateTicketInput) => helpdeskApi.update(input),
     onSuccess,
   });
+}
+
+export function useHelpdeskReport(days: number) {
+  return useQuery({ queryKey: helpdeskKeys.report(days), queryFn: () => helpdeskApi.report(days) });
+}
+
+export function useReopen() {
+  const onSuccess = useRefreshAfter();
+  return useMutation({
+    mutationFn: (input: TicketIdInput) => helpdeskApi.reopen(input),
+    onSuccess,
+  });
+}
+
+export function useRate() {
+  const onSuccess = useRefreshAfter();
+  return useMutation({ mutationFn: (input: RateInput) => helpdeskApi.rate(input), onSuccess });
+}
+
+export function useMoveTicket() {
+  const onSuccess = useRefreshAfter();
+  return useMutation({ mutationFn: (input: MoveInput) => helpdeskApi.move(input), onSuccess });
 }

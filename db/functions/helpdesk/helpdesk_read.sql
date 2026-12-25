@@ -33,7 +33,9 @@ returns table (
   last_by      text,
   last_by_team boolean,
   updated_at   timestamptz,
-  asset_tag    text
+  asset_tag    text,
+  rating       smallint,
+  can_rate     boolean
 )
 language plpgsql
 stable
@@ -47,7 +49,8 @@ begin
   perform app_require_actor(p_actor_id);
   return query
   select t.id, helpdesk_ref(t.team, t.number), t.team, c.key, t.subject, t.status, t.priority,
-         au.name, lu.name, lm.author_id is distinct from t.requester_id, t.updated_at, a.tag
+         au.name, lu.name, lm.author_id is distinct from t.requester_id, t.updated_at, a.tag,
+         t.rating, helpdesk_can_rate(t.status, t.closed_at)
   from tickets t
   join ticket_categories c on c.id = t.category_id
   left join employees ae on ae.id = t.assignee_id
@@ -80,7 +83,11 @@ returns table (
   asset_tag  text,
   created_at timestamptz,
   updated_at timestamptz,
-  replies    int
+  replies    int,
+  first_replied_at timestamptz,
+  reply_due  timestamptz,
+  fix_due    timestamptz,
+  rating     smallint
 )
 language plpgsql
 stable
@@ -99,8 +106,10 @@ begin
          app_person_card(t.requester_id), l.name,
          case when t.assignee_id is not null then app_person_card(t.assignee_id) end,
          a.tag, t.created_at, t.updated_at,
-         (select count(*)::int from ticket_messages m where m.ticket_id = t.id and m.kind = 'reply')
+         (select count(*)::int from ticket_messages m where m.ticket_id = t.id and m.kind = 'reply'),
+         t.first_replied_at, d.reply_due, d.fix_due, t.rating
   from tickets t
+  cross join lateral helpdesk_due(t.priority, t.created_at, t.paused_seconds, t.waiting_since, now()) d
   join ticket_categories c on c.id = t.category_id
   join employees e on e.id = t.requester_id
   left join locations l on l.id = e.location_id
@@ -134,7 +143,16 @@ returns table (
   resolved_at     timestamptz,
   is_agent        boolean,
   is_requester    boolean,
-  team_people     jsonb
+  team_people     jsonb,
+  reply_due       timestamptz,
+  fix_due         timestamptz,
+  waiting_since   timestamptz,
+  fixed_late      boolean,
+  closed_at       timestamptz,
+  rating          smallint,
+  rating_comment  text,
+  can_rate        boolean,
+  move_teams      ticket_team[]
 )
 language plpgsql
 stable
@@ -158,8 +176,14 @@ begin
          case when helpdesk_is_agent(p_actor_id, t.team) then
            (select coalesce(jsonb_agg(jsonb_build_object('id', p->>'id', 'name', p->>'name')), '[]'::jsonb)
             from jsonb_array_elements(helpdesk_team_people(t.team)) p)
-         else '[]'::jsonb end
+         else '[]'::jsonb end,
+         d.reply_due, d.fix_due, t.waiting_since, t.fixed_late, t.closed_at, t.rating, t.rating_comment,
+         t.requester_id = v_me and helpdesk_can_rate(t.status, t.closed_at),
+         case when helpdesk_is_agent(p_actor_id, t.team) then
+           array(select x from unnest(enum_range(null::ticket_team)) x where x <> t.team order by x)
+         else '{}'::ticket_team[] end
   from tickets t
+  cross join lateral helpdesk_due(t.priority, t.created_at, t.paused_seconds, t.waiting_since, now()) d
   join ticket_categories c on c.id = t.category_id
   join employees e on e.id = t.requester_id
   left join locations l on l.id = e.location_id

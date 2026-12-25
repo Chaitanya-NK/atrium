@@ -227,3 +227,148 @@ describe('helpdesk', () => {
     expect(result).toMatchObject({ rahulReply: 1, rahulNote: 0, itNote: 1, hrReply: 0 });
   });
 });
+
+describe('helpdesk due times, ratings, handovers and the report', () => {
+  it('stops the fix clock while waiting on the person, and marks a late fix', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      const [t] = await raise(tx, rahulUser);
+      const id = t!.ticket_id;
+      // Opened 4 days ago (normal: fix due in 3 days); waited on Rahul for 2 days of it.
+      await tx`update tickets set created_at = now() - interval '4 days' where id = ${id}`;
+      await tx`update tickets set status = 'waiting', assignee_id = ${sameer} where id = ${id}`;
+      await tx`update tickets set waiting_since = now() - interval '2 days' where id = ${id}`;
+      await tx`update tickets set status = 'in_progress' where id = ${id}`;
+      const [paused] = await tx<{ paused_seconds: number; waiting_since: Date | null }[]>`
+        select paused_seconds, waiting_since from tickets where id = ${id}`;
+      await tx`update tickets set status = 'resolved', resolved_at = now() where id = ${id}`;
+      const [onTime] = await tx<
+        { fixed_late: boolean }[]
+      >`select fixed_late from tickets where id = ${id}`;
+      await tx`update tickets set status = 'in_progress', resolved_at = null, paused_seconds = 0 where id = ${id}`;
+      await tx`update tickets set status = 'resolved', resolved_at = now() where id = ${id}`;
+      const [late] = await tx<
+        { fixed_late: boolean }[]
+      >`select fixed_late from tickets where id = ${id}`;
+      return { paused, onTime, late };
+    });
+    expect(result.paused!.paused_seconds).toBeGreaterThanOrEqual(2 * 86400 - 5);
+    expect(result.paused!.waiting_since).toBeNull();
+    expect(result.onTime!.fixed_late).toBe(false);
+    expect(result.late!.fixed_late).toBe(true);
+  });
+
+  it('lets only the person reopen a resolved ticket, and rate it until a week after it closes', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      const [t] = await raise(tx, rahulUser);
+      const id = t!.ticket_id;
+      const early = await ruleOf(
+        tx,
+        (sp) => sp`select helpdesk_rate(${rahulUser}, ${id}, 5, null)`,
+      );
+      await tx`select * from helpdesk_reply(${sameerUser}, ${id}, 'reply', 'Done', 'resolved', '[]'::jsonb)`;
+      const byIt = await ruleOf(tx, (sp) => sp`select * from helpdesk_reopen(${itUser}, ${id})`);
+      const [reopened] = await tx<
+        { notify: { email: string }[] }[]
+      >`select notify from helpdesk_reopen(${rahulUser}, ${id})`;
+      const [status] = await tx<{ status: string }[]>`select status from tickets where id = ${id}`;
+      await tx`update tickets set status = 'closed', closed_at = now() - interval '3 days' where id = ${id}`;
+      await tx`select helpdesk_rate(${rahulUser}, ${id}, 4, 'Quick')`;
+      const [rated] = await tx<
+        { rating: number; rating_comment: string }[]
+      >`select rating, rating_comment from tickets where id = ${id}`;
+      await tx`update tickets set closed_at = now() - interval '8 days' where id = ${id}`;
+      const tooLate = await ruleOf(
+        tx,
+        (sp) => sp`select helpdesk_rate(${rahulUser}, ${id}, 2, null)`,
+      );
+      return {
+        early,
+        byIt,
+        reopenMail: reopened!.notify.map((n) => n.email),
+        status,
+        rated,
+        tooLate,
+      };
+    });
+    expect(result.early).toBe('cannot_rate');
+    expect(result.byIt).toBe('not_requester');
+    expect(result.reopenMail).toEqual(['sameer.khan@lumen.example']);
+    expect(result.status!.status).toBe('in_progress');
+    expect(result.rated).toEqual({ rating: 4, rating_comment: 'Quick' });
+    expect(result.tooLate).toBe('cannot_rate');
+  });
+
+  it("hands a ticket to another team with that team's next number, and the old team loses it", async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      const [t] = await raise(tx, rahulUser);
+      const id = t!.ticket_id;
+      await tx`select * from helpdesk_update(${itUser}, ${id}, null, null, null, ${sameer})`;
+      const same = await ruleOf(
+        tx,
+        async (sp) =>
+          sp`select * from helpdesk_move(${itUser}, ${id}, 'it', ${await categoryOf(sp, 'it', 'other')}, null)`,
+      );
+      const [moved] = await tx<{ ref: string; old_ref: string; notify: { email: string }[] }[]>`
+        select ref, old_ref, notify from helpdesk_move(${itUser}, ${id}, 'finance',
+          ${await categoryOf(tx, 'finance', 'reimbursements')}, 'Expense question')`;
+      const [after] = await tx<{ status: string; assignee_id: string | null }[]>`
+        select status, assignee_id from tickets where id = ${id}`;
+      const itSees = (await tx`select id from helpdesk_get(${itUser}, ${id})`).length;
+      const priyaSees = (
+        await tx`select id from helpdesk_get(${await userIdOf('priya.nair@lumen.example')}, ${id})`
+      ).length;
+      return { same, moved, after, itSees, priyaSees };
+    });
+    expect(result.same).toBe('same_team');
+    expect(result.moved).toMatchObject({ ref: 'FIN-001', old_ref: 'IT-001' });
+    expect(result.moved!.notify.map((n) => n.email)).toContain('gaurav.mehta@lumen.example');
+    expect(result.after).toEqual({ status: 'open', assignee_id: null });
+    expect(result).toMatchObject({ itSees: 0, priyaSees: 1 });
+  });
+
+  it('closes tickets resolved over a week ago, and only those', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      const [old] = await raise(tx, rahulUser);
+      const [fresh] = await raise(tx, rahulUser);
+      for (const [id, ago] of [
+        [old!.ticket_id, '8 days'],
+        [fresh!.ticket_id, '2 days'],
+      ] as const) {
+        await tx`update tickets set status = 'resolved', resolved_at = now() - ${ago}::interval where id = ${id}`;
+      }
+      const [run] = await tx<
+        { closed: number }[]
+      >`select closed from job_close_resolved_tickets(now())`;
+      const rows = await tx<{ id: string; status: string }[]>`select id, status from tickets`;
+      return {
+        run,
+        statuses: Object.fromEntries(
+          rows.map((r) => [r.id === old!.ticket_id ? 'old' : 'fresh', r.status]),
+        ),
+      };
+    });
+    expect(result.run!.closed).toBe(1);
+    expect(result.statuses).toEqual({ old: 'closed', fresh: 'resolved' });
+  });
+
+  it('shows HR every team in the report, an IT person only IT, and an employee nothing', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      const teams = async (actor: string) =>
+        (await tx<{ team: string }[]>`select team from helpdesk_report(${actor}, 30)`).map(
+          (r) => r.team,
+        );
+      return {
+        hr: await teams(hrUser),
+        it: await teams(itUser),
+        rahul: await ruleOf(tx, (sp) => sp`select * from helpdesk_report(${rahulUser}, 30)`),
+      };
+    });
+    expect(result.hr).toEqual(['it', 'hr', 'finance', 'facilities']);
+    expect(result.it).toEqual(['it']);
+    expect(result.rahul).toBe('Not allowed: helpdesk.report');
+  });
+});

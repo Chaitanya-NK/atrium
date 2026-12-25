@@ -22,11 +22,12 @@ import {
 import { InboxIcon } from '@kineticui/icons';
 import { PersonAvatar, useMyProfile } from '@/features/people';
 import { ROUTES } from '@/shared/constants/routes';
+import { DueLabel } from '../components/due-label';
 import { PriorityLabel, TicketStatusBadge } from '../components/ticket-badges';
 import { QueueView, TicketStatus, type TicketTeam } from '../enums/helpdesk.enums';
 import { useHelpdeskOptions, useQueue, useUpdateTicket } from '../hooks/use-helpdesk';
 import type { QueueTicket } from '../schemas/helpdesk.schema';
-import { inQueueView, matchesTicket } from '../utils/helpdesk.utils';
+import { durationLabel, inQueueView, matchesTicket } from '../utils/helpdesk.utils';
 
 /** A team's tickets: pick one up, open it, answer it. */
 export function QueueScreen() {
@@ -50,6 +51,10 @@ export function QueueScreen() {
   const tickets = useMemo(() => queue.data?.tickets ?? [], [queue.data]);
   const shown = tickets.filter((x) => inQueueView(x, view, myId) && matchesTicket(x, search));
   const ago = (iso: string) => format.relativeTime(new Date(iso), now);
+  const dueLate = (x: QueueTicket) =>
+    x.status !== TicketStatus.Waiting &&
+    x.status !== TicketStatus.Resolved &&
+    new Date(x.firstRepliedAt ? x.fixDue : x.replyDue) < now;
 
   async function pickUp(x: QueueTicket) {
     if (!myId) return;
@@ -99,6 +104,38 @@ export function QueueScreen() {
         <EmptyState icon={<InboxIcon />} title={t('errorTitle')} description={t('errorBody')} />
       ) : (
         <>
+          {queue.data ? (
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              <Stat
+                label={t('stats.open')}
+                value={String(queue.data.stats.openNow)}
+                hint={t('stats.openHint', { count: queue.data.stats.unassigned })}
+              />
+              <Stat
+                label={t('stats.late')}
+                value={String(queue.data.stats.late)}
+                hint={
+                  queue.data.stats.late > 0
+                    ? queue.data.stats.lateRefs.join(', ')
+                    : t('stats.lateNone')
+                }
+                tone={queue.data.stats.late > 0 ? 'text-danger' : undefined}
+              />
+              <Stat
+                label={t('stats.reply')}
+                value={durationLabel(queue.data.stats.replyMinutes)}
+                hint={t('stats.replyHint')}
+              />
+              <Stat
+                label={t('stats.rating')}
+                value={
+                  queue.data.stats.rating !== null ? `${queue.data.stats.rating.toFixed(1)} ★` : '—'
+                }
+                hint={t('stats.ratingHint', { count: queue.data.stats.ratings })}
+                tone="text-warning"
+              />
+            </div>
+          ) : null}
           <div className="flex flex-wrap items-center gap-3">
             <ChipGroup
               aria-label={t('viewLabel')}
@@ -147,9 +184,7 @@ export function QueueScreen() {
                       {t('columns.status')}
                     </TableHeader>
                     <TableHeader className="px-3 py-3 font-medium">{t('columns.with')}</TableHeader>
-                    <TableHeader className="px-3 py-3 font-medium">
-                      {t('columns.updated')}
-                    </TableHeader>
+                    <TableHeader className="px-3 py-3 font-medium">{t('columns.due')}</TableHeader>
                     <TableHeader className="px-5 py-3">
                       <span className="sr-only">{t('columns.action')}</span>
                     </TableHeader>
@@ -157,7 +192,7 @@ export function QueueScreen() {
                 </TableHead>
                 <TableBody>
                   {shown.map((x) => (
-                    <TableRow key={x.id}>
+                    <TableRow key={x.id} className={dueLate(x) ? 'bg-danger-soft/40' : undefined}>
                       <TableCell className="px-5 py-3">
                         <Link
                           href={ROUTES.ticket(x.id)}
@@ -203,8 +238,18 @@ export function QueueScreen() {
                       <TableCell className="text-muted px-3 py-3">
                         {x.assignee?.name ?? '—'}
                       </TableCell>
-                      <TableCell className="text-subtle px-3 py-3 text-xs">
-                        {ago(x.updatedAt)}
+                      <TableCell className="px-3 py-3">
+                        {x.status === TicketStatus.Resolved ? (
+                          <span className="text-warning text-sm">
+                            {x.rating ? (
+                              '★'.repeat(x.rating)
+                            ) : (
+                              <span className="text-subtle">{t('notRated')}</span>
+                            )}
+                          </span>
+                        ) : (
+                          <DueLabel ticket={x} now={now} />
+                        )}
                       </TableCell>
                       <TableCell className="px-5 py-3 text-right">
                         {x.status === TicketStatus.Open && !x.assignee ? (
@@ -226,6 +271,26 @@ export function QueueScreen() {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+function Stat({
+  label,
+  value,
+  hint,
+  tone,
+}: {
+  label: string;
+  value: string;
+  hint: string;
+  tone?: string;
+}) {
+  return (
+    <div className="border-border bg-surface flex flex-col gap-1 rounded-2xl border p-4">
+      <span className="text-subtle text-xs">{label}</span>
+      <span className={`font-display text-2xl font-semibold ${tone ?? ''}`}>{value}</span>
+      <span className="text-subtle truncate text-xs">{hint}</span>
     </div>
   );
 }

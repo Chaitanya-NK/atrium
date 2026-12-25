@@ -3,14 +3,23 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
-import { Button, EmptyState, Skeleton, Tabs, TabsList, TabsTrigger } from '@kineticui/ui';
+import {
+  Button,
+  EmptyState,
+  Rating,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+  toast,
+} from '@kineticui/ui';
 import { ClockIcon, MessageSquareIcon, PlusIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
 import { NewTicketDialog } from '../components/new-ticket-dialog';
 import { TEAM_ICON, TicketRef, TicketStatusBadge } from '../components/ticket-badges';
 import { TEAM_ORDER } from '../constants/helpdesk.constants';
-import { TicketTeam } from '../enums/helpdesk.enums';
-import { useHelpdeskOptions, useMyTickets } from '../hooks/use-helpdesk';
+import { TicketStatus, TicketTeam } from '../enums/helpdesk.enums';
+import { useHelpdeskOptions, useMyTickets, useRate } from '../hooks/use-helpdesk';
 import { isOpenForMe, isWaitingOnMe } from '../utils/helpdesk.utils';
 
 enum MineTab {
@@ -35,6 +44,16 @@ export function HelpScreen() {
   const closed = tickets.filter((x) => !isOpenForMe(x));
   const waiting = tickets.filter(isWaitingOnMe);
   const shown = tab === MineTab.Open ? open : closed;
+  const rate = useRate();
+  const toRate = tickets.find(
+    (x) => x.canRate && x.rating === null && x.status === TicketStatus.Resolved,
+  );
+
+  async function rateNow(id: string, stars: number) {
+    const result = await rate.mutateAsync({ ticketId: id, rating: stars, comment: '' });
+    if (result.ok) toast.success(t('rated'));
+    else toast.error(t('rateFailed'));
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
@@ -149,12 +168,35 @@ export function HelpScreen() {
                       })
                     : t('updated', { when: format.relativeTime(new Date(x.updatedAt), now) })}
                 </span>
+                {x.rating ? (
+                  <span
+                    className="text-warning text-sm"
+                    aria-label={t('ratedAria', { count: x.rating })}
+                  >
+                    {'★'.repeat(x.rating)}
+                  </span>
+                ) : null}
                 <TicketStatusBadge status={x.status} waitingOnYou />
               </Link>
             </li>
           ))}
         </ul>
       )}
+
+      {toRate ? (
+        <section className="border-border bg-surface flex flex-wrap items-center gap-4 rounded-2xl border p-4">
+          <div className="flex min-w-[260px] flex-1 flex-col">
+            <span className="font-semibold">
+              {t('rateTitle', { team: tt(toRate.team), ref: toRate.ref })}
+            </span>
+            <span className="text-muted text-sm">{t('rateBody')}</span>
+          </div>
+          <Rating aria-label={t('rateStars')} onValueChange={(v) => void rateNow(toRate.id, v)} />
+          <Button variant="ghost" size="sm" asChild>
+            <Link href={ROUTES.ticket(toRate.id)}>{t('reopen')}</Link>
+          </Button>
+        </section>
+      ) : null}
 
       <p className="text-subtle text-xs">{t('footer')}</p>
 

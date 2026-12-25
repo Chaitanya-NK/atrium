@@ -12,6 +12,14 @@ export const TEAM_ROLE: Record<TicketTeam, RoleKey> = {
 /** Who sees the Help queue page. The real gate is helpdesk.<team> in SQL. */
 export const QUEUE_ROLES: readonly RoleKey[] = Object.values(TEAM_ROLE);
 
+/** Who sees the Helpdesk report: every team for HR, the CEO and admins; their own for the rest. */
+export const REPORT_ROLES: readonly RoleKey[] = [...QUEUE_ROLES, RoleKey.Ceo, RoleKey.Admin];
+
+/** The report's periods, in days. */
+export const REPORT_PERIODS = [7, 30, 90] as const;
+/** A resolved ticket closes by itself this many days later. Keep in step with the daily job. */
+export const AUTO_CLOSE_DAYS = 7;
+
 export const TEAM_ORDER: readonly TicketTeam[] = Object.values(TicketTeam);
 export const PRIORITY_ORDER: readonly TicketPriority[] = [
   TicketPriority.Low,
@@ -65,6 +73,7 @@ export const HELPDESK_ENDPOINTS = {
   queue: '/api/v1/helpdesk/queue',
   ticket: (id: string) => `/api/v1/helpdesk/tickets/${id}`,
   attachment: (id: string) => `/api/v1/helpdesk/attachments/${id}`,
+  report: '/api/v1/helpdesk/report',
 } as const;
 
 export const helpdeskKeys = {
@@ -73,6 +82,7 @@ export const helpdeskKeys = {
   options: () => [...helpdeskKeys.all, 'options'] as const,
   queue: (team: string) => [...helpdeskKeys.all, 'queue', team] as const,
   ticket: (id: string) => [...helpdeskKeys.all, 'ticket', id] as const,
+  report: (days: number) => [...helpdeskKeys.all, 'report', days] as const,
 };
 
 export const UPLOAD_RULES = ['too_many_pending'] as const;
@@ -105,4 +115,25 @@ export const UPDATE_TICKET_RULES = [
   'status_invalid',
   'category_invalid',
   'assignee_not_in_team',
+] as const;
+
+/** Codes helpdesk_reopen can raise. */
+export const REOPEN_RULES = ['not_found', 'not_requester', 'not_resolved'] as const;
+
+/** Codes helpdesk_rate can raise. */
+export const RATE_RULES = [
+  'not_found',
+  'not_requester',
+  'cannot_rate',
+  'rating_invalid',
+  'comment_too_long',
+] as const;
+
+/** Codes helpdesk_move can raise. */
+export const MOVE_RULES = [
+  'not_found',
+  'ticket_closed',
+  'same_team',
+  'category_invalid',
+  'body_invalid',
 ] as const;

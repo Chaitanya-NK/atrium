@@ -724,6 +724,63 @@ left join employees d on d.emp_code = x.decider;
 -- 25. Helpdesk. IT's queue has two tickets nobody has picked up, one that's late and Rahul's
 -- noisy laptop (with an internal note); Rahul also waits on Finance, has an HR letter resolved
 -- and an old Facilities ticket closed. Numbers continue from earlier tickets that aren't here.
+-- Eight weeks of history first, so the report has something to show: closed tickets with
+-- reply and fix times and most of them rated. Numbers start low and stay below today's tickets.
+update ticket_counters set last = case team when 'it' then 120 when 'hr' then 60
+                                            when 'finance' then 30 else 15 end;
+do $$
+declare
+  v_team    ticket_team;
+  v_per     int;
+  v_i       int;
+  v_h       int;
+  v_number  int;
+  v_created timestamptz;
+  v_reply   int;
+  v_fix     int;
+  v_prio    ticket_priority;
+  v_cat     uuid;
+  v_who     uuid;
+  v_agent   uuid;
+  v_id      uuid;
+  v_targets ticket_priority_targets;
+begin
+  foreach v_team in array enum_range(null::ticket_team) loop
+    v_per := case v_team when 'it' then 72 when 'hr' then 32 when 'finance' then 24 else 16 end;
+    for v_i in 1..v_per loop
+      v_h := ('x' || substr(md5(v_team::text || '-' || v_i), 1, 7))::bit(28)::int;
+      v_created := now() - make_interval(days => 8 + (v_h % 50), hours => v_h % 9);
+      v_prio := (array['normal','normal','normal','high','low','normal','urgent','high'])[1 + v_h % 8]::ticket_priority;
+      select * into v_targets from ticket_priority_targets where priority = v_prio;
+      -- Finance runs a little slow; everyone is late now and then.
+      v_reply := greatest(5, (v_targets.reply_minutes * (case v_team when 'finance' then 0.7 else 0.47 end)
+                              * (0.2 + (v_h % 100) / 45.0))::int);
+      v_fix := greatest(v_reply + 20, (v_targets.fix_minutes * (case v_team when 'finance' then 0.75 else 0.555 end)
+                                       * (0.2 + ((v_h / 7) % 100) / 55.0))::int);
+      select id into v_cat from ticket_categories where team = v_team
+        order by (case when key = 'other' then 99 else sort end) * 7 % (2 + (v_h / 3) % 5), sort limit 1;
+      select e.id into v_who from employees e where e.emp_code like 'LUM%' and e.status in ('active', 'notice_period')
+        order by abs(hashtext(e.emp_code || v_h)) limit 1;
+      select (p->>'id')::uuid into v_agent from jsonb_array_elements(helpdesk_team_people(v_team)) p
+        order by abs(hashtext((p->>'id') || v_h)) limit 1;
+      update ticket_counters set last = last + 1 where team = v_team returning last into v_number;
+      insert into tickets (team, number, category_id, requester_id, assignee_id, subject, priority, status,
+                           first_replied_at, resolved_at, closed_at, fixed_late, rating, rated_at,
+                           created_at, updated_at)
+      values (v_team, v_number, v_cat, v_who, v_agent, 'Earlier request', v_prio, 'closed',
+              v_created + make_interval(mins => v_reply), v_created + make_interval(mins => v_fix),
+              v_created + make_interval(mins => v_fix, days => 7), v_fix > v_targets.fix_minutes,
+              case when v_h % 4 <> 0 then least(5, 3 + (v_h / 11) % 3 + (case when v_fix <= v_targets.fix_minutes then 0 else -1 end)) end,
+              case when v_h % 4 <> 0 then v_created + make_interval(mins => v_fix + 60) end,
+              v_created, v_created + make_interval(mins => v_fix))
+      returning id into v_id;
+      insert into ticket_messages (ticket_id, author_id, kind, body, created_at)
+      values (v_id, v_who, 'reply', 'An earlier request, kept for the report.', v_created);
+    end loop;
+  end loop;
+end;
+$$;
+
 update ticket_counters set last = case team when 'it' then 209 when 'hr' then 103
                                             when 'finance' then 60 else 32 end;
 
@@ -812,5 +869,10 @@ from (values
    '[{"by":"from","after":0,"body":"Since Monday the VPN disconnects every 5–10 minutes on my home Wi-Fi. Office Wi-Fi is fine."}]')
 ) as x(team, cat, who, agent, subject, priority, status, ago, asset, thread);
 \o
+
+-- Nikhil rated the password fix; Rahul rated the AC.
+update tickets set rating = 5, rated_at = now() - interval '3 days', rating_comment = 'Sorted in twenty minutes!'
+where subject like 'Password reset link%';
+update tickets set rating = 4, rated_at = now() - interval '16 days' where subject = 'AC too cold near desk H-14';
 
 commit;

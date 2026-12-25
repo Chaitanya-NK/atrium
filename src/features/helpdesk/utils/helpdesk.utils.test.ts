@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { QueueView, TicketPriority, TicketStatus } from '../enums/helpdesk.enums';
 import type { QueueTicket } from '../schemas/helpdesk.schema';
-import { inQueueView, matchesTicket } from './helpdesk.utils';
+import { DueKind, dueInfo, durationLabel, inQueueView, matchesTicket } from './helpdesk.utils';
 
 const ME = '00000000-0000-4000-8000-0000000000aa';
 const person = (id: string, name: string) => ({ id, name, title: 'Engineer', photoVersion: null });
@@ -20,6 +20,10 @@ const ticket = (fields: Partial<QueueTicket>): QueueTicket => ({
   createdAt: '2026-12-22T04:42:00.000Z',
   updatedAt: '2026-12-25T06:50:00.000Z',
   replies: 4,
+  firstRepliedAt: '2026-12-22T05:35:00.000Z',
+  replyDue: '2026-12-23T04:42:00.000Z',
+  fixDue: '2026-12-25T04:42:00.000Z',
+  rating: null,
   ...fields,
 });
 
@@ -49,5 +53,41 @@ describe('matchesTicket', () => {
     expect(matchesTicket(t, 'sameer')).toBe(true);
     expect(matchesTicket(t, 'lt-014')).toBe(true);
     expect(matchesTicket(t, 'vpn')).toBe(false);
+  });
+});
+
+describe('dueInfo', () => {
+  const now = new Date('2026-12-25T10:00:00.000Z');
+  const base = {
+    firstRepliedAt: null,
+    replyDue: '2026-12-25T11:00:00.000Z',
+    fixDue: '2026-12-25T09:00:00.000Z',
+  };
+  it('is the first reply until someone answers, then the fix', () => {
+    expect(dueInfo({ ...base, status: TicketStatus.Open }, now)).toEqual({
+      kind: DueKind.Reply,
+      at: base.replyDue,
+      late: false,
+    });
+    expect(
+      dueInfo(
+        { ...base, status: TicketStatus.InProgress, firstRepliedAt: '2026-12-25T08:00:00.000Z' },
+        now,
+      ),
+    ).toEqual({ kind: DueKind.Fix, at: base.fixDue, late: true });
+  });
+  it('stops while waiting, and is done once resolved', () => {
+    expect(dueInfo({ ...base, status: TicketStatus.Waiting }, now).kind).toBe(DueKind.Paused);
+    expect(dueInfo({ ...base, status: TicketStatus.Resolved }, now).kind).toBe(DueKind.Done);
+  });
+});
+
+describe('durationLabel', () => {
+  it('reads minutes, hours and days', () => {
+    expect(durationLabel(null)).toBe('—');
+    expect(durationLabel(45)).toBe('45m');
+    expect(durationLabel(120)).toBe('2h');
+    expect(durationLabel(85)).toBe('1h 25m');
+    expect(durationLabel(3024)).toBe('2.1 days');
   });
 });
