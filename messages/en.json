@@ -18,7 +18,9 @@
     "nobodyOut": "Everyone's in today.",
     "until": "until {date}",
     "errorTitle": "Couldn't load your dashboard",
-    "errorDescription": "Check your connection and try again."
+    "errorDescription": "Check your connection and try again.",
+    "onboardingTasks": "Onboarding tasks",
+    "onboardingTasksHint": "for people joining"
   },
   "login": {
     "title": "Sign in to Atrium",
@@ -151,7 +153,8 @@
     "assets": "Assets",
     "help": "Help",
     "helpQueue": "Help queue",
-    "helpReport": "Helpdesk report"
+    "helpReport": "Helpdesk report",
+    "onboarding": "Onboarding"
   },
   "auth": {
     "signOut": "Sign out"
@@ -3136,6 +3139,277 @@
       "noCategories": "No tickets in this period.",
       "footerAll": "Numbers only: no ticket can be opened from here. You see every team.",
       "footerOwn": "Numbers only: no ticket can be opened from here. You see the teams you answer for."
+    }
+  },
+  "onboarding": {
+    "title": "Onboarding",
+    "subtitle": {
+      "hr": "Everyone joining, and how ready we are for them.",
+      "it": "IT's tasks for people joining: laptops, accounts and access.",
+      "mine": "Your tasks for people joining."
+    },
+    "viewLabel": "Show",
+    "views": {
+      "everyone": "Everyone",
+      "mine": "My tasks"
+    },
+    "templatesLink": "Checklist templates",
+    "owner": {
+      "hr": "HR",
+      "it": "IT",
+      "manager": "Manager",
+      "joiner": "Joiner",
+      "buddy": "Buddy"
+    },
+    "link": {
+      "buddy": "buddy",
+      "laptop": "laptop",
+      "phone": "phone",
+      "accessory": "accessory",
+      "access_card": "access card"
+    },
+    "phase": {
+      "before": "Before day 1",
+      "day1": "Day 1",
+      "week1": "First week",
+      "month1": "First 30 days"
+    },
+    "days": {
+      "startsIn": "{count, plural, one {tomorrow} other {in # days}}",
+      "startsToday": "starts today",
+      "startedAgo": "{count, plural, one {started yesterday} other {started # days ago}}",
+      "before": "{count, plural, one {# day before} other {# days before}}",
+      "day": "Day {day}"
+    },
+    "task": {
+      "tick": "Mark “{title}” done",
+      "untick": "Mark “{title}” not done",
+      "done": "Done",
+      "late": "Late · {due}"
+    },
+    "board": {
+      "itTeam": "IT team",
+      "manager": "manager {name}",
+      "buddy": "buddy {name}",
+      "noBuddy": "no buddy yet",
+      "progress": "{done} of {total} tasks done",
+      "progressLabel": "{name}'s checklist",
+      "open": "Open",
+      "notPicked": "Not picked",
+      "late": "{count} late: {titles}",
+      "allDone": "Every task done",
+      "timeUp": "30 days are up · {open} left open",
+      "errorTitle": "Couldn't load onboarding",
+      "errorBody": "Check your connection and try again.",
+      "stageLabel": "Stage",
+      "stages": {
+        "soon": "Starting soon",
+        "first30": "First 30 days",
+        "done": "Done"
+      },
+      "empty": {
+        "soon": {
+          "title": "Nobody joining soon",
+          "body": "New joiners show up here when HR adds them with a start date ahead."
+        },
+        "first30": {
+          "title": "Nobody in their first month",
+          "body": "People move here on their start date."
+        },
+        "done": {
+          "title": "Nothing finished yet",
+          "body": "A checklist is done when every task is ticked, or 30 days after the start date."
+        }
+      },
+      "stats": {
+        "soon": "Starting in 30 days",
+        "soonNext": "next: {name} on {date}",
+        "soonNone": "nobody yet",
+        "first30": "In their first 30 days",
+        "first30None": "nobody right now",
+        "late": "Tasks late",
+        "lateWorst": "{name}: {titles}",
+        "lateNone": "nothing late",
+        "ready": "Ready for day 1",
+        "readyValue": "{ready} of {of}",
+        "readyHint": "every before-day-1 task done"
+      }
+    },
+    "mine": {
+      "errorTitle": "Couldn't load your tasks",
+      "errorBody": "Check your connection and try again.",
+      "emptyTitle": "Nothing to do for joiners",
+      "emptyBody": "When someone joins and there's a task for you, as their manager, buddy or IT, it shows up here.",
+      "toggleFailed": "Couldn't save that. Try again.",
+      "removed": "Removed “{title}”",
+      "removeFailed": "Couldn't remove it. Try again.",
+      "pickBuddy": "Pick buddy",
+      "assign": "Assign {what}",
+      "remove": "Remove “{title}”",
+      "stats": {
+        "open": "Open tasks",
+        "openHint": "{count, plural, one {for # person joining} other {for # people joining}}",
+        "late": "Late",
+        "lateNone": "nothing late",
+        "next": "Next start",
+        "nextHint": "{name}, {when}",
+        "nextNone": "everyone has started"
+      },
+      "starts": "{date} · {when}",
+      "joinerProgress": "{name}'s own to-dos: {done} of {total} done",
+      "doneBy": "done by {name}",
+      "addTask": "Add a task just for {name}"
+    },
+    "checklist": {
+      "back": "Onboarding",
+      "errorTitle": "Couldn't load this checklist",
+      "errorBody": "It may have been removed. Go back and try again.",
+      "itTeam": "IT team",
+      "noBuddy": "No buddy yet",
+      "noManager": "No manager",
+      "noHr": "Nobody yet",
+      "toggleFailed": "Couldn't save that. Try again.",
+      "removed": "Removed “{title}”",
+      "removeFailed": "Couldn't remove it. Try again.",
+      "doneBy": "done by {name}",
+      "addedBy": "added by {name}",
+      "progress": "{done} of {total} tasks done",
+      "progressLabel": "{name}'s checklist",
+      "tasks": "Tasks",
+      "addTask": "Add task",
+      "remove": "Remove “{title}”",
+      "people": "Their people",
+      "manager": "Manager",
+      "buddy": "Buddy",
+      "hr": "HR contact",
+      "changeBuddy": "Change buddy",
+      "pickBuddy": "Pick a buddy",
+      "byOwner": "Who's doing what",
+      "ownerCount": "{owner} {done}/{total}",
+      "owners": {
+        "hr": "HR",
+        "it": "IT",
+        "manager": "Manager",
+        "joiner": "Joiner",
+        "buddy": "Buddy"
+      }
+    },
+    "addTask": {
+      "title": "A task just for {name}",
+      "subtitle": "It goes on this checklist only; the templates stay as they are.",
+      "taskTitle": "Task",
+      "titlePlaceholder": "Team lunch on day one",
+      "hint": "Details",
+      "hintPlaceholder": "Optional",
+      "owner": "Who does it",
+      "due": "Due",
+      "datePlaceholder": "Pick a day",
+      "joinerSees": "{name} sees it on their welcome page",
+      "cancel": "Cancel",
+      "submit": "Add task",
+      "saving": "Adding…",
+      "saved": "Added",
+      "done": "Added to {name}'s checklist",
+      "errors": {
+        "title_invalid": "Give it a title of up to {max} characters.",
+        "hint_too_long": "Keep the details under {max} characters.",
+        "owner_not_allowed": "You can't give a task to them.",
+        "date_required": "Pick the day it's due.",
+        "due_out_of_range": "Pick a day within 60 days of the start date.",
+        "not_found": "This checklist is gone. Reload the page.",
+        "forbidden": "Only HR or their manager can add tasks.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "buddy": {
+      "title": "A buddy for {name}",
+      "subtitle": "Someone on the team who shows {name} around in the first weeks.",
+      "person": "Buddy",
+      "placeholder": "Pick someone",
+      "search": "Search people",
+      "noPeople": "Nobody found",
+      "clear": "No buddy",
+      "cancel": "Cancel",
+      "save": "Save",
+      "picked": "{name} is {joiner}'s buddy",
+      "cleared": "{joiner} has no buddy now",
+      "errors": {
+        "buddy_invalid": "Pick someone who works here, other than the joiner.",
+        "not_found": "This checklist is gone. Reload the page.",
+        "forbidden": "Only HR or their manager can pick a buddy.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "assign": {
+      "title": "A {kind} for {name}",
+      "subtitle": "From stock, their office first. Their task ticks itself.",
+      "asset": "Asset",
+      "noStock": "Nothing of this kind is in stock. Add one on the Assets page first.",
+      "cancel": "Cancel",
+      "submit": "Assign",
+      "failed": "Couldn't assign it. Try again.",
+      "done": "{tag} is with {name}"
+    },
+    "templates": {
+      "back": "Onboarding",
+      "title": "Checklist templates",
+      "subtitle": "Every joiner gets the company tasks, plus their department's. Changes apply to people added after you save.",
+      "errorTitle": "Couldn't load the templates",
+      "errorBody": "Check your connection and try again.",
+      "listLabel": "Templates",
+      "company": "Company",
+      "taskCount": "{count, plural, one {# task} other {# tasks}}",
+      "companyHint": "{count, plural, one {# task} other {# tasks}} for everyone",
+      "departmentHint": "{count, plural, =0 {No extras} one {# extra task} other {# extra tasks}} for {name}, on top of the company's: {total} in all",
+      "addTask": "Add task",
+      "emptyTitle": "No extras for {name}",
+      "emptyBody": "People in this department get the company tasks only.",
+      "joinerSees": "Joiner sees it",
+      "teamOnly": "Team only",
+      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} other {ticks itself when IT hands over the {label}}}"
+    },
+    "templateTask": {
+      "newTitle": "New task for {template}",
+      "editTitle": "Change a task in {template}",
+      "subtitle": "People added from now on get it. Checklists already started keep theirs.",
+      "taskTitle": "Task",
+      "hint": "Details",
+      "hintPlaceholder": "Optional: what it involves",
+      "owner": "Who does it",
+      "due": "Due",
+      "dueHint": "Days from the start date: −7 is a week before, 0 is day 1.",
+      "link": "Ticks itself",
+      "noLink": "No, someone ticks it",
+      "linkOption": "{what, select, buddy {When a buddy is picked} other {When IT hands over a {label}}}",
+      "joinerSees": "The joiner sees it on their welcome page",
+      "joinerAlwaysSees": "Joiners always see their own tasks.",
+      "remove": "Remove",
+      "removeTitle": "Remove “{title}”?",
+      "removeBody": "Checklists already started keep it; people added from now on won't get it.",
+      "cancel": "Cancel",
+      "save": "Save",
+      "add": "Add task",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "added": "Added to {template}",
+      "updated": "Saved",
+      "removed": "Removed “{title}”",
+      "errors": {
+        "title_invalid": "Give it a title of up to {max} characters.",
+        "hint_too_long": "Keep the details under {max} characters.",
+        "owner_not_allowed": "Pick who does it.",
+        "due_out_of_range": "Pick a day within {max} days of the start date.",
+        "link_wrong_owner": "Only IT's tasks can tick on an asset, and only the manager's on a buddy.",
+        "not_found": "This task is gone. Reload the page.",
+        "forbidden": "Only HR can change templates.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
     }
   }
 }

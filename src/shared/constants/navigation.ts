@@ -16,6 +16,7 @@ export type NavKey =
   | 'helpQueue'
   | 'helpReport'
   | 'assets'
+  | 'onboarding'
   | 'allocation'
   | 'moments'
   | 'profile'
@@ -74,6 +75,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: ROUTES.assets,
     section: 'manage',
     roles: [RoleKey.It, RoleKey.Hr, RoleKey.Ceo, RoleKey.Manager, RoleKey.Admin],
+  },
+  {
+    key: 'onboarding',
+    href: ROUTES.onboarding,
+    section: 'manage',
+    roles: [RoleKey.Hr, RoleKey.Admin, RoleKey.It, RoleKey.Manager],
   },
   {
     key: 'helpQueue',

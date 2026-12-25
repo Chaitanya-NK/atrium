@@ -14,6 +14,8 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from onboardings;
+delete from onboarding_template_tasks where department_id is not null;
 delete from tickets;
 update ticket_counters set last = 0;
 delete from asset_requests;
@@ -874,5 +876,112 @@ from (values
 update tickets set rating = 5, rated_at = now() - interval '3 days', rating_comment = 'Sorted in twenty minutes!'
 where subject like 'Password reset link%';
 update tickets set rating = 4, rated_at = now() - interval '16 days' where subject = 'AC too cold near desk H-14';
+
+
+-- 26. Onboarding. Department extras on top of the company checklist, then six joiners:
+-- Riya starts in 10 days and is nearly ready (her laptop still to hand out); Arnav starts
+-- tomorrow with late tasks and no buddy; Zoya hasn't accepted her invite yet; Kabir (your
+-- report, with Rahul as buddy) and Meghna are in their first month; Ira is done.
+insert into onboarding_template_tasks (department_id, title, hint, owner, due_days, joiner_sees, link)
+select d.id, x.title, x.hint, x.owner::onboarding_owner, x.due, x.sees, null
+from (values
+  ('Engineering', 'GitHub, AWS and staging access', 'The lumen GitHub org and their team''s AWS account', 'it', -2, false),
+  ('Engineering', 'Add them to their first project', 'Something small to start on', 'manager', 1, false),
+  ('Engineering', 'Pair on a first small change', 'Set up the repo together and ship something tiny', 'buddy', 2, true),
+  ('Engineering', 'Ship your first pull request', 'Your buddy will review it', 'joiner', 9, true),
+  ('Sales', 'CRM and sales tools', 'HubSpot seat and the shared sales drive', 'it', -2, false),
+  ('Sales', 'Two customer calls to shadow', 'Pick friendly accounts', 'manager', 2, true),
+  ('Sales', 'Run your first demo', 'With your manager on the call', 'joiner', 13, true),
+  ('Design', 'Figma seat', 'Add them to the Lumen design team', 'it', -2, false),
+  ('Design', 'Walk through the design system', 'Tokens, components and where the files live', 'buddy', 2, true),
+  ('Finance', 'Accounting software access', 'Tally and the finance shared drive', 'it', -2, false),
+  ('Product', 'Jira and analytics access', 'Their team''s boards and the product dashboards', 'it', -2, false)
+) as x(dept, title, hint, owner, due, sees)
+join departments d on d.name = x.dept;
+
+create temp table demo_joiners (
+  code text, first_name text, last_name text, dept text, title text, loc text, mgr text,
+  team text, starts int, accepted boolean, hr text, buddy text, done text[], open text[]
+) on commit drop;
+insert into demo_joiners values
+  ('LUM032', 'Riya', 'Kapoor', 'Engineering', 'Frontend Engineer', 'Hyderabad', 'LUM009', 'Platform', 10, true,
+   'LUM022', 'LUM012', array['Send the offer letter and contract', 'Fill in your personal details',
+   'Add your bank details for payroll', 'Pick your welcome kit', 'Upload your ID proof and signed contract',
+   'Pick a buddy', 'Write the first-week plan', 'Email and Slack accounts'], null),
+  ('LUM033', 'Arnav', 'Mehta', 'Sales', 'Account Executive', 'Pune', 'LUM008', 'Sales', 1, true,
+   'LUM005', null, array['Send the offer letter and contract', 'Fill in your personal details',
+   'Pick your welcome kit', 'Write the first-week plan', 'CRM and sales tools', 'Email and Slack accounts'], null),
+  ('LUM034', 'Zoya', 'Khan', 'Design', 'Product Designer', 'Bengaluru', 'LUM003', 'Product design', 24, false,
+   'LUM005', null, array['Send the offer letter and contract'], null),
+  ('LUM035', 'Kabir', 'Sethi', 'Engineering', 'Engineer', 'Hyderabad', 'LUM031', 'Core app', -12, true,
+   'LUM022', 'LUM014', null, array['Pair on a first small change', 'Ship your first pull request', '30-day check-in']),
+  ('LUM036', 'Meghna', 'Rao', 'Finance', 'Accountant', 'Bengaluru', 'LUM007', 'Finance & payroll', -20, true,
+   'LUM005', 'LUM026', null, array['30-day check-in']),
+  ('LUM037', 'Ira', 'Joshi', 'Product', 'Product Analyst', 'Pune', 'LUM004', 'Product', -45, true,
+   'LUM022', 'LUM021', null, array[]::text[]);
+
+insert into users (email, name, status)
+select lower(first_name || '.' || last_name) || '@lumen.example', first_name || ' ' || last_name,
+       case when accepted then 'active' else 'invited' end::user_status
+from demo_joiners;
+
+insert into employees (user_id, emp_code, title, department_id, location_id, manager_id, team_id, join_date)
+select u.id, j.code, j.title, d.id, l.id, m.id, tm.id, current_date + j.starts
+from demo_joiners j
+join users u on u.email = lower(j.first_name || '.' || j.last_name) || '@lumen.example'
+join departments d on d.name = j.dept
+join locations l on l.name = j.loc
+join employees m on m.emp_code = j.mgr
+join teams tm on tm.name = j.team;
+
+insert into user_roles (user_id, role_id)
+select e.user_id, r.id from demo_joiners j join employees e on e.emp_code = j.code, roles r
+where r.key = 'employee'
+on conflict do nothing;
+
+-- Checklists from the templates, then the buddy and the ticks. Each task is ticked by whoever
+-- owns it, the day before it was due (or a few days after the start, if that's still ahead).
+do $$
+declare
+  j      demo_joiners;
+  v_emp  employees;
+  v_id   uuid;
+begin
+  for j in select * from demo_joiners loop
+    select * into v_emp from employees where emp_code = j.code;
+    v_id := onboarding_start(v_emp.id, (select id from employees where emp_code = j.hr));
+    update onboardings set buddy_id = (select id from employees where emp_code = j.buddy),
+                           created_at = (v_emp.join_date - 21)::timestamp + interval '10 hours'
+    where id = v_id;
+    update onboarding_tasks t
+    set done_at = least(now() - interval '2 hours', (t.due_date - 1)::timestamp + interval '15 hours'),
+        done_by = case t.owner
+          when 'hr' then (select id from employees where emp_code = j.hr)
+          when 'it' then (select id from employees where emp_code =
+                            case when j.loc in ('Bengaluru', 'Remote') then 'LUM025' else 'LUM024' end)
+          when 'manager' then v_emp.manager_id
+          when 'buddy' then (select id from employees where emp_code = j.buddy)
+          else v_emp.id end
+    where t.onboarding_id = v_id
+      and (t.title = any(j.done) or (j.done is null and not t.title = any(j.open)));
+  end loop;
+end;
+$$;
+
+-- Neha booked a team lunch for Riya's first day.
+insert into onboarding_tasks (onboarding_id, title, hint, owner, due_date, joiner_sees, added_by, one_off)
+select o.id, 'Team lunch on day one', 'A table for six near the office', 'manager', o.start_date, true,
+       (select id from employees where emp_code = 'LUM009'), true
+from onboardings o join employees e on e.id = o.employee_id where e.emp_code = 'LUM032';
+
+-- Kabir and Meghna already have their laptops; their access cards came on day one.
+update assets a
+set status = 'in_use', holder_id = e.id, assigned_on = e.join_date - 2, handed_with = 'Charger'
+from employees e
+where (a.tag, e.emp_code) in (('LT-041', 'LUM035'), ('LT-042', 'LUM036'));
+insert into asset_events (asset_id, kind, employee_id, note, happened_on, actor_id)
+select a.id, 'assigned', a.holder_id, 'With charger', a.assigned_on,
+       (select id from employees where emp_code = case when a.tag = 'LT-042' then 'LUM025' else 'LUM024' end)
+from assets a where a.tag in ('LT-041', 'LT-042');
 
 commit;

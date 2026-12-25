@@ -2,9 +2,17 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { EmptyState, SkeletonDashboard } from '@kineticui/ui';
-import { CalendarIcon, CheckCircleIcon, ClockIcon, DashboardIcon, SunIcon } from '@kineticui/icons';
+import {
+  CalendarIcon,
+  CheckCircleIcon,
+  ClockIcon,
+  DashboardIcon,
+  SunIcon,
+  UserPlusIcon,
+} from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
 import { TodayCard } from '@/features/attendance';
+import { useOnboardingViewer } from '@/features/onboarding';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import { OutToday } from '../components/out-today';
 import { StatLink } from '../components/stat-link';
@@ -19,6 +27,8 @@ export function HomeScreen({ today }: HomeScreenProps) {
   const t = useTranslations('home');
   const format = useFormatter();
   const summary = useHomeSummary();
+  const onboarding = useOnboardingViewer();
+  const onboardingTasks = onboarding.data?.openTasks ?? 0;
 
   const dateOnly = (value: string, style: 'long' | 'short') =>
     format.dateTime(parseDateOnly(value), {
@@ -79,6 +89,15 @@ export function HomeScreen({ today }: HomeScreenProps) {
             label={t('approvalsWaiting')}
             value={data.approvalsWaiting}
             icon={<CheckCircleIcon />}
+          />
+        ) : null}
+        {onboardingTasks > 0 ? (
+          <StatLink
+            href={ROUTES.onboarding}
+            label={t('onboardingTasks')}
+            value={onboardingTasks}
+            hint={t('onboardingTasksHint')}
+            icon={<UserPlusIcon />}
           />
         ) : null}
       </div>

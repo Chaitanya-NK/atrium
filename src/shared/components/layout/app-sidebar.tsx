@@ -31,6 +31,7 @@ import {
   MonitorIcon,
   MessageSquareIcon,
   InboxIcon,
+  UserPlusIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -47,6 +48,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   timesheetReport: FileTextIcon,
   myAssets: LaptopIcon,
   assets: MonitorIcon,
+  onboarding: UserPlusIcon,
   help: MessageSquareIcon,
   helpQueue: InboxIcon,
   helpReport: FileTextIcon,

@@ -44,6 +44,10 @@ export const ROUTES = {
   asset: (id: string) => `/assets/${id}`,
   /** The printable handover form for one person (its own page, without the sidebar). */
   assetHandover: (employeeId: string) => `/handover/${employeeId}`,
+  onboarding: '/onboarding',
+  /** HR's page for one joiner's checklist. */
+  onboardingPerson: (id: string) => `/onboarding/${id}`,
+  onboardingTemplates: '/onboarding/templates',
   moment: (id: string) => `/moments/${id}`,
   /** Opens the Moments composer in kudos mode for this person. Keep in step with MOMENT_PARAMS. */
   giveKudos: (employeeId: string) => `/moments?compose=kudos&to=${employeeId}`,

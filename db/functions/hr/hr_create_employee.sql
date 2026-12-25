@@ -78,6 +78,11 @@ begin
           jsonb_build_object('emp_code', v_code, 'email', v_email,
                              'roles', to_jsonb(v_roles), 'invited', p_token_hash is not null));
 
+  -- Someone still to join gets their onboarding checklist, looked after by whoever added them.
+  if p_join_date >= (now() at time zone 'Asia/Kolkata')::date then
+    perform onboarding_start(v_emp_id, app_actor_employee(p_actor_id));
+  end if;
+
   if p_token_hash is not null then
     select i.expires_at into v_expires
     from hr_send_invite(p_actor_id, v_emp_id, p_token_hash, p_ttl_days) i;
