@@ -1,12 +1,21 @@
 'use client';
 
+import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { DataList, EmptyState, Skeleton } from '@kineticui/ui';
-import { LaptopIcon } from '@kineticui/icons';
+import { Button, DataList, EmptyState, Skeleton } from '@kineticui/ui';
+import { LaptopIcon, PlusIcon } from '@kineticui/icons';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import { AssetStatusBadge, KindIcon } from '../components/asset-badges';
-import { AssetStatus, WarrantyState } from '../enums/assets.enums';
-import { useMyAssets } from '../hooks/use-assets';
+import { MyRequests } from '../components/my-requests';
+import { RequestDialog } from '../components/request-dialog';
+import {
+  AssetRequestKind,
+  AssetRequestStatus,
+  AssetStatus,
+  WarrantyState,
+} from '../enums/assets.enums';
+import { useMyAssetRequests, useMyAssets } from '../hooks/use-assets';
+import type { MyAsset } from '../schemas/assets.schema';
 import { warrantyState } from '../utils/assets.utils';
 
 /** What IT has given you. No cost and no IT notes here. */
@@ -15,6 +24,13 @@ export function MyAssetsScreen({ today }: { today: string }) {
   const tk = useTranslations('assets.kind');
   const format = useFormatter();
   const mine = useMyAssets();
+  const requests = useMyAssetRequests();
+  const [asking, setAsking] = useState<'new' | MyAsset | null>(null);
+  const reported = new Set(
+    (requests.data?.requests ?? [])
+      .filter((r) => r.kind === AssetRequestKind.Problem && r.status === AssetRequestStatus.Waiting)
+      .map((r) => r.asset?.id),
+  );
 
   const day = (value: string) =>
     format.dateTime(parseDateOnly(value), {
@@ -26,9 +42,14 @@ export function MyAssetsScreen({ today }: { today: string }) {
 
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
-      <header>
-        <h1 className="font-display text-3xl font-semibold tracking-tight">{t('title')}</h1>
-        <p className="text-muted mt-1">{t('subtitle')}</p>
+      <header className="flex flex-wrap items-end gap-4">
+        <div className="min-w-[280px] flex-1">
+          <h1 className="font-display text-3xl font-semibold tracking-tight">{t('title')}</h1>
+          <p className="text-muted mt-1">{t('subtitle')}</p>
+        </div>
+        <Button onClick={() => setAsking('new')}>
+          <PlusIcon size={16} aria-hidden /> {t('ask')}
+        </Button>
       </header>
 
       {mine.isPending ? (
@@ -58,7 +79,15 @@ export function MyAssetsScreen({ today }: { today: string }) {
                       {tk(a.kind)} · <span className="font-mono">{a.tag}</span>
                     </span>
                   </div>
-                  {a.status !== AssetStatus.InUse ? <AssetStatusBadge status={a.status} /> : null}
+                  {a.status !== AssetStatus.InUse ? (
+                    <AssetStatusBadge status={a.status} />
+                  ) : reported.has(a.id) ? (
+                    <span className="text-subtle text-xs">{t('reported')}</span>
+                  ) : (
+                    <Button variant="outline" size="sm" onClick={() => setAsking(a)}>
+                      {t('report')}
+                    </Button>
+                  )}
                 </div>
                 <DataList
                   labelWidth={96}
@@ -86,7 +115,15 @@ export function MyAssetsScreen({ today }: { today: string }) {
         </ul>
       )}
 
+      {requests.data ? <MyRequests requests={requests.data.requests} /> : null}
+
       <p className="text-subtle text-sm">{t('help')}</p>
+
+      <RequestDialog
+        key={asking === null ? 'closed' : asking === 'new' ? 'new' : asking.id}
+        target={asking}
+        onClose={() => setAsking(null)}
+      />
     </div>
   );
 }

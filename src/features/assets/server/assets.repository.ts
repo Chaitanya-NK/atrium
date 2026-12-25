@@ -4,6 +4,11 @@ import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { todayIn } from '@/shared/utils/date.utils';
 import {
   AssetEventRowSchema,
+  AssetRequestRowSchema,
+  CreatedRequestRowSchema,
+  HandoverRowSchema,
+  LeaverRowSchema,
+  PersonAssetRowSchema,
   AssetFormOptionsRowSchema,
   AssetRowSchema,
   AssetSummaryRowSchema,
@@ -12,6 +17,13 @@ import {
   NewStatusRowSchema,
   SavedAssetRowSchema,
   type AssetDetail,
+  type AssetRequest,
+  type CancelRequestInput,
+  type DecideFormValues,
+  type Handover,
+  type Leaver,
+  type PersonAsset,
+  type RequestFormValues,
   type AssetFormOptions,
   type AssetFormValues,
   type AssetsOverview,
@@ -20,15 +32,21 @@ import {
   type StatusFormValues,
   type TakeBackFormValues,
 } from '../schemas/assets.schema';
-import type { AssetStatus } from '../enums/assets.enums';
+import { HolderState, type AssetStatus } from '../enums/assets.enums';
 
 const today = () => todayIn(APP_TIME_ZONE);
 
 export const assetsRepository = {
-  /** Whether the viewer has an Assets page (readScope) and can change assets. */
-  async viewer(actorId: string): Promise<{ canManage: boolean; canRead: boolean }> {
+  /** Whether the viewer has an Assets page, sees every asset, and can change them. */
+  async viewer(
+    actorId: string,
+  ): Promise<{ canManage: boolean; canRead: boolean; seesAll: boolean }> {
     const [row] = await callFn('asset_viewer', [actorId], AssetViewerRowSchema);
-    return { canManage: row?.can_manage ?? false, canRead: Boolean(row?.read_scope) };
+    return {
+      canManage: row?.can_manage ?? false,
+      canRead: Boolean(row?.read_scope),
+      seesAll: row?.read_scope === 'all',
+    };
   },
 
   /** null: the viewer has no Assets page (the route answers 404). */
@@ -36,7 +54,7 @@ export const assetsRepository = {
     const [viewer] = await callFn('asset_viewer', [actorId], AssetViewerRowSchema);
     if (!viewer?.read_scope) return null;
     const assets = await callFn('asset_list', [actorId], AssetSummaryRowSchema);
-    return { assets, canManage: viewer.can_manage };
+    return { assets, canManage: viewer.can_manage, seesAll: viewer.read_scope === 'all' };
   },
 
   /** null: no such asset, or not the viewer's to see. */
@@ -55,7 +73,12 @@ export const assetsRepository = {
       specs: asset.specs,
       status: asset.status,
       holder: asset.holder,
-      holderLeaving: asset.holder_status === 'notice_period',
+      holderState:
+        asset.holder_status === 'notice_period'
+          ? HolderState.Leaving
+          : asset.holder_status === 'exited'
+            ? HolderState.Left
+            : HolderState.Here,
       assignedOn: asset.assigned_on,
       handedWith: asset.handed_with,
       locationId: asset.location_id,
@@ -140,5 +163,74 @@ export const assetsRepository = {
     );
     if (!row) throw new Error('asset_change_status returned no row');
     return row;
+  },
+
+  /** Files a request; the IT people to tell come back for the server to email, not the browser. */
+  async createRequest(
+    actorId: string,
+    input: RequestFormValues,
+  ): Promise<{
+    requestId: string;
+    requester: string;
+    assetLabel: string | null;
+    notify: { email: string; name: string }[];
+  }> {
+    const isNew = input.kind === 'new';
+    const [row] = await callFn(
+      'asset_request_create',
+      [
+        actorId,
+        input.kind,
+        isNew ? input.assetKind || null : null,
+        isNew ? null : input.assetId || null,
+        input.details,
+        isNew ? input.reason || null : null,
+      ],
+      CreatedRequestRowSchema,
+    );
+    if (!row) throw new Error('asset_request_create returned no row');
+    return {
+      requestId: row.request_id,
+      requester: row.requester,
+      assetLabel: row.asset_label,
+      notify: row.notify,
+    };
+  },
+
+  cancelRequest(actorId: string, input: CancelRequestInput): Promise<void> {
+    return execFn('asset_request_cancel', [actorId, input.requestId]);
+  },
+
+  myRequests(actorId: string): Promise<AssetRequest[]> {
+    return callFn('asset_my_requests', [actorId], AssetRequestRowSchema);
+  },
+
+  requests(actorId: string): Promise<AssetRequest[]> {
+    return callFn('asset_request_list', [actorId], AssetRequestRowSchema);
+  },
+
+  decide(actorId: string, input: DecideFormValues): Promise<void> {
+    return execFn('asset_request_decide', [
+      actorId,
+      input.requestId,
+      input.decision,
+      input.assetId || null,
+      input.note || null,
+      today(),
+    ]);
+  },
+
+  leavers(actorId: string): Promise<Leaver[]> {
+    return callFn('asset_leavers', [actorId], LeaverRowSchema);
+  },
+
+  /** null: no such person. */
+  async handover(actorId: string, employeeId: string): Promise<Handover | null> {
+    const [row] = await callFn('asset_handover', [actorId, employeeId], HandoverRowSchema);
+    return row ?? null;
+  },
+
+  personAssets(actorId: string, employeeId: string): Promise<PersonAsset[]> {
+    return callFn('asset_person_list', [actorId, employeeId], PersonAssetRowSchema);
   },
 };

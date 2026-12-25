@@ -38,6 +38,8 @@ export const ROUTES = {
   assets: '/assets',
   myAssets: '/assets/mine',
   asset: (id: string) => `/assets/${id}`,
+  /** The printable handover form for one person (its own page, without the sidebar). */
+  assetHandover: (employeeId: string) => `/handover/${employeeId}`,
   moment: (id: string) => `/moments/${id}`,
   /** Opens the Moments composer in kudos mode for this person. Keep in step with MOMENT_PARAMS. */
   giveKudos: (employeeId: string) => `/moments?compose=kudos&to=${employeeId}`,

@@ -14,6 +14,7 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from asset_requests;
 delete from assets;
 delete from timesheets;
 delete from projects;
@@ -672,5 +673,50 @@ begin
   where id = v_lt014;
 end;
 $$;
+
+-- 23. Two people are leaving: Varun (last day in 6 days; IT has already collected his phone
+-- and headset) and Manish (in 3 weeks; nothing collected yet).
+update employees set status = 'notice_period', last_working_day = current_date + 6,
+                     exit_reason = 'resigned'
+where emp_code = 'LUM028';
+update employees set status = 'notice_period', last_working_day = current_date + 21,
+                     exit_reason = 'resigned'
+where emp_code = 'LUM023';
+
+do $$
+declare
+  v_varun  uuid := (select id from employees where emp_code = 'LUM028');
+  v_sameer uuid := (select id from employees where emp_code = 'LUM024');
+begin
+  insert into asset_events (asset_id, kind, employee_id, condition, note, happened_on, actor_id)
+  select a.id, 'returned', v_varun, x.condition::asset_condition, x.note, current_date - 1, v_sameer
+  from (values ('PH-011', 'damaged', 'Screen cracked; sent to the service centre'),
+               ('AC-045', 'good', null)) as x(tag, condition, note)
+  join assets a on a.tag = x.tag;
+  update assets set status = case when tag = 'PH-011' then 'in_repair' else 'in_stock' end::asset_status,
+                    holder_id = null, assigned_on = null, handed_with = null
+  where tag in ('PH-011', 'AC-045');
+end;
+$$;
+
+-- 24. Requests to IT: Rahul is waiting on a second monitor, got a USB-C hub, and was told no
+-- to headphones; Sneha reported her headset's microphone; Divya wants a phone.
+insert into asset_requests (employee_id, kind, asset_kind, asset_id, details, reason, status,
+                            decided_by, decided_at, decision_note, created_at)
+select e.id, x.kind::asset_request_kind, x.asset_kind::asset_kind, a.id, x.details, x.reason,
+       x.status::asset_request_status, d.id,
+       case when x.status in ('done', 'declined') then now() - x.decided end, x.note, now() - x.ago
+from (values
+  ('LUM014', 'new', 'accessory', null, 'Second monitor',
+   'I''m on two projects and switch between design files and code all day.', 'waiting', null, null, null, interval '3 days'),
+  ('LUM014', 'new', 'accessory', 'AC-050', 'USB-C hub', 'My monitor and keyboard need more ports.', 'done', 'LUM024', interval '79 days', null, interval '82 days'),
+  ('LUM014', 'new', 'accessory', null, 'Noise-cancelling headphones', 'The office floor is loud.', 'declined', 'LUM024',
+   interval '40 days', 'We give headsets for calls only. Ask your manager about a quiet room booking.', interval '42 days'),
+  ('LUM011', 'problem', null, 'AC-044', 'The microphone cuts out on calls after a few minutes.', null, 'waiting', null, null, null, interval '1 day'),
+  ('LUM017', 'new', 'phone', null, 'A test phone for checking designs on Android', 'We''re designing the Nova app''s Android version.', 'waiting', null, null, null, interval '5 hours')
+) as x(emp, kind, asset_kind, tag, details, reason, status, decider, decided, note, ago)
+join employees e on e.emp_code = x.emp
+left join assets a on a.tag = x.tag
+left join employees d on d.emp_code = x.decider;
 
 commit;

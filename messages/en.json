@@ -2194,7 +2194,13 @@
       "warrantySoon": "Ends soon",
       "takeBack": "Take back",
       "assign": "Assign",
-      "open": "Open"
+      "open": "Open",
+      "tabsLabel": "Assets views",
+      "tabs": {
+        "all": "All assets",
+        "requests": "Requests",
+        "leaving": "Leaving"
+      }
     },
     "page": {
       "back": "Assets",
@@ -2241,7 +2247,8 @@
       "notes": "Notes",
       "noNotes": "No notes.",
       "whoSees": "Who sees this",
-      "whoSeesBody": "IT, HR and the CEO see everything here. Managers see what their people have. The person who has it sees it under My assets, without the cost or these notes."
+      "whoSeesBody": "IT, HR and the CEO see everything here. Managers see what their people have. The person who has it sees it under My assets, without the cost or these notes.",
+      "left": "Has left"
     },
     "history": {
       "none": "Nothing has happened to it yet.",
@@ -2280,7 +2287,7 @@
     },
     "mine": {
       "title": "My assets",
-      "subtitle": "What IT has given you. If something breaks or goes missing, tell IT.",
+      "subtitle": "What IT has given you. If something breaks or goes missing, tell IT here.",
       "errorTitle": "Couldn't load your assets",
       "errorBody": "Check your connection and try again.",
       "emptyTitle": "Nothing from IT yet",
@@ -2292,7 +2299,10 @@
       "warranty": "Warranty",
       "warrantyUntil": "Until {date}",
       "warrantyEnded": "Ended {date}",
-      "help": "Something wrong with one of these? Tell IT, and give back everything here on your last day."
+      "help": "Give back everything here on your last day: IT will check it off with you.",
+      "ask": "Ask IT for something",
+      "report": "Report a problem",
+      "reported": "Reported to IT"
     },
     "form": {
       "addTitle": "Add an asset",
@@ -2503,6 +2513,216 @@
         "server_error": "Something went wrong. Try again.",
         "not_found": "This asset doesn't exist any more"
       }
+    },
+    "requests": {
+      "errorTitle": "Couldn't load requests",
+      "errorBody": "Check your connection and try again.",
+      "emptyTitle": "Nothing waiting",
+      "emptyBody": "When someone asks for something or reports a problem, it shows up here.",
+      "asked": "asked {date}",
+      "wants": {
+        "laptop": "Wants a laptop",
+        "phone": "Wants a phone",
+        "accessory": "Wants an accessory",
+        "access_card": "Wants an access card",
+        "key": "Wants a key"
+      },
+      "problem": "Problem",
+      "why": "Why: {reason}",
+      "inStock": "{count, plural, one {# in stock} other {# in stock}}",
+      "noneInStock": "None in stock",
+      "decline": "Decline",
+      "give": "Give from stock",
+      "handled": "Handled",
+      "repair": "Send to repair",
+      "answered": "Answered lately",
+      "answeredBy": "{name} · {date}",
+      "status": {
+        "waiting": "Waiting",
+        "done": "Done",
+        "declined": "Declined",
+        "cancelled": "Cancelled"
+      }
+    },
+    "decide": {
+      "note": "Note",
+      "reason": "Reason",
+      "cancel": "Cancel",
+      "saving": "Saving…",
+      "savedShort": "Done",
+      "give": {
+        "title": "Give {name} something from stock",
+        "asset": "From stock",
+        "noStock": "Nothing of this kind is in stock. Add one first, or decline and say when it'll come.",
+        "noteHint": "They'll see this.",
+        "notePlaceholder": "Optional",
+        "submit": "Give it"
+      },
+      "repair": {
+        "title": "Send it to repair for {name}",
+        "noteHint": "It stays in their name and comes back to them.",
+        "notePlaceholder": "Where it's gone",
+        "submit": "Send to repair"
+      },
+      "handled": {
+        "title": "Handled for {name}",
+        "noteHint": "They'll see this.",
+        "notePlaceholder": "What you did: reset it, swapped the cable…",
+        "submit": "Mark handled"
+      },
+      "decline": {
+        "title": "Decline {name}'s request",
+        "noteHint": "They'll see why.",
+        "notePlaceholder": "Why not, and what they can do instead",
+        "submit": "Decline"
+      },
+      "done": {
+        "give": "{tag} given to {name}",
+        "repair": "Sent to repair; {name} will get it back",
+        "handled": "Marked handled",
+        "decline": "Declined"
+      },
+      "errors": {
+        "assetRequired": "Pick what to give",
+        "not_found": "This request doesn't exist any more",
+        "not_waiting": "Someone already answered this. Refresh to see.",
+        "wrong_kind": "That's not the kind of thing they asked for",
+        "asset_not_with_them": "They don't have this asset any more",
+        "note_required": "Say why",
+        "note_too_long": "Keep it under {max} characters",
+        "decision_invalid": "That answer doesn't fit this request",
+        "not_in_stock": "It's no longer in stock. Pick another.",
+        "employee_not_active": "They don't work here any more",
+        "status_not_allowed": "It can't go to repair from where it is now",
+        "date_in_future": "That day hasn't come yet",
+        "invalid_input": "Check the fields and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "Only IT can do this",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "request": {
+      "newTitle": "Ask IT for something",
+      "newSubtitle": "IT will give you one from stock, or tell you why not.",
+      "problemTitle": "Something wrong with {tag} · {name}?",
+      "problemSubtitle": "Tell IT what's happening. They'll fix it, swap it or send it to repair.",
+      "kind": "What kind",
+      "kindPlaceholder": "Pick one",
+      "what": "What you need",
+      "whatPlaceholder": "Second monitor",
+      "why": "Why",
+      "whyPlaceholder": "What it's for, so IT can pick the right one",
+      "whatsWrong": "What's wrong",
+      "whatsWrongPlaceholder": "The battery drains in an hour since last week",
+      "cancel": "Cancel",
+      "send": "Send to IT",
+      "report": "Report it",
+      "sending": "Sending…",
+      "sentShort": "Sent",
+      "sent": "Sent to IT",
+      "reported": "Reported to IT",
+      "errors": {
+        "kindRequired": "Pick one",
+        "detailsRequired": "Say what you need",
+        "problemRequired": "Say what's wrong",
+        "tooLong": "Keep it under {max} characters",
+        "details_invalid": "Say it in up to 500 characters",
+        "reason_too_long": "Keep it under 300 characters",
+        "kind_required": "Pick one",
+        "asset_not_yours": "You don't have this one any more",
+        "already_reported": "You've already reported this. IT will get back to you.",
+        "invalid_input": "Check the fields and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "Only people who work here can ask IT",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "myRequests": {
+      "title": "My requests",
+      "none": "You haven't asked IT for anything yet.",
+      "problemWith": "Problem with {tag} · {name}",
+      "given": "Given {tag} by {name}",
+      "handledBy": "Handled by {name}",
+      "declinedBecause": "Declined: {reason}",
+      "asked": "Asked {date}",
+      "status": {
+        "waiting": "Waiting",
+        "done": "Done",
+        "declined": "Declined",
+        "cancelled": "Cancelled"
+      },
+      "cancel": "Cancel",
+      "cancelTitle": "Cancel this request?",
+      "cancelBody": "IT won't see it any more. You can ask again later.",
+      "cancelConfirm": "Cancel request",
+      "keep": "Keep it",
+      "cancelled": "Request cancelled",
+      "cancelFailed": "IT already answered it. Refresh to see."
+    },
+    "leaving": {
+      "errorTitle": "Couldn't load leavers",
+      "errorBody": "Check your connection and try again.",
+      "emptyTitle": "Nobody is leaving",
+      "emptyBody": "When HR sets someone's last day, what they have from IT shows up here.",
+      "intro": "People with a last day coming up. Collect each thing by their last day. Sign-in still ends on time; anything not back by then shows as overdue.",
+      "overdue": "Overdue",
+      "lastDay": "Last day {date}",
+      "leftOn": "Left {date}",
+      "inDays": "{count, plural, =0 {today} one {tomorrow} other {in # days}}",
+      "daysAgo": "{count, plural, one {yesterday} other {# days ago}}",
+      "signInOff": "Signed out for good",
+      "progress": "{done} of {total} back",
+      "progressLabel": "What's back from {name}",
+      "print": "Print handover form",
+      "nothing": "Nothing from IT to collect.",
+      "state": {
+        "with_them": "With them",
+        "collected": "Collected",
+        "not_returned": "Not returned"
+      },
+      "since": "since {date}",
+      "backBy": "Back {date}, by {name}",
+      "condition": {
+        "good": "Good condition",
+        "needs_repair": "Needs repair",
+        "damaged": "Damaged",
+        "not_returned": "Not returned"
+      },
+      "notReturned": "Not returned",
+      "collected": "Collected",
+      "markedBy": "Marked not returned {date}, by {name}"
+    },
+    "handover": {
+      "errorTitle": "Couldn't load the handover form",
+      "errorBody": "Check the link, or your connection, and try again.",
+      "print": "Print",
+      "eyebrow": "Atrium · IT",
+      "title": "Asset handover",
+      "printedOn": "Printed {date}",
+      "name": "Name",
+      "job": "Job",
+      "office": "Office",
+      "lastDay": "Last day",
+      "tag": "Tag",
+      "item": "Item",
+      "serial": "Serial",
+      "returned": "Returned",
+      "condition": "Condition",
+      "nothing": "Nothing from IT on record.",
+      "notYet": "Not yet returned",
+      "notReturned": "Not returned",
+      "statement": "{name} has handed back the items ticked above, in the condition written next to each. Anything not returned is recorded as such.",
+      "signEmployee": "{name}",
+      "signIt": "For IT",
+      "date": "Date"
+    },
+    "person": {
+      "title": "Assets",
+      "stillOut": "{count, plural, one {# thing is still with {name}.} other {# things are still with {name}.}} IT collects them on the Leaving tab.",
+      "allBack": "Everything from IT is back.",
+      "none": "Nothing from IT.",
+      "openLeaving": "Open Leaving",
+      "print": "Handover form"
     }
   }
 }

@@ -13,6 +13,7 @@ import {
   TabsTrigger,
 } from '@kineticui/ui';
 import { BriefcaseIcon, ChevronLeftIcon, LogOutIcon, UserIcon } from '@kineticui/icons';
+import { PersonAssetsCard } from '@/features/assets';
 import { PersonAvatar } from '@/features/people';
 import { ApiError } from '@/shared/lib/api-error';
 import { ROUTES } from '@/shared/constants/routes';
@@ -134,6 +135,13 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
             <aside className="flex flex-col gap-5">
               <AccountCard person={p} now={now} />
               <DirectReportsCard person={p} />
+              {p.stage === EmployeeStage.Invited ? null : (
+                <PersonAssetsCard
+                  employeeId={p.employeeId}
+                  name={p.name}
+                  leaving={p.stage === EmployeeStage.Leaving || p.stage === EmployeeStage.Exited}
+                />
+              )}
             </aside>
           </div>
         </TabsContent>

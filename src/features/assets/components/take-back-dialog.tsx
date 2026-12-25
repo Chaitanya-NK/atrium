@@ -38,11 +38,18 @@ interface TakeBackDialogProps {
   /** null: closed. */
   asset: AssetRef | null;
   today: string;
+  /** What the condition starts at: Not returned, from the leaving checklist. */
+  initialCondition?: AssetCondition;
   onClose: () => void;
 }
 
 /** Take an asset back. How it came back decides where it goes next. */
-export function TakeBackDialog({ asset, today, onClose }: TakeBackDialogProps) {
+export function TakeBackDialog({
+  asset,
+  today,
+  initialCondition = AssetCondition.Good,
+  onClose,
+}: TakeBackDialogProps) {
   const t = useTranslations('assets.takeBack');
   const locale = useLocale();
   const takeBack = useTakeBackAsset();
@@ -61,7 +68,7 @@ export function TakeBackDialog({ asset, today, onClose }: TakeBackDialogProps) {
     resolver: zodResolver(schema),
     defaultValues: {
       assetId: asset?.id ?? '',
-      condition: AssetCondition.Good,
+      condition: initialCondition,
       on: today,
       note: '',
     },

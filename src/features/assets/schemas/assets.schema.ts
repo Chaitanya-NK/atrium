@@ -10,12 +10,18 @@ import {
   TAG_PATTERN,
   TAG_PREFIX,
 } from '../constants/assets.constants';
+import { REQUEST_DETAILS_MAX, REQUEST_REASON_MAX } from '../constants/assets.constants';
 import {
   AssetCondition,
   AssetEventKind,
   AssetKind,
+  AssetRequestKind,
+  AssetRequestStatus,
   AssetStatus,
   AssetStatusAction,
+  HolderState,
+  LeaverItemState,
+  RequestDecision,
 } from '../enums/assets.enums';
 
 const PersonCardSchema = z.object({
@@ -45,6 +51,8 @@ export type AssetSummary = z.infer<typeof AssetSummarySchema>;
 export const AssetsOverviewSchema = z.object({
   assets: z.array(AssetSummarySchema),
   canManage: z.boolean(),
+  /** Sees every asset (IT, HR, the CEO): the Leaving tab is theirs too. */
+  seesAll: z.boolean(),
 });
 export type AssetsOverview = z.infer<typeof AssetsOverviewSchema>;
 
@@ -75,8 +83,8 @@ export const AssetDetailSchema = z.object({
   specs: z.string().nullable(),
   status: z.enum(AssetStatus),
   holder: PersonCardSchema.nullable(),
-  /** The holder is serving notice. */
-  holderLeaving: z.boolean(),
+  /** Whether the holder is still here, serving notice, or gone. */
+  holderState: z.enum(HolderState),
   assignedOn: z.iso.date().nullable(),
   handedWith: z.string().nullable(),
   locationId: z.uuid().nullable(),
@@ -128,6 +136,85 @@ export const AssetFormOptionsSchema = z.object({
 export type AssetFormOptions = z.infer<typeof AssetFormOptionsSchema>;
 
 export const AssetParamsSchema = z.object({ id: z.uuid() });
+
+const AssetLinkSchema = z.object({ id: z.uuid(), tag: z.string(), name: z.string() });
+
+export const AssetRequestSchema = z.object({
+  id: z.uuid(),
+  /** null on your own list. */
+  person: PersonCardSchema.nullable(),
+  location: z.string().nullable(),
+  kind: z.enum(AssetRequestKind),
+  assetKind: z.enum(AssetKind).nullable(),
+  /** A problem: the asset it's about. Something new, once given: what they got. */
+  asset: AssetLinkSchema.nullable(),
+  details: z.string(),
+  reason: z.string().nullable(),
+  status: z.enum(AssetRequestStatus),
+  decidedBy: z.string().nullable(),
+  decidedOn: z.iso.date().nullable(),
+  decisionNote: z.string().nullable(),
+  createdOn: z.iso.date(),
+});
+export type AssetRequest = z.infer<typeof AssetRequestSchema>;
+export const AssetRequestsSchema = z.object({ requests: z.array(AssetRequestSchema) });
+
+export const LeaverItemSchema = z.object({
+  assetId: z.uuid(),
+  tag: z.string(),
+  kind: z.enum(AssetKind),
+  name: z.string(),
+  serial: z.string().nullable(),
+  state: z.enum(LeaverItemState),
+  status: z.enum(AssetStatus),
+  /** With them: since when. Back: the day it came back (or was given up as lost). */
+  on: z.iso.date().nullable(),
+  /** With them: what went with it. Back: IT's note. */
+  note: z.string().nullable(),
+  condition: z.enum(AssetCondition).nullable(),
+  /** Who in IT took it back. */
+  by: z.string().nullable(),
+});
+export type LeaverItem = z.infer<typeof LeaverItemSchema>;
+
+export const LeaverSchema = z.object({
+  employeeId: z.uuid(),
+  name: z.string(),
+  title: z.string(),
+  photoVersion: z.number().nullable(),
+  department: z.string().nullable(),
+  location: z.string().nullable(),
+  lastWorkingDay: z.iso.date().nullable(),
+  exitReason: z.string().nullable(),
+  /** Gone already, with something still out. */
+  exited: z.boolean(),
+  items: z.array(LeaverItemSchema),
+});
+export type Leaver = z.infer<typeof LeaverSchema>;
+export const LeaversSchema = z.object({ leavers: z.array(LeaverSchema) });
+
+export const HandoverSchema = z.object({
+  employeeId: z.uuid(),
+  name: z.string(),
+  empCode: z.string(),
+  title: z.string(),
+  department: z.string().nullable(),
+  location: z.string().nullable(),
+  lastWorkingDay: z.iso.date().nullable(),
+  items: z.array(LeaverItemSchema),
+});
+export type Handover = z.infer<typeof HandoverSchema>;
+
+export const PersonAssetSchema = z.object({
+  id: z.uuid(),
+  tag: z.string(),
+  kind: z.enum(AssetKind),
+  name: z.string(),
+  status: z.enum(AssetStatus),
+  assignedOn: z.iso.date().nullable(),
+});
+export type PersonAsset = z.infer<typeof PersonAssetSchema>;
+export const PersonAssetsSchema = z.object({ assets: z.array(PersonAssetSchema) });
 
 // ---- Forms and actions ----
 
@@ -241,6 +328,70 @@ export function statusFormSchema(m: TakeBackFormMessages) {
 }
 export type StatusFormInput = z.input<ReturnType<typeof statusFormSchema>>;
 export type StatusFormValues = z.output<ReturnType<typeof statusFormSchema>>;
+
+interface RequestFormMessages {
+  kindRequired: string;
+  detailsRequired: string;
+  detailsTooLong: string;
+  reasonTooLong: string;
+}
+
+export function requestFormSchema(m: RequestFormMessages) {
+  return z
+    .object({
+      kind: z.enum(AssetRequestKind),
+      /** Something new: what kind. Empty for a problem. */
+      assetKind: z.enum(AssetKind).or(z.literal('')),
+      /** A problem: which of yours. Empty for something new. */
+      assetId: z.uuid().or(z.literal('')),
+      details: z
+        .string()
+        .trim()
+        .min(1, m.detailsRequired)
+        .max(REQUEST_DETAILS_MAX, m.detailsTooLong),
+      reason: z.string().trim().max(REQUEST_REASON_MAX, m.reasonTooLong),
+    })
+    .superRefine((v, ctx) => {
+      if (v.kind === AssetRequestKind.New && !v.assetKind) {
+        ctx.addIssue({ code: 'custom', path: ['assetKind'], message: m.kindRequired });
+      }
+      if (v.kind === AssetRequestKind.Problem && !v.assetId) {
+        ctx.addIssue({ code: 'custom', path: ['assetId'], message: m.kindRequired });
+      }
+    });
+}
+export type RequestFormInput = z.input<ReturnType<typeof requestFormSchema>>;
+export type RequestFormValues = z.output<ReturnType<typeof requestFormSchema>>;
+
+export const CancelRequestSchema = z.object({ requestId: z.uuid() });
+export type CancelRequestInput = z.infer<typeof CancelRequestSchema>;
+
+interface DecideFormMessages {
+  assetRequired: string;
+  noteRequired: string;
+  noteTooLong: string;
+}
+
+export function decideFormSchema(m: DecideFormMessages) {
+  return z
+    .object({
+      requestId: z.uuid(),
+      decision: z.enum(RequestDecision),
+      /** 'give': the asset from stock. */
+      assetId: z.uuid().or(z.literal('')),
+      note: note(m.noteTooLong),
+    })
+    .superRefine((v, ctx) => {
+      if (v.decision === RequestDecision.Give && !v.assetId) {
+        ctx.addIssue({ code: 'custom', path: ['assetId'], message: m.assetRequired });
+      }
+      if (v.decision === RequestDecision.Decline && !v.note) {
+        ctx.addIssue({ code: 'custom', path: ['note'], message: m.noteRequired });
+      }
+    });
+}
+export type DecideFormInput = z.input<ReturnType<typeof decideFormSchema>>;
+export type DecideFormValues = z.output<ReturnType<typeof decideFormSchema>>;
 
 // ---- What the database returns ----
 
@@ -385,3 +536,138 @@ export const AssetFormOptionsRowSchema = z
 
 export const SavedAssetRowSchema = z.object({ asset_id: z.uuid() });
 export const NewStatusRowSchema = z.object({ status: z.enum(AssetStatus) });
+
+const AssetLinkRowSchema = AssetLinkSchema;
+
+export const AssetRequestRowSchema = z
+  .object({
+    id: z.uuid(),
+    person: PersonCardRowSchema.nullable().optional(),
+    location: z.string().nullable().optional(),
+    kind: z.enum(AssetRequestKind),
+    asset_kind: z.enum(AssetKind).nullable(),
+    asset: AssetLinkRowSchema.nullable(),
+    details: z.string(),
+    reason: z.string().nullable(),
+    status: z.enum(AssetRequestStatus),
+    decided_by: z.string().nullable(),
+    decided_on: DateRowSchema.nullable(),
+    decision_note: z.string().nullable(),
+    created_on: DateRowSchema,
+  })
+  .transform((r): AssetRequest => ({
+    id: r.id,
+    person: r.person ?? null,
+    location: r.location ?? null,
+    kind: r.kind,
+    assetKind: r.asset_kind,
+    asset: r.asset,
+    details: r.details,
+    reason: r.reason,
+    status: r.status,
+    decidedBy: r.decided_by,
+    decidedOn: r.decided_on,
+    decisionNote: r.decision_note,
+    createdOn: r.created_on,
+  }));
+
+const LeaverItemRowSchema = z
+  .object({
+    asset_id: z.uuid(),
+    tag: z.string(),
+    kind: z.enum(AssetKind),
+    name: z.string(),
+    serial: z.string().nullable(),
+    state: z.enum(LeaverItemState),
+    status: z.enum(AssetStatus),
+    on: z.iso.date().nullable(),
+    note: z.string().nullable(),
+    condition: z.enum(AssetCondition).nullable(),
+    by: z.string().nullable(),
+  })
+  .transform((r): LeaverItem => ({
+    assetId: r.asset_id,
+    tag: r.tag,
+    kind: r.kind,
+    name: r.name,
+    serial: r.serial,
+    state: r.state,
+    status: r.status,
+    on: r.on,
+    note: r.note,
+    condition: r.condition,
+    by: r.by,
+  }));
+
+export const LeaverRowSchema = z
+  .object({
+    employee_id: z.uuid(),
+    name: z.string(),
+    title: z.string(),
+    photo_version: z.number().nullable(),
+    department: z.string().nullable(),
+    location: z.string().nullable(),
+    last_working_day: DateRowSchema.nullable(),
+    exit_reason: z.string().nullable(),
+    exited: z.boolean(),
+    items: z.array(LeaverItemRowSchema),
+  })
+  .transform((r): Leaver => ({
+    employeeId: r.employee_id,
+    name: r.name,
+    title: r.title,
+    photoVersion: r.photo_version,
+    department: r.department,
+    location: r.location,
+    lastWorkingDay: r.last_working_day,
+    exitReason: r.exit_reason,
+    exited: r.exited,
+    items: r.items,
+  }));
+
+export const HandoverRowSchema = z
+  .object({
+    employee_id: z.uuid(),
+    name: z.string(),
+    emp_code: z.string(),
+    title: z.string(),
+    department: z.string().nullable(),
+    location: z.string().nullable(),
+    last_working_day: DateRowSchema.nullable(),
+    items: z.array(LeaverItemRowSchema),
+  })
+  .transform((r): Handover => ({
+    employeeId: r.employee_id,
+    name: r.name,
+    empCode: r.emp_code,
+    title: r.title,
+    department: r.department,
+    location: r.location,
+    lastWorkingDay: r.last_working_day,
+    items: r.items,
+  }));
+
+export const PersonAssetRowSchema = z
+  .object({
+    id: z.uuid(),
+    tag: z.string(),
+    kind: z.enum(AssetKind),
+    name: z.string(),
+    status: z.enum(AssetStatus),
+    assigned_on: DateRowSchema.nullable(),
+  })
+  .transform((r): PersonAsset => ({
+    id: r.id,
+    tag: r.tag,
+    kind: r.kind,
+    name: r.name,
+    status: r.status,
+    assignedOn: r.assigned_on,
+  }));
+
+export const CreatedRequestRowSchema = z.object({
+  request_id: z.uuid(),
+  requester: z.string(),
+  asset_label: z.string().nullable(),
+  notify: z.array(z.object({ email: z.email(), name: z.string() })),
+});

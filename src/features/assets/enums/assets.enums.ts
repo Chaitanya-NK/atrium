@@ -52,3 +52,46 @@ export enum WarrantyState {
   EndsSoon = 'ends_soon',
   Ended = 'ended',
 }
+
+/** Must match asset_request_kind in SQL. */
+export enum AssetRequestKind {
+  New = 'new',
+  Problem = 'problem',
+}
+
+/** Must match asset_request_status in SQL. */
+export enum AssetRequestStatus {
+  Waiting = 'waiting',
+  Done = 'done',
+  Declined = 'declined',
+  Cancelled = 'cancelled',
+}
+
+/** IT's answers to a request. Keep in step with asset_request_decide. */
+export enum RequestDecision {
+  Give = 'give',
+  Repair = 'repair',
+  Handled = 'handled',
+  Decline = 'decline',
+}
+
+/** Where one item on a leaver's checklist stands. */
+export enum LeaverItemState {
+  WithThem = 'with_them',
+  Collected = 'collected',
+  NotReturned = 'not_returned',
+}
+
+/** The Assets page's tabs; the value is what ?tab= holds. */
+export enum AssetsTab {
+  All = 'all',
+  Requests = 'requests',
+  Leaving = 'leaving',
+}
+
+/** Where the person who has an asset stands with the company. */
+export enum HolderState {
+  Here = 'here',
+  Leaving = 'leaving',
+  Left = 'left',
+}

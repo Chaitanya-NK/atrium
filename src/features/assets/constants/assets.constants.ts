@@ -10,6 +10,14 @@ export const ASSET_ROLES: readonly RoleKey[] = [
   RoleKey.Admin,
 ];
 
+/** Who can open the handover form. The real gate is asset.read for everyone, in SQL. */
+export const HANDOVER_ROLES: readonly RoleKey[] = [
+  RoleKey.It,
+  RoleKey.Hr,
+  RoleKey.Ceo,
+  RoleKey.Admin,
+];
+
 /** The sticker prefix of each kind. Keep in step with asset_tag_prefix in SQL. */
 export const TAG_PREFIX: Record<AssetKind, string> = {
   [AssetKind.Laptop]: 'LT',
@@ -49,6 +57,11 @@ export const ASSETS_ENDPOINTS = {
   asset: (id: string) => `/api/v1/assets/${id}`,
   mine: '/api/v1/assets/mine',
   options: '/api/v1/assets/options',
+  requests: '/api/v1/assets/requests',
+  myRequests: '/api/v1/assets/requests/mine',
+  leaving: '/api/v1/assets/leaving',
+  person: (id: string) => `/api/v1/assets/person/${id}`,
+  handover: (id: string) => `/api/v1/assets/handover/${id}`,
 } as const;
 
 export const assetKeys = {
@@ -57,7 +70,42 @@ export const assetKeys = {
   asset: (id: string) => [...assetKeys.all, 'asset', id] as const,
   mine: () => [...assetKeys.all, 'mine'] as const,
   options: () => [...assetKeys.all, 'options'] as const,
+  requests: () => [...assetKeys.all, 'requests'] as const,
+  myRequests: () => [...assetKeys.all, 'my-requests'] as const,
+  leaving: () => [...assetKeys.all, 'leaving'] as const,
+  person: (id: string) => [...assetKeys.all, 'person', id] as const,
+  handover: (id: string) => [...assetKeys.all, 'handover', id] as const,
 };
+
+export const REQUEST_DETAILS_MAX = 500;
+export const REQUEST_REASON_MAX = 300;
+
+/** Codes asset_request_create can raise. */
+export const CREATE_REQUEST_RULES = [
+  'details_invalid',
+  'reason_too_long',
+  'kind_required',
+  'asset_not_yours',
+  'already_reported',
+] as const;
+
+/** Codes asset_request_cancel can raise. */
+export const CANCEL_REQUEST_RULES = ['not_waiting'] as const;
+
+/** Codes asset_request_decide can raise (with asset_assign's and asset_change_status's). */
+export const DECIDE_RULES = [
+  'not_found',
+  'not_waiting',
+  'wrong_kind',
+  'asset_not_with_them',
+  'note_required',
+  'decision_invalid',
+  'not_in_stock',
+  'employee_not_active',
+  'status_not_allowed',
+  'note_too_long',
+  'date_in_future',
+] as const;
 
 /** Codes asset_save can raise. Keep in sync with the SQL. */
 export const SAVE_ASSET_RULES = [

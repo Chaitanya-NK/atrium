@@ -4,6 +4,9 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { assetsApi } from '../api/assets.api';
 import { assetKeys } from '../constants/assets.constants';
 import type {
+  CancelRequestInput,
+  DecideFormInput,
+  RequestFormInput,
   AssetFormInput,
   AssignFormInput,
   StatusFormInput,
@@ -60,6 +63,56 @@ export function useChangeAssetStatus() {
   const onSuccess = useRefreshAfter();
   return useMutation({
     mutationFn: (input: StatusFormInput) => assetsApi.changeStatus(input),
+    onSuccess,
+  });
+}
+
+export function useAssetRequests(enabled: boolean) {
+  return useQuery({ queryKey: assetKeys.requests(), queryFn: assetsApi.requests, enabled });
+}
+
+export function useMyAssetRequests() {
+  return useQuery({ queryKey: assetKeys.myRequests(), queryFn: assetsApi.myRequests });
+}
+
+export function useLeavers(enabled: boolean) {
+  return useQuery({ queryKey: assetKeys.leaving(), queryFn: assetsApi.leaving, enabled });
+}
+
+export function usePersonAssets(employeeId: string) {
+  return useQuery({
+    queryKey: assetKeys.person(employeeId),
+    queryFn: () => assetsApi.person(employeeId),
+  });
+}
+
+export function useHandover(employeeId: string) {
+  return useQuery({
+    queryKey: assetKeys.handover(employeeId),
+    queryFn: () => assetsApi.handover(employeeId),
+  });
+}
+
+export function useCreateRequest() {
+  const onSuccess = useRefreshAfter();
+  return useMutation({
+    mutationFn: (input: RequestFormInput) => assetsApi.createRequest(input),
+    onSuccess,
+  });
+}
+
+export function useCancelRequest() {
+  const onSuccess = useRefreshAfter();
+  return useMutation({
+    mutationFn: (input: CancelRequestInput) => assetsApi.cancelRequest(input),
+    onSuccess,
+  });
+}
+
+export function useDecideRequest() {
+  const onSuccess = useRefreshAfter();
+  return useMutation({
+    mutationFn: (input: DecideFormInput) => assetsApi.decide(input),
     onSuccess,
   });
 }

@@ -17,7 +17,7 @@ import { AssignDialog } from '../components/assign-dialog';
 import { StatusDialog } from '../components/status-dialog';
 import { TakeBackDialog } from '../components/take-back-dialog';
 import { STATUS_ACTIONS } from '../constants/assets.constants';
-import { AssetStatus, AssetStatusAction, WarrantyState } from '../enums/assets.enums';
+import { AssetStatus, AssetStatusAction, HolderState, WarrantyState } from '../enums/assets.enums';
 import { useAsset } from '../hooks/use-assets';
 import { daysBetween, warrantyState } from '../utils/assets.utils';
 
@@ -170,7 +170,11 @@ export function AssetScreen({ assetId, today }: { assetId: string; today: string
                       : null}
                   </span>
                 </div>
-                {data.holderLeaving ? <Badge variant="warning">{t('leaving')}</Badge> : null}
+                {data.holderState === HolderState.Leaving ? (
+                  <Badge variant="warning">{t('leaving')}</Badge>
+                ) : data.holderState === HolderState.Left ? (
+                  <Badge variant="danger">{t('left')}</Badge>
+                ) : null}
                 {data.handedWith ? (
                   <div className="flex flex-col items-end">
                     <span className="text-subtle text-xs">{t('handedWith')}</span>

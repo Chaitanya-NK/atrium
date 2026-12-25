@@ -23,3 +23,39 @@ export const assetOptionsHandler = createHandler({
     return assetsRepository.options(session.userId);
   },
 });
+
+export const listRequestsHandler = createHandler({
+  run: async ({ session }) => {
+    const viewer = await assetsRepository.viewer(session.userId);
+    if (!viewer.canManage) return null;
+    return { requests: await assetsRepository.requests(session.userId) };
+  },
+});
+
+export const myRequestsHandler = createHandler({
+  run: async ({ session }) => ({ requests: await assetsRepository.myRequests(session.userId) }),
+});
+
+export const leaversHandler = createHandler({
+  run: async ({ session }) => {
+    const overview = await assetsRepository.viewer(session.userId);
+    if (!overview.seesAll) return null;
+    return { leavers: await assetsRepository.leavers(session.userId) };
+  },
+});
+
+export const handoverHandler = createHandler({
+  params: AssetParamsSchema,
+  run: async ({ session, params }) => {
+    const viewer = await assetsRepository.viewer(session.userId);
+    if (!viewer.seesAll) return null;
+    return assetsRepository.handover(session.userId, params.id);
+  },
+});
+
+export const personAssetsHandler = createHandler({
+  params: AssetParamsSchema,
+  run: async ({ session, params }) => ({
+    assets: await assetsRepository.personAssets(session.userId, params.id),
+  }),
+});
