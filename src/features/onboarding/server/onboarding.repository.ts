@@ -1,4 +1,5 @@
 import 'server-only';
+import { z } from 'zod';
 import { callFn, execFn } from '@/server/db/call';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { todayIn } from '@/shared/utils/date.utils';
@@ -91,8 +92,15 @@ export const onboardingRepository = {
     );
   },
 
-  setDone(actorId: string, input: SetDoneInput): Promise<void> {
-    return execFn('onboarding_set_done', [actorId, input.taskId, input.done]);
+  /** Returns the checklist the task is on. */
+  async setDone(actorId: string, input: SetDoneInput): Promise<{ onboardingId: string }> {
+    const [row] = await callFn(
+      'onboarding_set_done',
+      [actorId, input.taskId, input.done],
+      z.object({ onboarding_id: z.uuid() }),
+    );
+    if (!row) throw new Error('onboarding_set_done returned no row');
+    return { onboardingId: row.onboarding_id };
   },
 
   async addTask(actorId: string, input: AddTaskFormValues): Promise<{ taskId: string }> {

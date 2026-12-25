@@ -1,5 +1,6 @@
 'use server';
 
+import { after } from 'next/server';
 import { createAction } from '@/server/actions/action';
 import {
   ADD_TASK_RULES,
@@ -17,7 +18,9 @@ import {
   TemplateRemoveSchema,
   templateTaskFormSchema,
 } from '../schemas/onboarding.schema';
+import { emailBuddy, emailManagerReady } from './onboarding-email';
 import { onboardingRepository } from './onboarding.repository';
+import { welcomeRepository } from './welcome.repository';
 
 // The browser shows translated messages; here only the rules matter.
 const textMessages = {
@@ -29,8 +32,17 @@ const textMessages = {
 export const setTaskDoneAction = createAction({
   input: SetDoneSchema,
   rules: SET_DONE_RULES,
-  run: ({ session, input }) => onboardingRepository.setDone(session.userId, input),
+  run: async ({ session, input }) => {
+    const { onboardingId } = await onboardingRepository.setDone(session.userId, input);
+    if (input.done) after(() => tellManagerIfReady(session.userId, onboardingId));
+  },
 });
+
+/** Once the joiner has done every to-do before day 1, their manager hears about it, once. */
+async function tellManagerIfReady(actorId: string, onboardingId: string): Promise<void> {
+  const ready = await welcomeRepository.claimReadyEmail(actorId, onboardingId);
+  if (ready) await emailManagerReady(ready);
+}
 
 export const addTaskAction = createAction({
   input: addTaskFormSchema({ ...textMessages, dateRequired: 'dateRequired' }),
@@ -47,7 +59,15 @@ export const removeTaskAction = createAction({
 export const setBuddyAction = createAction({
   input: SetBuddySchema,
   rules: SET_BUDDY_RULES,
-  run: ({ session, input }) => onboardingRepository.setBuddy(session.userId, input),
+  run: async ({ session, input }) => {
+    await onboardingRepository.setBuddy(session.userId, input);
+    if (input.buddyId) {
+      after(async () => {
+        const row = await welcomeRepository.buddyEmail(session.userId, input.onboardingId);
+        if (row) await emailBuddy(row);
+      });
+    }
+  },
 });
 
 export const saveTemplateTaskAction = createAction({

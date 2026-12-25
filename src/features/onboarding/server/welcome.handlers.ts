@@ -20,6 +20,15 @@ export const joinerHandler = createHandler({
   },
 });
 
+/** The first-week plan, for the manager and HR (the joiner gets it with their welcome page). */
+export const planHandler = createHandler({
+  params: JoinerParamsSchema,
+  run: async ({ session, params }) => {
+    const plan = await welcomeRepository.plan(session.userId, params.id).catch(() => null);
+    return plan?.canEdit ? plan : null;
+  },
+});
+
 /** Sends the browser to a short-lived link for the file, or answers 404. */
 export async function documentHandler(
   _request: Request,

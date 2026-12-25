@@ -24,7 +24,7 @@ export const LINKS_FOR_OWNER: Record<OnboardingOwner, readonly OnboardingLink[]>
     OnboardingLink.Accessory,
     OnboardingLink.AccessCard,
   ],
-  [OnboardingOwner.Manager]: [OnboardingLink.Buddy],
+  [OnboardingOwner.Manager]: [OnboardingLink.Buddy, OnboardingLink.Plan],
   [OnboardingOwner.Joiner]: [
     OnboardingLink.Personal,
     OnboardingLink.Bank,
@@ -84,6 +84,7 @@ export const ONBOARDING_ENDPOINTS = {
   templates: '/api/v1/onboarding/templates',
   welcome: '/api/v1/onboarding/welcome',
   joiner: (id: string) => `/api/v1/onboarding/${id}/joiner`,
+  plan: (id: string) => `/api/v1/onboarding/${id}/plan`,
   /** Opens one of a joiner's documents: a short-lived link to the file. */
   document: (id: string) => `/api/v1/onboarding/documents/${id}`,
 } as const;
@@ -97,6 +98,7 @@ export const onboardingKeys = {
   templates: () => [...onboardingKeys.all, 'templates'] as const,
   welcome: () => [...onboardingKeys.all, 'welcome'] as const,
   joiner: (id: string) => [...onboardingKeys.all, 'joiner', id] as const,
+  plan: (id: string) => [...onboardingKeys.all, 'plan', id] as const,
 };
 
 /** Documents a joiner can send: PDFs and photos. */
@@ -158,3 +160,9 @@ export const KIT_RULES = [
   'note_too_long',
 ] as const;
 export const REVEAL_RULES = ['not_found', 'cannot_decrypt'] as const;
+
+export const PLAN_TITLE_MAX = 120;
+export const PLAN_DETAILS_MAX = 600;
+/** The first week: this many working days. Keep in step with onboarding_plan_dates. */
+export const PLAN_DAYS = 5;
+export const PLAN_RULES = ['not_found', 'plan_invalid'] as const;

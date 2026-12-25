@@ -13,6 +13,7 @@ import { BankDialog } from '../components/bank-dialog';
 import { DocumentsDialog } from '../components/documents-dialog';
 import { KitDialog } from '../components/kit-dialog';
 import { OwnerBadge } from '../components/owner-badge';
+import { PlanCard } from '../components/plan-card';
 import { PersonalDialog } from '../components/personal-dialog';
 import { DocumentKind, OnboardingLink, OnboardingOwner } from '../enums/onboarding.enums';
 import { useDayLabels } from '../hooks/use-day-labels';
@@ -290,6 +291,12 @@ function WelcomeBody({ data, today }: { data: Welcome; today: string }) {
               </div>
             ) : null}
           </section>
+          <PlanCard
+            title={t('planTitle')}
+            days={data.plan}
+            today={today}
+            empty={t('planEmpty', { name: data.manager?.name.split(' ')[0] ?? 'empty' })}
+          />
           <section className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5">
             <h2 className="font-medium">{t('dayOneTitle')}</h2>
             <p className="text-sm">{startLong}</p>

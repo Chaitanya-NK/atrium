@@ -1,5 +1,6 @@
 'use server';
 
+import { after } from 'next/server';
 import { createAction } from '@/server/actions/action';
 import type { ActionResult, CommonActionCode } from '@/shared/types/api.types';
 import {
@@ -7,6 +8,7 @@ import {
   DOCUMENT_RULES,
   KIT_RULES,
   PERSONAL_RULES,
+  PLAN_RULES,
   REVEAL_RULES,
   UPLOAD_RULES,
 } from '../constants/onboarding.constants';
@@ -18,9 +20,19 @@ import {
   RemoveDocumentSchema,
   RequestDocumentUploadSchema,
   RevealBankSchema,
+  planFormSchema,
   type BankFormInput,
 } from '../schemas/welcome.schema';
+import { emailManagerReady } from './onboarding-email';
 import { welcomeRepository } from './welcome.repository';
+
+/** After a joiner's change: once every to-do before day 1 is done, their manager hears, once. */
+function tellManagerIfReady(actorId: string, onboardingId: string): void {
+  after(async () => {
+    const ready = await welcomeRepository.claimReadyEmail(actorId, onboardingId);
+    if (ready) await emailManagerReady(ready);
+  });
+}
 
 // The browser shows translated messages; here only the rules matter.
 export const savePersonalAction = createAction({
@@ -36,7 +48,10 @@ export const savePersonalAction = createAction({
     emergencyPhoneInvalid: 'emergencyPhoneInvalid',
   }),
   rules: PERSONAL_RULES,
-  run: ({ session, input }) => welcomeRepository.savePersonal(session.userId, input),
+  run: async ({ session, input }) => {
+    await welcomeRepository.savePersonal(session.userId, input);
+    tellManagerIfReady(session.userId, input.onboardingId);
+  },
 });
 
 const saveBank = createAction({
@@ -49,7 +64,11 @@ const saveBank = createAction({
     bankNameTooLong: 'bankNameTooLong',
   }),
   rules: BANK_RULES,
-  run: ({ session, input }) => welcomeRepository.saveBank(session.userId, input),
+  run: async ({ session, input }) => {
+    const saved = await welcomeRepository.saveBank(session.userId, input);
+    if (saved) tellManagerIfReady(session.userId, input.onboardingId);
+    return saved;
+  },
 });
 
 type BankCode = (typeof BANK_RULES)[number] | CommonActionCode;
@@ -72,7 +91,10 @@ export const requestDocumentUploadAction = createAction({
 export const addDocumentsAction = createAction({
   input: AddDocumentsSchema,
   rules: DOCUMENT_RULES,
-  run: ({ session, input }) => welcomeRepository.addDocuments(session.userId, input),
+  run: async ({ session, input }) => {
+    await welcomeRepository.addDocuments(session.userId, input);
+    tellManagerIfReady(session.userId, input.onboardingId);
+  },
 });
 
 export const removeDocumentAction = createAction({
@@ -84,7 +106,10 @@ export const removeDocumentAction = createAction({
 export const saveKitAction = createAction({
   input: kitFormSchema({ laptopRequired: 'laptopRequired', noteTooLong: 'noteTooLong' }),
   rules: KIT_RULES,
-  run: ({ session, input }) => welcomeRepository.saveKit(session.userId, input),
+  run: async ({ session, input }) => {
+    await welcomeRepository.saveKit(session.userId, input);
+    tellManagerIfReady(session.userId, input.onboardingId);
+  },
 });
 
 const reveal = createAction({
@@ -103,3 +128,13 @@ export async function revealBankAction(input: {
     ? { ok: false, code: 'cannot_decrypt' }
     : { ok: true, data: { number: result.data } };
 }
+
+export const savePlanAction = createAction({
+  input: planFormSchema({
+    titleTooLong: 'titleTooLong',
+    detailsTooLong: 'detailsTooLong',
+    titleRequired: 'titleRequired',
+  }),
+  rules: PLAN_RULES,
+  run: ({ session, input }) => welcomeRepository.savePlan(session.userId, input),
+});

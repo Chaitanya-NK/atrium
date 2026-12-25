@@ -51,7 +51,8 @@ end;
 $$;
 
 -- Adds a task to a template (p_task_id null) or changes one. A task stays in its template.
--- Joiners always see their own tasks. Links: a buddy is the manager's, an asset kind IT's,
+-- Joiners always see their own tasks. Links: a buddy and the plan are the manager's, an asset
+-- kind IT's,
 -- details, documents and the kit the joiner's.
 create or replace function onboarding_template_save(
   p_actor_id      uuid,
@@ -83,7 +84,7 @@ begin
     raise exception 'due_out_of_range' using errcode = 'AT422';
   end if;
   if p_link is not null and not (
-       (p_link = 'buddy' and p_owner = 'manager')
+       (p_link in ('buddy', 'plan') and p_owner = 'manager')
        or (p_link in ('laptop', 'phone', 'accessory', 'access_card') and p_owner = 'it')
        or (p_link in ('personal', 'bank', 'documents', 'kit') and p_owner = 'joiner')) then
     raise exception 'link_wrong_owner' using errcode = 'AT422';

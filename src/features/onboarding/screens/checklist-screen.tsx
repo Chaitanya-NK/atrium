@@ -10,6 +10,9 @@ import { ROUTES } from '@/shared/constants/routes';
 import { AddTaskDialog } from '../components/add-task-dialog';
 import { BuddyDialog } from '../components/buddy-dialog';
 import { JoinerSentCard } from '../components/joiner-sent-card';
+import { PlanDialog } from '../components/plan-dialog';
+import { PlanCard } from '../components/plan-card';
+import { usePlan } from '../hooks/use-welcome';
 import { TaskRow } from '../components/task-row';
 import { OWNER_ORDER } from '../constants/onboarding.constants';
 import { OnboardingOwner } from '../enums/onboarding.enums';
@@ -55,6 +58,8 @@ function ChecklistBody({ data, today }: { data: Checklist; today: string }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [pickingBuddy, setPickingBuddy] = useState(false);
+  const [planning, setPlanning] = useState(false);
+  const plan = usePlan(data.id, true);
 
   const done = data.tasks.filter((x) => x.doneAt).length;
   const first = data.person.name.split(' ')[0] ?? data.person.name;
@@ -181,6 +186,17 @@ function ChecklistBody({ data, today }: { data: Checklist; today: string }) {
             </Button>
             <PersonLine label={t('hr')} person={data.hr} empty={t('noHr')} />
           </section>
+          <PlanCard
+            title={t('plan')}
+            days={plan.data?.days ?? []}
+            today={today}
+            empty={t('noPlan')}
+            action={
+              <Button size="sm" variant="outline" onClick={() => setPlanning(true)}>
+                {t('editPlan')}
+              </Button>
+            }
+          />
           <JoinerSentCard onboardingId={data.id} name={data.person.name} />
           <section className="border-border bg-surface flex flex-col gap-2 rounded-2xl border p-5">
             <h2 className="font-medium">{t('byOwner')}</h2>
@@ -211,6 +227,13 @@ function ChecklistBody({ data, today }: { data: Checklist; today: string }) {
         owners={OWNER_ORDER}
         open={adding}
         onOpenChange={setAdding}
+      />
+      <PlanDialog
+        onboardingId={data.id}
+        joinerName={data.person.name}
+        today={today}
+        open={planning}
+        onClose={() => setPlanning(false)}
       />
       {pickingBuddy ? (
         <BuddyDialog

@@ -1,5 +1,6 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
+import { z } from 'zod';
 import { callFn, execFn, jsonArg } from '@/server/db/call';
 import { bankCipher } from '@/server/crypto/bank-cipher';
 import { storage } from '@/server/storage/s3';
@@ -18,6 +19,7 @@ import {
   IdRowSchema,
   KitLaptopSchema,
   KitRowSchema,
+  PlanRowSchema,
   WelcomeRowSchema,
   WelcomeTaskRowSchema,
   type AddDocumentsInput,
@@ -26,12 +28,38 @@ import {
   type Joiner,
   type KitFormValues,
   type PersonalFormValues,
+  type Plan,
+  type PlanFormValues,
   type RemoveDocumentInput,
   type UploadTarget,
   type Welcome,
 } from '../schemas/welcome.schema';
 
 const today = () => todayIn(APP_TIME_ZONE);
+
+const DayRowSchema = z.union([
+  z.iso.date(),
+  z.date().transform((d) => d.toISOString().slice(0, 10)),
+]);
+const ReadyRowSchema = z.object({
+  manager_id: z.uuid(),
+  name: z.string(),
+  email: z.email(),
+  joiner: z.string(),
+  start_date: DayRowSchema,
+});
+const BuddyRowSchema = z.object({
+  name: z.string(),
+  email: z.email(),
+  joiner: z.string(),
+  title: z.string(),
+  location: z.string(),
+  manager: z.string().nullable(),
+  start_date: DayRowSchema,
+  tasks: z.array(z.object({ title: z.string(), due_date: z.iso.date() })),
+});
+export type ReadyEmailRow = z.infer<typeof ReadyRowSchema>;
+export type BuddyEmailRow = z.infer<typeof BuddyRowSchema>;
 
 export const welcomeRepository = {
   /** What the joiner (or HR) reads of what the joiner sent. Throws 403 for anyone else. */
@@ -49,10 +77,11 @@ export const welcomeRepository = {
   async welcome(actorId: string): Promise<Welcome | null> {
     const [row] = await callFn('onboarding_welcome', [actorId, today()], WelcomeRowSchema);
     if (!row) return null;
-    const [tasks, joiner, laptops] = await Promise.all([
+    const [tasks, joiner, laptops, plan] = await Promise.all([
       callFn('onboarding_welcome_tasks', [actorId, row.onboarding_id], WelcomeTaskRowSchema),
       this.joiner(actorId, row.onboarding_id),
       callFn('onboarding_kit_laptops', [actorId], KitLaptopSchema),
+      this.plan(actorId, row.onboarding_id),
     ]);
     return {
       onboardingId: row.onboarding_id,
@@ -72,7 +101,41 @@ export const welcomeRepository = {
       tasks,
       joiner,
       laptops,
+      plan: plan.days,
     };
+  },
+
+  /** The first five working days, planned or not. Throws 403 unless joiner, manager or HR. */
+  async plan(actorId: string, onboardingId: string): Promise<Plan> {
+    const rows = await callFn('onboarding_plan', [actorId, onboardingId], PlanRowSchema);
+    return {
+      days: rows.map((r) => ({ day: r.day, date: r.on_date, title: r.title, details: r.details })),
+      canEdit: rows[0]?.can_edit ?? false,
+    };
+  },
+
+  savePlan(actorId: string, input: PlanFormValues): Promise<void> {
+    return execFn('onboarding_save_plan', [
+      actorId,
+      input.onboardingId,
+      jsonArg(input.days.map((d) => ({ day: d.day, title: d.title, details: d.details }))),
+    ]);
+  },
+
+  /** Claims the "ready" email to the manager if the joiner has just done every early to-do. */
+  async claimReadyEmail(actorId: string, onboardingId: string) {
+    const [row] = await callFn(
+      'onboarding_claim_ready_email',
+      [actorId, onboardingId, today()],
+      ReadyRowSchema,
+    );
+    return row ?? null;
+  },
+
+  /** Who to tell about being picked as a buddy (null: no buddy, or not the viewer's to ask). */
+  async buddyEmail(actorId: string, onboardingId: string) {
+    const [row] = await callFn('onboarding_buddy_email', [actorId, onboardingId], BuddyRowSchema);
+    return row ?? null;
   },
 
   savePersonal(actorId: string, input: PersonalFormValues): Promise<void> {

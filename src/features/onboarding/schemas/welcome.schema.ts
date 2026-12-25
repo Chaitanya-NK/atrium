@@ -14,6 +14,9 @@ import {
   KIT_EXTRAS,
   KIT_NOTE_MAX,
   PHONE_PATTERN,
+  PLAN_DAYS,
+  PLAN_DETAILS_MAX,
+  PLAN_TITLE_MAX,
   TSHIRT_SIZES,
 } from '../constants/onboarding.constants';
 import { DocumentKind, OnboardingLink, OnboardingOwner } from '../enums/onboarding.enums';
@@ -110,6 +113,15 @@ export const WelcomeSchema = z.object({
   tasks: z.array(WelcomeTaskSchema),
   joiner: JoinerSchema,
   laptops: z.array(KitLaptopSchema),
+  /** The manager's plan for the first five working days. */
+  plan: z.array(
+    z.object({
+      day: z.number().int(),
+      date: z.iso.date(),
+      title: z.string().nullable(),
+      details: z.string().nullable(),
+    }),
+  ),
 });
 export type Welcome = z.infer<typeof WelcomeSchema>;
 
@@ -372,3 +384,50 @@ export const DocumentFileRowSchema = z.object({
 });
 export const CipherRowSchema = z.object({ account_cipher: z.string() });
 export const IdRowSchema = z.object({ id: z.uuid() });
+
+// ---- The first-week plan ----
+
+export const PlanDaySchema = z.object({
+  day: z.number().int(),
+  date: z.iso.date(),
+  /** null: nothing planned for this day yet. */
+  title: z.string().nullable(),
+  details: z.string().nullable(),
+});
+export type PlanDay = z.infer<typeof PlanDaySchema>;
+export const PlanSchema = z.object({ days: z.array(PlanDaySchema), canEdit: z.boolean() });
+export type Plan = z.infer<typeof PlanSchema>;
+
+export const PlanRowSchema = z.object({
+  day: z.number().int(),
+  on_date: DateRowSchema,
+  title: z.string().nullable(),
+  details: z.string().nullable(),
+  can_edit: z.boolean(),
+});
+
+export function planFormSchema(m: {
+  titleTooLong: string;
+  detailsTooLong: string;
+  titleRequired: string;
+}) {
+  return z.object({
+    onboardingId: z.uuid(),
+    days: z
+      .array(
+        z
+          .object({
+            day: z.number().int().min(1).max(PLAN_DAYS),
+            title: z.string().trim().max(PLAN_TITLE_MAX, m.titleTooLong),
+            details: z.string().trim().max(PLAN_DETAILS_MAX, m.detailsTooLong),
+          })
+          .refine((d) => d.title !== '' || d.details === '', {
+            path: ['title'],
+            message: m.titleRequired,
+          }),
+      )
+      .max(PLAN_DAYS),
+  });
+}
+export type PlanFormInput = z.input<ReturnType<typeof planFormSchema>>;
+export type PlanFormValues = z.output<ReturnType<typeof planFormSchema>>;

@@ -8,6 +8,7 @@ import type {
   BankFormInput,
   KitFormInput,
   PersonalFormInput,
+  PlanFormInput,
   RemoveDocumentInput,
 } from '../schemas/welcome.schema';
 import { useRefreshOnboarding } from './use-onboarding';
@@ -62,5 +63,22 @@ export function useSaveKit() {
 export function useRevealBank() {
   return useMutation({
     mutationFn: (onboardingId: string) => welcomeApi.revealBank({ onboardingId }),
+  });
+}
+
+/** The first-week plan, for the manager or HR; fetched while its editor is open. */
+export function usePlan(id: string, enabled: boolean) {
+  return useQuery({
+    queryKey: onboardingKeys.plan(id),
+    queryFn: () => welcomeApi.plan(id),
+    enabled,
+  });
+}
+
+export function useSavePlan() {
+  const onSuccess = useRefreshOnboarding();
+  return useMutation({
+    mutationFn: (input: PlanFormInput) => welcomeApi.savePlan(input),
+    onSuccess,
   });
 }

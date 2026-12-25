@@ -3172,7 +3172,8 @@
       "personal": "personal details",
       "bank": "bank details",
       "documents": "documents",
-      "kit": "welcome kit"
+      "kit": "welcome kit",
+      "plan": "first-week plan"
     },
     "phase": {
       "before": "Before day 1",
@@ -3265,7 +3266,9 @@
       "joinerProgress": "{name}'s own to-dos: {done} of {total} done",
       "doneBy": "done by {name}",
       "addTask": "Add a task just for {name}",
-      "kit": "Kit: {laptop}{count, plural, =0 {} other {, {extras}}}"
+      "kit": "Kit: {laptop}{count, plural, =0 {} other {, {extras}}}",
+      "plan": "First-week plan",
+      "writePlan": "Write plan"
     },
     "checklist": {
       "back": "Onboarding",
@@ -3299,7 +3302,10 @@
         "manager": "Manager",
         "joiner": "Joiner",
         "buddy": "Buddy"
-      }
+      },
+      "plan": "First-week plan",
+      "noPlan": "Not written yet.",
+      "editPlan": "Edit"
     },
     "addTask": {
       "title": "A task just for {name}",
@@ -3377,7 +3383,7 @@
       "emptyBody": "People in this department get the company tasks only.",
       "joinerSees": "Joiner sees it",
       "teamOnly": "Team only",
-      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} personal {ticks itself when they send their details} bank {ticks itself when they send their bank details} documents {ticks itself when their ID proof and contract are in} kit {ticks itself when they pick their kit} other {ticks itself when IT hands over the {label}}}"
+      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} plan {ticks itself when the plan is saved} personal {ticks itself when they send their details} bank {ticks itself when they send their bank details} documents {ticks itself when their ID proof and contract are in} kit {ticks itself when they pick their kit} other {ticks itself when IT hands over the {label}}}"
     },
     "templateTask": {
       "newTitle": "New task for {template}",
@@ -3391,7 +3397,7 @@
       "dueHint": "Days from the start date: −7 is a week before, 0 is day 1.",
       "link": "Ticks itself",
       "noLink": "No, someone ticks it",
-      "linkOption": "{what, select, buddy {When a buddy is picked} personal {When they send their personal details} bank {When they send their bank details} documents {When their ID proof and contract are in} kit {When they pick their welcome kit} other {When IT hands over a {label}}}",
+      "linkOption": "{what, select, buddy {When a buddy is picked} plan {When the first-week plan is saved} personal {When they send their personal details} bank {When they send their bank details} documents {When their ID proof and contract are in} kit {When they pick their welcome kit} other {When IT hands over a {label}}}",
       "joinerSees": "The joiner sees it on their welcome page",
       "joinerAlwaysSees": "Joiners always see their own tasks.",
       "remove": "Remove",
@@ -3410,7 +3416,7 @@
         "hint_too_long": "Keep the details under {max} characters.",
         "owner_not_allowed": "Pick who does it.",
         "due_out_of_range": "Pick a day within {max} days of the start date.",
-        "link_wrong_owner": "That doesn't fit who does it: assets are IT's, a buddy the manager's, and details, documents and the kit the joiner's.",
+        "link_wrong_owner": "That doesn't fit who does it: assets are IT's, a buddy and the plan the manager's, and details, documents and the kit the joiner's.",
         "not_found": "This task is gone. Reload the page.",
         "forbidden": "Only HR can change templates.",
         "unauthenticated": "Your session ended. Sign in again.",
@@ -3461,7 +3467,9 @@
       "errorTitle": "Your welcome page isn't here",
       "errorBody": "It's for people joining, until the end of their first month.",
       "beforeTitleStarted": "Before day 1",
-      "openApp": "Open Atrium"
+      "openApp": "Open Atrium",
+      "planTitle": "Your first week",
+      "planEmpty": "{name, select, other {{name} is planning your first week; it shows here once it’s ready.} empty {Your first week shows here once it’s planned.}}"
     },
     "personal": {
       "title": "Personal details",
@@ -3615,6 +3623,29 @@
         "unauthenticated": "Your session ended. Sign in again.",
         "forbidden": "You can't change this.",
         "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "plan": {
+      "title": "{name}'s first week",
+      "subtitle": "A line for each of the first five working days, with notes if they help. {name} sees it on their welcome page.",
+      "loadFailed": "Couldn't load the plan. Close this and try again.",
+      "day": "Day {day}",
+      "titleLabel": "Day {day}: what's happening",
+      "detailsLabel": "Day {day}: notes",
+      "firstPlaceholder": "Welcome, laptop set-up and team lunch",
+      "titlePlaceholder": "What's happening",
+      "detailsPlaceholder": "Optional: times, who they'll meet, what to bring",
+      "titleNeeded": "Give every day with notes a line on what's happening.",
+      "cancel": "Cancel",
+      "save": "Save plan",
+      "saved": "Plan saved",
+      "errors": {
+        "plan_invalid": "Give every day with notes a line on what's happening.",
+        "not_found": "This checklist is gone. Reload the page.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "Only their manager or HR can change the plan.",
+        "invalid_input": "Check the days and try again.",
         "server_error": "Something went wrong. Try again."
       }
     }

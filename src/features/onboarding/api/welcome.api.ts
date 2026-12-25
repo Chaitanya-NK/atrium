@@ -1,6 +1,6 @@
 import { httpClient } from '@/shared/lib/http-client';
 import { ONBOARDING_ENDPOINTS } from '../constants/onboarding.constants';
-import { JoinerSchema, WelcomeSchema } from '../schemas/welcome.schema';
+import { JoinerSchema, PlanSchema, WelcomeSchema } from '../schemas/welcome.schema';
 import {
   addDocumentsAction,
   removeDocumentAction,
@@ -8,6 +8,7 @@ import {
   revealBankAction,
   saveBankAction,
   saveKitAction,
+  savePlanAction,
   savePersonalAction,
 } from '../server/welcome.actions';
 
@@ -21,4 +22,6 @@ export const welcomeApi = {
   removeDocument: removeDocumentAction,
   saveKit: saveKitAction,
   revealBank: revealBankAction,
+  plan: (id: string) => httpClient.get(ONBOARDING_ENDPOINTS.plan(id), {}, PlanSchema),
+  savePlan: savePlanAction,
 };

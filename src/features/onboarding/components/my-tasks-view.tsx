@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { Badge, Button, EmptyState, Skeleton, toast } from '@kineticui/ui';
-import { CheckCircleIcon, PlusIcon, TrashIcon } from '@kineticui/icons';
+import { CalendarDaysIcon, CheckCircleIcon, PlusIcon, TrashIcon } from '@kineticui/icons';
 import { PersonAvatar } from '@/features/people';
 import { ASSET_LINKS, KIT_EXTRAS, MANAGER_TASK_OWNERS } from '../constants/onboarding.constants';
 import { OnboardingLink, OnboardingOwner } from '../enums/onboarding.enums';
@@ -14,6 +14,7 @@ import { groupByJoiner, isLate, type MyJoiner } from '../utils/onboarding.utils'
 import { AddTaskDialog } from './add-task-dialog';
 import { AssignAssetDialog, type AssetLink } from './assign-asset-dialog';
 import { BuddyDialog } from './buddy-dialog';
+import { PlanDialog } from './plan-dialog';
 import { StatBox } from './stat-box';
 import { TaskRow } from './task-row';
 
@@ -38,6 +39,7 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
   const [assigning, setAssigning] = useState<AssignTarget | null>(null);
   const [buddyFor, setBuddyFor] = useState<MyJoiner | null>(null);
   const [addingFor, setAddingFor] = useState<MyJoiner | null>(null);
+  const [planFor, setPlanFor] = useState<MyJoiner | null>(null);
 
   if (mine.isPending) return <Skeleton className="h-96 rounded-2xl" />;
   if (mine.isError) {
@@ -107,6 +109,13 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
               ? tk(`extraNames.${task.kitItem as (typeof KIT_EXTRAS)[number]}`).toLowerCase()
               : tl(task.link),
           })}
+        </Button>
+      );
+    }
+    if (!task.doneAt && task.link === OnboardingLink.Plan) {
+      return (
+        <Button size="sm" variant="outline" onClick={() => setPlanFor(joiner)}>
+          {t('writePlan')}
         </Button>
       );
     }
@@ -226,14 +235,14 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
               ))}
             </ul>
             {isManager ? (
-              <Button
-                variant="outline"
-                size="sm"
-                className="w-fit"
-                onClick={() => setAddingFor(joiner)}
-              >
-                <PlusIcon size={15} aria-hidden /> {t('addTask', { name: first })}
-              </Button>
+              <div className="flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setPlanFor(joiner)}>
+                  <CalendarDaysIcon size={15} aria-hidden /> {t('plan')}
+                </Button>
+                <Button variant="outline" size="sm" onClick={() => setAddingFor(joiner)}>
+                  <PlusIcon size={15} aria-hidden /> {t('addTask', { name: first })}
+                </Button>
+              </div>
             ) : null}
           </article>
         );
@@ -248,6 +257,16 @@ export function MyTasksView({ today, isIt }: { today: string; isIt: boolean }) {
           current={null}
           open
           onOpenChange={(next) => (next ? null : setBuddyFor(null))}
+        />
+      ) : null}
+      {planFor ? (
+        <PlanDialog
+          key={planFor.onboardingId}
+          onboardingId={planFor.onboardingId}
+          joinerName={planFor.person.name}
+          today={today}
+          open
+          onClose={() => setPlanFor(null)}
         />
       ) : null}
       {addingFor ? (

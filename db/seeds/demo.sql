@@ -1015,6 +1015,21 @@ begin
 end;
 $$;
 
+-- Neha's first-week plan for Riya, and Siddharth's for Arnav.
+insert into onboarding_plan_days (onboarding_id, day, title, details, updated_by)
+select o.id, x.day, x.title, x.details, e.manager_id
+from (values
+  ('LUM032', 1, 'Welcome, laptop and team lunch', 'Deepika meets you at reception at 10:00. Laptop set-up with IT, then lunch with the Platform team.'),
+  ('LUM032', 2, 'How Atrium is built', 'Karthik walks you through the repo, the database and how we ship.'),
+  ('LUM032', 3, 'Your first small change', 'Pair with Karthik on a small fix in the Nova app.'),
+  ('LUM032', 4, 'Meet the product side', 'Coffee with Nikhil (Product) and Divya (Design).'),
+  ('LUM032', 5, 'Week one check-in', '30 minutes with Neha: how the week went, and what''s next.'),
+  ('LUM033', 1, 'Welcome and CRM set-up', null),
+  ('LUM033', 2, 'Shadow two customer calls', 'With Nandini; listen first, questions after.')
+) as x(code, day, title, details)
+join employees e on e.emp_code = x.code
+join onboardings o on o.employee_id = e.id;
+
 -- Neha booked a team lunch for Riya's first day.
 insert into onboarding_tasks (onboarding_id, title, hint, owner, due_date, joiner_sees, added_by, one_off)
 select o.id, 'Team lunch on day one', 'A table for six near the office', 'manager', o.start_date, true,

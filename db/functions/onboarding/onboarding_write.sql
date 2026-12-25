@@ -1,12 +1,14 @@
 -- Changing checklists: ticking tasks, one-off tasks, the buddy.
 
 -- Ticks a task, or unticks it. HR can tick anything; everyone else only their own tasks.
+-- Returns the checklist, so the app can check whether the joiner is ready.
 create or replace function onboarding_set_done(p_actor_id uuid, p_task_id uuid, p_done boolean)
-returns void
+returns table (onboarding_id uuid)
 language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
+#variable_conflict use_column
 declare
   v_me   uuid := app_actor_employee(p_actor_id);
   v_task onboarding_tasks;
@@ -34,6 +36,7 @@ begin
   elsif not p_done and v_task.done_at is not null then
     update onboarding_tasks t set done_at = null, done_by = null where t.id = p_task_id;
   end if;
+  return query select v_task.onboarding_id;
 end;
 $$;
 
