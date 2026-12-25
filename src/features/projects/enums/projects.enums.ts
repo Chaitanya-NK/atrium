@@ -34,3 +34,10 @@ export enum ProjectsFilter {
   OnHold = 'on_hold',
   Completed = 'completed',
 }
+
+/** Whose weeks the allocation grid shows. The value is what the API and ?view= take. */
+export enum AllocationView {
+  Direct = 'direct',
+  Under = 'under',
+  Company = 'company',
+}

@@ -55,7 +55,6 @@ export const FIELD_COLUMNS = {
   websiteUrl: 'website_url',
   aboutMd: 'about_md',
   responsibilitiesMd: 'responsibilities_md',
-  projectsMd: 'projects_md',
   askMeAbout: 'ask_me_about',
 } as const;
 
@@ -76,8 +75,7 @@ export function toColumns(data: Record<string, unknown>): Record<string, unknown
   );
 }
 
-export type MarkdownSectionKey =
-  ProfileSection.About | ProfileSection.Responsibilities | ProfileSection.Projects;
+export type MarkdownSectionKey = ProfileSection.About | ProfileSection.Responsibilities;
 
 /** Builds the action input for a Markdown card. Each section has its own field name. */
 export function markdownSectionInput(section: MarkdownSectionKey, value: string): SectionInput {
@@ -86,8 +84,6 @@ export function markdownSectionInput(section: MarkdownSectionKey, value: string)
       return { section, data: { aboutMd: value } };
     case ProfileSection.Responsibilities:
       return { section, data: { responsibilitiesMd: value } };
-    case ProfileSection.Projects:
-      return { section, data: { projectsMd: value } };
   }
 }
 

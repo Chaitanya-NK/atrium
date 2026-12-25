@@ -53,9 +53,9 @@ describe('isProfileColumn', () => {
 
 describe('markdownSectionInput', () => {
   it('puts the text in the field that belongs to the section', () => {
-    expect(markdownSectionInput(ProfileSection.Projects, 'Payments v2')).toEqual({
-      section: 'projects',
-      data: { projectsMd: 'Payments v2' },
+    expect(markdownSectionInput(ProfileSection.Responsibilities, 'Hiring')).toEqual({
+      section: 'responsibilities',
+      data: { responsibilitiesMd: 'Hiring' },
     });
   });
 });

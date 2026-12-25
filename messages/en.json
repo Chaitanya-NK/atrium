@@ -142,7 +142,9 @@
     "profile": "My profile",
     "myTeam": "My team",
     "teamAttendance": "Team attendance",
-    "projects": "Projects"
+    "projects": "Projects",
+    "myProjects": "My projects",
+    "allocation": "Allocation"
   },
   "auth": {
     "signOut": "Sign out"
@@ -220,19 +222,19 @@
       },
       "sections": {
         "responsibilities": "Responsibilities",
-        "projects": "Projects, past and present",
+        "projects": "Projects",
         "about": "About",
         "skills": "Skills"
       },
       "empty": {
         "responsibilities": "No responsibilities listed yet.",
-        "projects": "No projects listed yet.",
+        "projects": "Not on any project yet.",
         "about": "Nothing here yet.",
         "skills": "No skills added yet."
       },
       "emptyMine": {
         "responsibilities": "What are you responsible for? Colleagues use this to find the right person.",
-        "projects": "What are you working on now, and what have you worked on before?",
+        "projects": "You're not on any project yet. Project leads add people from the project page.",
         "about": "A little about you: where you're from, what you're into, what people can ask you about.",
         "skills": "Add your skills so people know who to ask.",
         "askMeAbout": "Add a few topics people can ask you about."
@@ -1778,6 +1780,76 @@
         "forbidden": "Only the lead or HR can change milestones",
         "server_error": "Something went wrong. Try again."
       }
+    },
+    "week": {
+      "title": "Your week",
+      "titleOf": "{name}'s week",
+      "label": "{total}% of a full week across projects",
+      "over": "Over a full week.",
+      "overMine": "Talk to your manager or the project leads if that’s not right.",
+      "room": "Room for more.",
+      "none": "Not on any planning or active project.",
+      "onHoldNote": "On hold projects don't count."
+    },
+    "mine": {
+      "title": "My projects",
+      "subtitle": "What you're on now and what you've worked on. Your manager and HR see this too.",
+      "now": "Now",
+      "before": "Before",
+      "emptyNow": "You're not on any project right now.",
+      "emptyNowHint": "Project leads add people from the project page.",
+      "emptyBefore": "Nothing here yet.",
+      "role": "My role",
+      "allocation": "Allocation",
+      "since": "Since",
+      "next": "Next milestone: {name} · {date}",
+      "noNext": "No upcoming milestone",
+      "ends": "Ends {date}",
+      "noEnd": "No end date",
+      "leadBy": "lead {name}",
+      "subInternal": "Internal · {lead}",
+      "subClient": "{client} · {lead}",
+      "noLead": "no lead",
+      "beforeRole": "{role} · {allocation}%",
+      "left": "Left",
+      "errorTitle": "Couldn't load your projects",
+      "errorDescription": "Refresh the page to try again.",
+      "timesheetsNote": "Hours per project arrive with timesheets, the next step."
+    },
+    "profile": {
+      "now": "Now",
+      "before": "Before",
+      "more": "{count, plural, one {and # more} other {and # more}}",
+      "line": "{role} · {allocation}%",
+      "openAll": "All my projects",
+      "error": "Couldn't load projects."
+    },
+    "allocation": {
+      "title": "Allocation",
+      "subtitle": "Who's on what, across planning, active and on hold projects.",
+      "viewLabel": "Whose weeks",
+      "views": {
+        "direct": "Direct reports",
+        "under": "Everyone under me",
+        "company": "Everyone"
+      },
+      "department": "Department",
+      "allDepartments": "All departments",
+      "over": "Over 100%",
+      "room": "Room for more (under 50%)",
+      "none": "On no project",
+      "nobody": "Nobody",
+      "columns": {
+        "person": "Person",
+        "total": "This week"
+      },
+      "onHoldColumn": "{name} · on hold, not counted",
+      "notOn": "Not on {name}",
+      "footnote": "Managers see the people under them; HR sees everyone. Over 100% is allowed, so it shows here instead of being refused. On hold projects show in grey and don't count.",
+      "emptyTitle": "Nobody to show",
+      "emptyDescription": "There's nobody under you here yet.",
+      "errorTitle": "Couldn't load allocation",
+      "errorDescription": "Refresh the page to try again."
     }
   }
 }

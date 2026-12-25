@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { projectsApi } from '../api/projects.api';
 import { projectKeys } from '../constants/projects.constants';
+import type { AllocationView } from '../enums/projects.enums';
 import type {
   DeleteMilestoneInput,
   MemberFormInput,
@@ -17,6 +18,24 @@ export function useProjects() {
 
 export function useProject(id: string) {
   return useQuery({ queryKey: projectKeys.project(id), queryFn: () => projectsApi.get(id) });
+}
+
+export function useMyProjects() {
+  return useQuery({ queryKey: projectKeys.mine(), queryFn: projectsApi.mine });
+}
+
+export function usePersonProjects(employeeId: string) {
+  return useQuery({
+    queryKey: projectKeys.person(employeeId),
+    queryFn: () => projectsApi.person(employeeId),
+  });
+}
+
+export function useAllocation(view: AllocationView) {
+  return useQuery({
+    queryKey: projectKeys.allocation(view),
+    queryFn: () => projectsApi.allocation(view),
+  });
 }
 
 /** Only fetched while a form that picks people is open. */

@@ -30,6 +30,8 @@ export const ROUTES = {
   teams: '/teams',
   team: (id: string) => `/teams/${id}`,
   projects: '/projects',
+  myProjects: '/projects/mine',
+  allocation: '/projects/allocation',
   project: (id: string) => `/projects/${id}`,
   moment: (id: string) => `/moments/${id}`,
   /** Opens the Moments composer in kudos mode for this person. Keep in step with MOMENT_PARAMS. */

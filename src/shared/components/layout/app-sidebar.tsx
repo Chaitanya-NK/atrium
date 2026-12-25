@@ -23,6 +23,8 @@ import {
   LayersIcon,
   UserCheckIcon,
   KanbanIcon,
+  FolderIcon,
+  GaugeIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -34,6 +36,8 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   orgChart: TreeIcon,
   teams: LayersIcon,
   projects: KanbanIcon,
+  myProjects: FolderIcon,
+  allocation: GaugeIcon,
   moments: SparkleIcon,
   attendance: ClockIcon,
   leaves: CalendarIcon,

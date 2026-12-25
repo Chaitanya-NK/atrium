@@ -10,7 +10,12 @@ import {
   PROJECT_DESCRIPTION_MAX,
   PROJECT_NAME_MAX,
 } from '../constants/projects.constants';
-import { MilestoneStatus, ProjectHealth, ProjectStatus } from '../enums/projects.enums';
+import {
+  AllocationView,
+  MilestoneStatus,
+  ProjectHealth,
+  ProjectStatus,
+} from '../enums/projects.enums';
 
 const PersonCardSchema = z.object({
   id: z.uuid(),
@@ -370,3 +375,127 @@ export const CandidateRowSchema = z
 export const SavedProjectRowSchema = z.object({ project_id: z.uuid() });
 export const SavedMemberRowSchema = z.object({ total_allocation: z.number().int() });
 export const SavedMilestoneRowSchema = z.object({ milestone_id: z.uuid() });
+
+// ---- One person's projects, and the allocation grid ----
+
+export const PersonProjectSchema = z.object({
+  projectId: z.uuid(),
+  code: z.string(),
+  name: z.string(),
+  client: z.string().nullable(),
+  status: z.enum(ProjectStatus),
+  health: z.enum(ProjectHealth),
+  leadName: z.string().nullable(),
+  role: z.string(),
+  allocation: z.number().int(),
+  joinedOn: z.iso.date(),
+  /** null: still on it. */
+  leftOn: z.iso.date().nullable(),
+  endDate: z.iso.date().nullable(),
+  nextMilestone: z.object({ name: z.string(), dueDate: z.iso.date() }).nullable(),
+  /** Still on it, and it isn't completed. */
+  isCurrent: z.boolean(),
+  /** Takes part of their week: current, and planning or active. */
+  counted: z.boolean(),
+});
+export type PersonProject = z.infer<typeof PersonProjectSchema>;
+export const PersonProjectsSchema = z.object({ projects: z.array(PersonProjectSchema) });
+
+export const PersonParamsSchema = z.object({ id: z.uuid() });
+
+export const AllocationQuerySchema = z.object({ view: z.enum(AllocationView) });
+
+const AllocationCellSchema = z.object({
+  projectId: z.uuid(),
+  code: z.string(),
+  name: z.string(),
+  status: z.enum(ProjectStatus),
+  allocation: z.number().int(),
+});
+export type AllocationCell = z.infer<typeof AllocationCellSchema>;
+
+export const AllocationRowSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  title: z.string(),
+  photoVersion: z.number().nullable(),
+  department: z.string(),
+  /** Planning and active projects only. */
+  totalAllocation: z.number().int(),
+  /** Their open projects: planning, active and on hold. */
+  projects: z.array(AllocationCellSchema),
+});
+export type AllocationRow = z.infer<typeof AllocationRowSchema>;
+export const AllocationSchema = z.object({ people: z.array(AllocationRowSchema) });
+
+export const PersonProjectRowSchema = z
+  .object({
+    project_id: z.uuid(),
+    code: z.string(),
+    name: z.string(),
+    client: z.string().nullable(),
+    status: z.enum(ProjectStatus),
+    health: z.enum(ProjectHealth),
+    lead_name: z.string().nullable(),
+    role: z.string(),
+    allocation: z.number().int(),
+    joined_on: z.iso.date(),
+    left_on: z.iso.date().nullable(),
+    end_date: z.iso.date().nullable(),
+    next_milestone: z.object({ name: z.string(), due_date: z.iso.date() }).nullable(),
+    is_current: z.boolean(),
+    counted: z.boolean(),
+  })
+  .transform((r): PersonProject => ({
+    projectId: r.project_id,
+    code: r.code,
+    name: r.name,
+    client: r.client,
+    status: r.status,
+    health: r.health,
+    leadName: r.lead_name,
+    role: r.role,
+    allocation: r.allocation,
+    joinedOn: r.joined_on,
+    leftOn: r.left_on,
+    endDate: r.end_date,
+    nextMilestone: r.next_milestone
+      ? { name: r.next_milestone.name, dueDate: r.next_milestone.due_date }
+      : null,
+    isCurrent: r.is_current,
+    counted: r.counted,
+  }));
+
+export const AllocationRowRowSchema = z
+  .object({
+    employee_id: z.uuid(),
+    name: z.string(),
+    title: z.string(),
+    photo_version: z.number().nullable(),
+    department: z.string(),
+    total_allocation: z.number().int(),
+    projects: z.array(
+      z.object({
+        project_id: z.uuid(),
+        code: z.string(),
+        name: z.string(),
+        status: z.enum(ProjectStatus),
+        allocation: z.number().int(),
+      }),
+    ),
+  })
+  .transform((r): AllocationRow => ({
+    id: r.employee_id,
+    name: r.name,
+    title: r.title,
+    photoVersion: r.photo_version,
+    department: r.department,
+    totalAllocation: r.total_allocation,
+    projects: r.projects.map((p) => ({
+      projectId: p.project_id,
+      code: p.code,
+      name: p.name,
+      status: p.status,
+      allocation: p.allocation,
+    })),
+  }));

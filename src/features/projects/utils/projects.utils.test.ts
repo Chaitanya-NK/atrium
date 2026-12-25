@@ -5,7 +5,12 @@ import {
   ProjectsFilter,
   ProjectStatus,
 } from '../enums/projects.enums';
-import type { Milestone, ProjectSummary } from '../schemas/projects.schema';
+import type {
+  AllocationRow,
+  Milestone,
+  PersonProject,
+  ProjectSummary,
+} from '../schemas/projects.schema';
 import {
   daysBetween,
   filterCounts,
@@ -13,7 +18,12 @@ import {
   matchesFilter,
   milestonePercent,
   nextMilestone,
+  allocationColumns,
+  allocationStats,
   fitDayWidth,
+  splitProjects,
+  weekOf,
+  weekTone,
   timelineBars,
   timelineColor,
   timelineDays,
@@ -156,5 +166,82 @@ describe('timeline', () => {
     expect(fitDayWidth(900, days)).toBe(2.5);
     expect(fitDayWidth(300, days)).toBe(2);
     expect(fitDayWidth(2000, 10)).toBe(28);
+  });
+});
+
+const membership = (code: string, extra: Partial<PersonProject> = {}): PersonProject => ({
+  projectId: `00000000-0000-4000-8000-0000000000${code.length}${code.charCodeAt(0) % 10}`,
+  code,
+  name: code,
+  client: null,
+  status: ProjectStatus.Active,
+  health: ProjectHealth.OnTrack,
+  leadName: null,
+  role: 'Frontend',
+  allocation: 50,
+  joinedOn: '2026-10-01',
+  leftOn: null,
+  endDate: null,
+  nextMilestone: null,
+  isCurrent: true,
+  counted: true,
+  ...extra,
+});
+
+describe("someone's projects", () => {
+  it('splits now from before and adds up only what counts', () => {
+    const list = [
+      membership('NVA', { allocation: 50 }),
+      membership('ATR', { allocation: 70 }),
+      membership('MRD', { status: ProjectStatus.OnHold, counted: false, allocation: 20 }),
+      membership('PAY', { isCurrent: false, counted: false, leftOn: '2026-10-01' }),
+    ];
+    const { now, before } = splitProjects(list);
+    expect(now.map((p) => p.code)).toEqual(['NVA', 'ATR', 'MRD']);
+    expect(before.map((p) => p.code)).toEqual(['PAY']);
+    const week = weekOf(now);
+    expect(week.total).toBe(120);
+    expect(week.parts.map((p) => p.code)).toEqual(['ATR', 'NVA']);
+  });
+
+  it('names how full a week is', () => {
+    expect([130, 100, 60, 30, 0].map(weekTone)).toEqual(['over', 'ok', 'ok', 'room', 'none']);
+  });
+});
+
+describe('allocation grid', () => {
+  const row = (name: string, total: number, codes: [string, ProjectStatus][]): AllocationRow => ({
+    id: `00000000-0000-4000-8000-${String(total).padStart(12, '0')}`,
+    name,
+    title: 'Engineer',
+    photoVersion: null,
+    department: 'Engineering',
+    totalAllocation: total,
+    projects: codes.map(([code, status]) => ({
+      projectId: `00000000-0000-4000-9000-00000000${code}`.slice(0, 36),
+      code,
+      name: code,
+      status,
+      allocation: 50,
+    })),
+  });
+
+  it('lists each open project once, on hold last, and counts the extremes', () => {
+    const rows = [
+      row('Rahul', 120, [
+        ['NVA', ProjectStatus.Active],
+        ['ATR', ProjectStatus.Active],
+      ]),
+      row('Lakshmi', 0, [['MRD', ProjectStatus.OnHold]]),
+      row('Ishita', 30, [
+        ['HLX', ProjectStatus.Planning],
+        ['ATR', ProjectStatus.Active],
+      ]),
+    ];
+    expect(allocationColumns(rows).map((c) => c.code)).toEqual(['ATR', 'HLX', 'NVA', 'MRD']);
+    const stats = allocationStats(rows);
+    expect(stats.over.map((r) => r.name)).toEqual(['Rahul']);
+    expect(stats.room.map((r) => r.name)).toEqual(['Ishita']);
+    expect(stats.none.map((r) => r.name)).toEqual(['Lakshmi']);
   });
 });

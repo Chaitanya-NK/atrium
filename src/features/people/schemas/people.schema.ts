@@ -145,7 +145,6 @@ export const AboutSchema = z.object({ aboutMd: text(PROFILE_LIMITS.aboutMd) });
 export const ResponsibilitiesSchema = z.object({
   responsibilitiesMd: text(PROFILE_LIMITS.responsibilitiesMd),
 });
-export const ProjectsSchema = z.object({ projectsMd: text(PROFILE_LIMITS.projectsMd) });
 
 export type IntroInput = z.infer<typeof IntroSchema>;
 export type ContactInput = z.infer<typeof ContactSchema>;
@@ -158,7 +157,6 @@ export const SectionInputSchema = z.discriminatedUnion('section', [
   z.object({ section: z.literal(ProfileSection.Links), data: LinksSchema }),
   z.object({ section: z.literal(ProfileSection.About), data: AboutSchema }),
   z.object({ section: z.literal(ProfileSection.Responsibilities), data: ResponsibilitiesSchema }),
-  z.object({ section: z.literal(ProfileSection.Projects), data: ProjectsSchema }),
 ]);
 export type SectionInput = z.infer<typeof SectionInputSchema>;
 
@@ -234,7 +232,6 @@ export const ProfileDetailsSchema = z.object({
   }),
   aboutMd: z.string().nullable(),
   responsibilitiesMd: z.string().nullable(),
-  projectsMd: z.string().nullable(),
   skills: z.array(SkillSchema),
   updatedAt: z.iso.datetime().nullable(),
   askMeAbout: z.array(z.string()),
@@ -339,7 +336,6 @@ export const ProfileDetailsRowSchema = z
     website_url: z.string().nullable(),
     about_md: z.string().nullable(),
     responsibilities_md: z.string().nullable(),
-    projects_md: z.string().nullable(),
     skills: z.array(SkillSchema),
     updated_at: z.iso.datetime().nullable(),
     ask_me_about: z.array(z.string()),
@@ -362,7 +358,6 @@ export const ProfileDetailsRowSchema = z
     links: { linkedin: r.linkedin_url, github: r.github_url, x: r.x_url, website: r.website_url },
     aboutMd: r.about_md,
     responsibilitiesMd: r.responsibilities_md,
-    projectsMd: r.projects_md,
     skills: r.skills,
     updatedAt: r.updated_at,
     askMeAbout: r.ask_me_about,

@@ -275,7 +275,7 @@ join moments m   on m.body like 'Shipped%';
 insert into employee_profiles (
   employee_id, preferred_name, pronouns, bio, phone, share_phone,
   chat_app, chat_handle, meeting_url, home_city, desk,
-  linkedin_url, github_url, about_md, responsibilities_md, projects_md, ask_me_about)
+  linkedin_url, github_url, about_md, responsibilities_md, ask_me_about)
 select id, 'Arjun', 'he/him',
   'Building the platform team that ships Lumen every week.',
   '+91 98765 43210', true,
@@ -285,7 +285,7 @@ select id, 'Arjun', 'he/him',
   E'Grew up in **Vizag**, came to Hyderabad for engineering and never left.\n\n'
   || E'Outside work:\n- ☕ Filter coffee, non-negotiable\n- 🏸 Badminton on weekday evenings\n- 🚴 Long rides on quiet weekends',
   E'**I am responsible for:**\n\n- Engineering hiring and growth\n- Platform reliability: on-call, incident reviews\n- Release quality across web and mobile',
-  E'**Now**\n- Onboarding revamp\n- Payments v2\n\n**Before**\n- Search re-architecture (2025)\n- Mobile app launch (2024)', array['Postgres performance', 'Design systems', 'Badminton']
+  array['Postgres performance', 'Design systems', 'Badminton']
 from employees where emp_code = 'LUM002';
 
 -- 17. A small shared skills catalogue, and who knows what.
@@ -408,10 +408,16 @@ from (values
   ('MRD', 'LUM004', 'Project lead', 20, -120), ('MRD', 'LUM028', 'Account lead', 30, -120),
   ('MRD', 'LUM025', 'Systems', 40, -120),
   ('PAY', 'LUM007', 'Project lead', 50, -300), ('PAY', 'LUM027', 'Payroll', 60, -300),
-  ('PAY', 'LUM026', 'Accounts', 40, -300)
+  ('PAY', 'LUM026', 'Accounts', 40, -300),    ('PAY', 'LUM014', 'Frontend', 30, -300)
 ) as m(code, emp, role, allocation, joined)
 join projects p on p.code = m.code
 join employees e on e.emp_code = m.emp;
+
+-- Rahul helped on Meridian before it stopped, so My projects has something under "Before".
+insert into project_members (project_id, employee_id, role, allocation, joined_on, left_on)
+select p.id, e.id, 'Frontend', 40, current_date - 120, current_date - 90
+from projects p join employees e on e.emp_code = 'LUM014'
+where p.code = 'MRD';
 
 insert into project_milestones (project_id, name, due_date, status, done_on)
 select p.id, s.name, current_date + s.due, s.status::milestone_status,

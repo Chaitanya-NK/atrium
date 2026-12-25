@@ -8,6 +8,14 @@ export const PROJECT_CREATE_ROLES: readonly RoleKey[] = [
   RoleKey.Admin,
 ];
 
+/** Who sees the Allocation page. The real gate is project.allocation.read in SQL. */
+export const ALLOCATION_ROLES: readonly RoleKey[] = [RoleKey.Manager, RoleKey.Hr, RoleKey.Ceo];
+/** Who can switch it to everyone in the company (project.allocation.read for all). */
+export const ALLOCATION_COMPANY_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Ceo];
+
+/** Under this, someone has room for more work. */
+export const ROOM_FOR_MORE = 50;
+
 /** Two to six capitals or digits, starting with a letter: NVA, WEB27. */
 export const PROJECT_CODE_PATTERN = /^[A-Z][A-Z0-9]{1,5}$/;
 export const PROJECT_CODE_MAX = 6;
@@ -39,6 +47,9 @@ export const PROJECTS_ENDPOINTS = {
   list: '/api/v1/projects',
   project: (id: string) => `/api/v1/projects/${id}`,
   candidates: '/api/v1/projects/candidates',
+  mine: '/api/v1/projects/mine',
+  person: (id: string) => `/api/v1/projects/person/${id}`,
+  allocation: '/api/v1/projects/allocation',
 } as const;
 
 export const projectKeys = {
@@ -46,6 +57,9 @@ export const projectKeys = {
   list: () => [...projectKeys.all, 'list'] as const,
   project: (id: string) => [...projectKeys.all, 'project', id] as const,
   candidates: () => [...projectKeys.all, 'candidates'] as const,
+  mine: () => [...projectKeys.all, 'mine'] as const,
+  person: (id: string) => [...projectKeys.all, 'person', id] as const,
+  allocation: (view: string) => [...projectKeys.all, 'allocation', view] as const,
 };
 
 /** Codes project_save can raise. Keep in sync with the SQL. */

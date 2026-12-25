@@ -22,7 +22,6 @@ begin
     when 'links'            then array['linkedin_url', 'github_url', 'x_url', 'website_url']
     when 'about'            then array['about_md']
     when 'responsibilities' then array['responsibilities_md']
-    when 'projects'         then array['projects_md']
   end;
   if v_allowed is null then
     raise exception 'invalid_section' using errcode = 'AT422';
@@ -64,8 +63,6 @@ begin
         update employee_profiles set about_md = nullif(btrim(p_data ->> 'about_md'), '') where employee_id = v_me;
       when 'responsibilities' then
         update employee_profiles set responsibilities_md = nullif(btrim(p_data ->> 'responsibilities_md'), '') where employee_id = v_me;
-      when 'projects' then
-        update employee_profiles set projects_md = nullif(btrim(p_data ->> 'projects_md'), '') where employee_id = v_me;
     end case;
   exception
     when check_violation then

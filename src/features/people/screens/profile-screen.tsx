@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useFormatter, useNow, useTranslations } from 'next-intl';
 import {
   EmptyState,
@@ -11,7 +12,7 @@ import {
   TabsTrigger,
 } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
-import { BriefcaseIcon, FolderIcon, UserIcon } from '@kineticui/icons';
+import { BriefcaseIcon, UserIcon } from '@kineticui/icons';
 import { ActivityTab } from '../components/activity-tab';
 import { PROFILE_CONTAINER_CLASS, PROFILE_TAB_CLASS } from '../constants/people.constants';
 import { AskMeAboutCard } from '../components/ask-me-about-card';
@@ -36,9 +37,11 @@ import { parseProfileTab, todayStatus, type MarkdownSectionKey } from '../utils/
 
 interface ProfileScreenProps {
   employeeId: string;
+  /** The Projects card. It comes from the projects feature, so the page puts it in. */
+  projectsCard?: ReactNode;
 }
 
-export function ProfileScreen({ employeeId }: ProfileScreenProps) {
+export function ProfileScreen({ employeeId, projectsCard }: ProfileScreenProps) {
   const t = useTranslations('people.profile');
   const tc = useTranslations('people.card');
   const format = useFormatter();
@@ -137,13 +140,7 @@ export function ProfileScreen({ employeeId }: ProfileScreenProps) {
                   emptyText={tc(`${empty}.responsibilities`)}
                   editor={markdownEditor(ProfileSection.Responsibilities)}
                 />
-                <MarkdownSection
-                  title={tc('sections.projects')}
-                  icon={<FolderIcon />}
-                  markdown={info.projectsMd}
-                  emptyText={tc(`${empty}.projects`)}
-                  editor={markdownEditor(ProfileSection.Projects)}
-                />
+                {projectsCard}
                 <TopSkillsCard
                   skills={info.skills}
                   emptyText={tc(`${empty}.skills`)}

@@ -8,7 +8,7 @@ returns table (
   chat_app text, chat_handle text, meeting_url text,
   home_city text, desk text, office_time_zone text,
   linkedin_url text, github_url text, x_url text, website_url text,
-  about_md text, responsibilities_md text, projects_md text,
+  about_md text, responsibilities_md text,
   skills jsonb,
   ask_me_about text[],
   photo_version integer,      -- null when there's no photo
@@ -35,7 +35,7 @@ begin
     p.chat_app::text, p.chat_handle, p.meeting_url,
     p.home_city, p.desk, l.time_zone,
     p.linkedin_url, p.github_url, p.x_url, p.website_url,
-    p.about_md, p.responsibilities_md, p.projects_md,
+    p.about_md, p.responsibilities_md,
     coalesce((select jsonb_agg(jsonb_build_object('name', k.name, 'level', es.level)
                                order by es.level desc, k.name)
               from employee_skills es join skills k on k.id = es.skill_id

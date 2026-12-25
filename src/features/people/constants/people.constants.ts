@@ -56,7 +56,6 @@ export const PROFILE_LIMITS = {
   url: 200,
   aboutMd: 5000,
   responsibilitiesMd: 3000,
-  projectsMd: 3000,
   skills: 40,
   skillName: 40,
   askMeAbout: 8,
@@ -84,7 +83,6 @@ export const DEFAULT_SKILL_LEVEL = 2;
 export const MARKDOWN_LIMITS = {
   [ProfileSection.About]: PROFILE_LIMITS.aboutMd,
   [ProfileSection.Responsibilities]: PROFILE_LIMITS.responsibilitiesMd,
-  [ProfileSection.Projects]: PROFILE_LIMITS.projectsMd,
 } as const;
 
 /** How many skill suggestions to show under the search box. */

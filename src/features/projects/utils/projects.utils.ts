@@ -1,12 +1,19 @@
 import { addDaysToDateOnly } from '@/shared/utils/date.utils';
-import { COUNTED_STATUSES } from '../constants/projects.constants';
+import { COUNTED_STATUSES, FULL_WEEK, ROOM_FOR_MORE } from '../constants/projects.constants';
 import {
   MilestoneStatus,
   ProjectHealth,
   ProjectsFilter,
   ProjectStatus,
 } from '../enums/projects.enums';
-import type { CandidateProject, Milestone, ProjectSummary } from '../schemas/projects.schema';
+import type {
+  AllocationCell,
+  AllocationRow,
+  CandidateProject,
+  Milestone,
+  PersonProject,
+  ProjectSummary,
+} from '../schemas/projects.schema';
 
 /** Which projects a status chip shows. Open is everything not completed. */
 export function matchesFilter(project: ProjectSummary, filter: ProjectsFilter): boolean {
@@ -127,4 +134,63 @@ export function timelineDays(bars: readonly Pick<TimelineBar, 'start' | 'end'>[]
 export function fitDayWidth(width: number, days: number, min = 2, max = 28): number {
   if (days <= 0 || width <= 0) return min;
   return Math.min(max, Math.max(min, Math.floor((width / days) * 10) / 10));
+}
+
+// ---- One person's projects, and the allocation grid ----
+
+/** Projects someone is on now, and the ones they were on before. */
+export function splitProjects(projects: readonly PersonProject[]): {
+  now: PersonProject[];
+  before: PersonProject[];
+} {
+  return {
+    now: projects.filter((p) => p.isCurrent),
+    before: projects.filter((p) => !p.isCurrent),
+  };
+}
+
+/** How full someone's week is: the counted projects, biggest share first, and their total. */
+export function weekOf(projects: readonly PersonProject[]): {
+  total: number;
+  parts: PersonProject[];
+} {
+  const parts = projects.filter((p) => p.counted).sort((a, b) => b.allocation - a.allocation);
+  return { total: parts.reduce((sum, p) => sum + p.allocation, 0), parts };
+}
+
+/** over: more than a full week · room: some, but under half · none: on nothing · ok: the rest. */
+export type WeekTone = 'over' | 'room' | 'none' | 'ok';
+
+export function weekTone(total: number): WeekTone {
+  if (total > FULL_WEEK) return 'over';
+  if (total === 0) return 'none';
+  if (total < ROOM_FOR_MORE) return 'room';
+  return 'ok';
+}
+
+/** The grid's project columns: every open project someone shown is on; on hold ones last. */
+export function allocationColumns(
+  rows: readonly AllocationRow[],
+): Pick<AllocationCell, 'projectId' | 'code' | 'name' | 'status'>[] {
+  const seen = new Map<string, Pick<AllocationCell, 'projectId' | 'code' | 'name' | 'status'>>();
+  for (const row of rows) {
+    for (const p of row.projects) {
+      seen.set(p.projectId, {
+        projectId: p.projectId,
+        code: p.code,
+        name: p.name,
+        status: p.status,
+      });
+    }
+  }
+  const paused = (s: ProjectStatus) => (s === ProjectStatus.OnHold ? 1 : 0);
+  return [...seen.values()].sort(
+    (a, b) => paused(a.status) - paused(b.status) || a.code.localeCompare(b.code),
+  );
+}
+
+/** The three counts above the grid, with who is in each. */
+export function allocationStats(rows: readonly AllocationRow[]) {
+  const by = (tone: WeekTone) => rows.filter((r) => weekTone(r.totalAllocation) === tone);
+  return { over: by('over'), room: by('room'), none: by('none') };
 }

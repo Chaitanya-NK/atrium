@@ -325,6 +325,63 @@ describe('projects', () => {
     expect(result).toEqual({ lead: null, left: '2027-03-05' });
   });
 
+  it("lists someone's projects: current ones first, and only planning and active count", async () => {
+    const rows = await inRollback(owner, async (tx) => {
+      const { alpha, beta } = await arrange(tx);
+      await tx`update projects set status = 'on_hold' where id = ${beta}`;
+      await tx`insert into projects (code, name, status, start_date, end_date)
+               values ('OLD', 'Old test', 'completed', '2026-01-01', '2026-06-30')`;
+      await tx`insert into project_members (project_id, employee_id, role, allocation, joined_on, left_on)
+               select id, ${rahul}, 'Frontend', 20, '2026-01-01', null from projects where code = 'OLD'`;
+      await tx`insert into project_members (project_id, employee_id, role, allocation, joined_on, left_on)
+               values (${alpha}, ${rahul}, 'QA', 10, '2026-12-01', '2026-12-31')`;
+      return tx<{ code: string; is_current: boolean; counted: boolean; left_on: string | null }[]>`
+        select code, is_current, counted, left_on from project_person_list(${hrUser}, ${rahul})`;
+    });
+    expect(rows.map((r) => [r.code, r.is_current, r.counted])).toEqual([
+      ['ALP', true, true],
+      ['BET', true, false],
+      ['ALP', false, false],
+      ['OLD', false, false],
+    ]);
+  });
+
+  it('shows the allocation grid to managers for their people and to HR for everyone', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      await arrange(tx);
+      const direct = await tx<{ employee_id: string }[]>`
+        select employee_id from project_allocation_grid(${managerUser}, 'direct')`;
+      const under = await tx<{ employee_id: string; total_allocation: number }[]>`
+        select employee_id, total_allocation from project_allocation_grid(${managerUser}, 'under')`;
+      const company = await tx<{ employee_id: string }[]>`
+        select employee_id from project_allocation_grid(${hrUser}, 'company')`;
+      const managerCompany = await ruleOf(
+        tx,
+        (sp) => sp`select * from project_allocation_grid(${managerUser}, 'company')`,
+      );
+      const employee = await ruleOf(
+        tx,
+        (sp) => sp`select * from project_allocation_grid(${rahulUser}, 'direct')`,
+      );
+      return { direct, under, company, managerCompany, employee };
+    });
+    expect(result.direct.some((r) => r.employee_id === rahul)).toBe(false);
+    expect(result.under.find((r) => r.employee_id === rahul)?.total_allocation).toBe(120);
+    expect(result.company.length).toBeGreaterThan(result.under.length);
+    expect(result.managerCompany).toContain('project.allocation.read');
+    expect(result.employee).toContain('project.allocation.read');
+  });
+
+  it('no longer takes a free-text projects box on the profile', async () => {
+    const rule = await inRollback(owner, (tx) =>
+      ruleOf(
+        tx,
+        (sp) => sp`select profile_update_section(${rahulUser}, 'projects', '{"projects_md": "x"}')`,
+      ),
+    );
+    expect(rule).toBe('invalid_section');
+  });
+
   it("keeps the shared pieces away from the app's login", async () => {
     await expect(app`select project_allocation(${rahul})`).rejects.toThrow(/permission denied/);
     await expect(app`select project_can_edit(${rahulUser}, ${rahul})`).rejects.toThrow(

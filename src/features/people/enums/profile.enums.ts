@@ -5,7 +5,6 @@ export enum ProfileSection {
   Links = 'links',
   About = 'about',
   Responsibilities = 'responsibilities',
-  Projects = 'projects',
 }
 
 /** Must match the chat_app enum in SQL. */

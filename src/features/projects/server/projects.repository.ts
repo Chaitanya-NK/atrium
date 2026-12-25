@@ -2,7 +2,9 @@ import 'server-only';
 import { callFn, execFn } from '@/server/db/call';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { todayIn } from '@/shared/utils/date.utils';
+import type { AllocationView } from '../enums/projects.enums';
 import {
+  AllocationRowRowSchema,
   CandidateRowSchema,
   MilestoneRowSchema,
   ProjectMemberRowSchema,
@@ -10,7 +12,10 @@ import {
   ProjectSummaryRowSchema,
   SavedMemberRowSchema,
   SavedMilestoneRowSchema,
+  PersonProjectRowSchema,
   SavedProjectRowSchema,
+  type AllocationRow,
+  type PersonProject,
   type Candidate,
   type DeleteMilestoneInput,
   type MemberFormValues,
@@ -54,6 +59,15 @@ export const projectsRepository = {
       members,
       milestones,
     };
+  },
+
+  /** employeeId null: the viewer's own. */
+  personProjects(actorId: string, employeeId: string | null): Promise<PersonProject[]> {
+    return callFn('project_person_list', [actorId, employeeId], PersonProjectRowSchema);
+  },
+
+  allocation(actorId: string, view: AllocationView): Promise<AllocationRow[]> {
+    return callFn('project_allocation_grid', [actorId, view], AllocationRowRowSchema);
   },
 
   candidates(actorId: string): Promise<Candidate[]> {
