@@ -148,7 +148,9 @@
     "timesheet": "Timesheet",
     "timesheetReport": "Timesheet report",
     "myAssets": "My assets",
-    "assets": "Assets"
+    "assets": "Assets",
+    "help": "Help",
+    "helpQueue": "Help queue"
   },
   "auth": {
     "signOut": "Sign out"
@@ -684,7 +686,8 @@
       "ceo": "CEO",
       "admin": "Admin",
       "it": "IT",
-      "finance": "Finance"
+      "finance": "Finance",
+      "facilities": "Facilities"
     },
     "scopes": {
       "own": "Own",
@@ -2723,6 +2726,270 @@
       "none": "Nothing from IT.",
       "openLeaving": "Open Leaving",
       "print": "Handover form"
+    }
+  },
+  "helpdesk": {
+    "team": {
+      "it": "IT",
+      "hr": "HR",
+      "finance": "Finance",
+      "facilities": "Facilities"
+    },
+    "status": {
+      "open": "Open",
+      "in_progress": "In progress",
+      "waiting": "Waiting on them",
+      "waitingOnYou": "Waiting on you",
+      "resolved": "Resolved",
+      "closed": "Closed"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "category": {
+      "it": {
+        "access": "Access & accounts",
+        "software": "Software",
+        "hardware": "Hardware",
+        "network": "Network & Wi-Fi",
+        "email": "Email & calendar",
+        "other": "Something else"
+      },
+      "hr": {
+        "policies": "Policies",
+        "letters": "Letters & documents",
+        "leave": "Leave & attendance",
+        "benefits": "Benefits & insurance",
+        "other": "Something else"
+      },
+      "finance": {
+        "reimbursements": "Reimbursements",
+        "payslips": "Salary & payslips",
+        "tax": "Tax & investments",
+        "other": "Something else"
+      },
+      "facilities": {
+        "desk": "Desk & seating",
+        "electrical": "AC & electrical",
+        "cleaning": "Cleaning",
+        "pantry": "Pantry",
+        "parking": "Parking & access",
+        "other": "Something else"
+      }
+    },
+    "attach": {
+      "button": "Attach files (up to {max}, {mb} MB each)",
+      "remove": "Remove {name}",
+      "errors": {
+        "type": "Images, PDF, text or CSV only",
+        "size": "Over {max} MB",
+        "upload": "Didn't upload"
+      }
+    },
+    "mine": {
+      "title": "Help",
+      "subtitle": "Ask IT, HR, Finance or Facilities. Follow your tickets here.",
+      "new": "New ticket",
+      "teamHint": {
+        "it": "Access, software, email, Wi-Fi",
+        "hr": "Policies, letters, leave, benefits",
+        "finance": "Reimbursements, payslips, tax",
+        "facilities": "Desks, AC, cleaning, pantry"
+      },
+      "waitingTitle": "{team} is waiting on you",
+      "waitingBody": "{name} asked you something.",
+      "reply": "Reply",
+      "tabsLabel": "Your tickets",
+      "tabs": {
+        "open": "Open",
+        "closed": "Closed"
+      },
+      "errorTitle": "Couldn't load your tickets",
+      "errorBody": "Check your connection and try again.",
+      "emptyTitle": "No open tickets",
+      "emptyBody": "Pick a team above when you need a hand.",
+      "emptyClosedTitle": "Nothing closed yet",
+      "emptyClosedBody": "Tickets close a week after they're resolved.",
+      "lastReply": "{name} replied {when}",
+      "updated": "Updated {when}",
+      "footer": "Only you and the team you asked can see a ticket. Something wrong with a laptop or phone IT gave you? Use Report a problem on My assets."
+    },
+    "new": {
+      "title": "New ticket",
+      "subtitle": "Who can help, and what's going on.",
+      "team": "Team",
+      "category": "Category",
+      "priority": "Priority",
+      "priorityHint": "Urgent: you can't work at all",
+      "subject": "Subject",
+      "subjectPlaceholder": {
+        "it": "VPN drops every few minutes from home",
+        "hr": "Address proof letter for my passport",
+        "finance": "Reimbursement for a conference ticket",
+        "facilities": "AC too cold near my desk"
+      },
+      "body": "What's going on",
+      "bodyPlaceholder": "What happened, since when, and what you've tried",
+      "asset": "About one of your assets",
+      "assetHint": "Optional: IT sees which one",
+      "noAsset": "None of them",
+      "privacy": "Only you and {team} see this ticket.",
+      "privacyHr": "Only HR sees HR tickets: not your manager, not IT.",
+      "cancel": "Cancel",
+      "send": "Send to {team}",
+      "sending": "Sending…",
+      "sentShort": "Sent",
+      "sent": "{ref} sent to {team}",
+      "errors": {
+        "categoryRequired": "Pick a category",
+        "subjectRequired": "Say what it's about",
+        "bodyRequired": "Say what's going on",
+        "tooLong": "Keep it under {max} characters",
+        "team_required": "Pick a team",
+        "category_invalid": "Pick a category from this team",
+        "subject_invalid": "Say what it's about, in up to 120 characters",
+        "body_invalid": "Say what's going on, in up to 5,000 characters",
+        "asset_not_yours": "You don't have that asset any more",
+        "too_many_files": "Up to 5 files",
+        "invalid_upload": "A file didn't finish uploading. Remove it and try again.",
+        "invalid_input": "Check what you wrote and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do this here",
+        "server_error": "Something went wrong. Try again.",
+        "not_found": "This ticket doesn't exist, or isn't yours to see"
+      }
+    },
+    "queue": {
+      "title": "Help queue",
+      "subtitle": "{team} tickets: pick one up, answer it, resolve it.",
+      "teamLabel": "Team",
+      "viewLabel": "Which tickets",
+      "views": {
+        "unassigned": "Nobody has it",
+        "mine": "Mine",
+        "open": "All open",
+        "waiting": "Waiting on them",
+        "resolved": "Resolved"
+      },
+      "search": "Search tickets or people",
+      "errorTitle": "Couldn't load the queue",
+      "errorBody": "Check your connection and try again.",
+      "noTeamTitle": "No queue for you",
+      "noTeamBody": "Only people who answer IT, HR, Finance or Facilities tickets have a queue.",
+      "emptyTitle": "Nothing here",
+      "empty": {
+        "unassigned": "Every ticket has someone on it.",
+        "mine": "Nothing is with you right now.",
+        "open": "No open tickets. Nice.",
+        "waiting": "Nobody owes you an answer.",
+        "resolved": "Nothing resolved in the last 14 days."
+      },
+      "columns": {
+        "ticket": "Ticket",
+        "from": "From",
+        "priority": "Priority",
+        "status": "Status",
+        "with": "With",
+        "updated": "Updated",
+        "action": "Next step"
+      },
+      "opened": "opened {when}",
+      "pickUp": "Pick up",
+      "pickedUp": "{ref} is yours",
+      "pickFailed": "Couldn't pick it up. Refresh and try again."
+    },
+    "ticket": {
+      "back": "Help",
+      "backQueue": "Help queue",
+      "notFoundTitle": "Ticket not found",
+      "notFoundBody": "It may not exist, or it isn't one you can see.",
+      "errorTitle": "Couldn't load this ticket",
+      "errorBody": "Check your connection and try again.",
+      "someone": "Someone",
+      "openedThis": "opened this",
+      "noteLabel": "Internal note · only {team} sees this",
+      "pickUp": "Pick up",
+      "resolve": "Resolve",
+      "moved": {
+        "open": "Back to open",
+        "in_progress": "It's yours",
+        "waiting": "Waiting on them",
+        "resolved": "Resolved: they'll get an email",
+        "closed": "Closed"
+      },
+      "moveFailed": "Couldn't change it. Refresh and try again.",
+      "resolvedBanner": "{team} marked this resolved. If it isn't sorted, reply and it goes back to them.",
+      "waitingBanner": "{team} asked you something. Reply below so they can carry on.",
+      "closed": "This ticket is closed. Raise a new one if you need more help.",
+      "withPerson": "{name} from {team} has this ticket.",
+      "withTeam": "Waiting for someone in {team} to pick it up."
+    },
+    "reply": {
+      "label": "Reply",
+      "kindLabel": "Reply or note",
+      "toPerson": "Reply to {name}",
+      "note": "Internal note",
+      "replyPlaceholder": "Write to {name}",
+      "notePlaceholder": "Only your team sees this",
+      "ownPlaceholder": "Add something, or answer their question",
+      "replyHint": "{name} gets an email with your reply.",
+      "noteHint": "{name} won't see this note.",
+      "ownHint": "The team gets an email.",
+      "send": "Send",
+      "addNote": "Add note",
+      "sendWaiting": "Send and wait on them",
+      "sendResolve": "Send and resolve",
+      "empty": "Write something first",
+      "sent": "Sent",
+      "noteAdded": "Note added",
+      "sentResolved": "Sent and resolved",
+      "sentWaiting": "Sent: waiting on {name}",
+      "errors": {
+        "body_invalid": "Write up to 5,000 characters",
+        "ticket_closed": "This ticket is closed",
+        "status_invalid": "That can't be done here",
+        "too_many_files": "Up to 5 files",
+        "invalid_upload": "A file didn't finish uploading. Remove it and try again.",
+        "invalid_input": "Check what you wrote and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do this here",
+        "server_error": "Something went wrong. Try again.",
+        "not_found": "This ticket doesn't exist, or isn't yours to see"
+      }
+    },
+    "side": {
+      "status": "Status",
+      "priority": "Priority",
+      "category": "Category",
+      "with": "With",
+      "nobody": "Nobody yet",
+      "from": "From",
+      "earlier": "{count, plural, =0 {No earlier tickets} one {# earlier ticket} other {# earlier tickets}}",
+      "activity": "Activity",
+      "firstReply": "First reply {when}",
+      "saved": "Saved",
+      "events": {
+        "created": "opened it",
+        "picked_up": "picked it up",
+        "assigned": "gave it to {to}",
+        "status": "moved it to {to}",
+        "priority": "set priority to {to}",
+        "category": "moved it to {to}"
+      },
+      "errors": {
+        "ticket_closed": "This ticket is closed",
+        "status_invalid": "That status can't be set here",
+        "category_invalid": "Pick a category from this team",
+        "assignee_not_in_team": "They don't answer this team's tickets",
+        "invalid_input": "Check what you wrote and try again",
+        "unauthenticated": "You've been signed out. Sign in and try again.",
+        "forbidden": "You can't do this here",
+        "server_error": "Something went wrong. Try again.",
+        "not_found": "This ticket doesn't exist, or isn't yours to see"
+      }
     }
   }
 }

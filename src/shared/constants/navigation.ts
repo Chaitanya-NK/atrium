@@ -12,6 +12,8 @@ export type NavKey =
   | 'timesheet'
   | 'timesheetReport'
   | 'myAssets'
+  | 'help'
+  | 'helpQueue'
   | 'assets'
   | 'allocation'
   | 'moments'
@@ -49,6 +51,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'myProjects', href: ROUTES.myProjects, section: 'me', roles: [] },
   { key: 'timesheet', href: ROUTES.timesheet, section: 'me', roles: [] },
   { key: 'myAssets', href: ROUTES.myAssets, section: 'me', roles: [] },
+  { key: 'help', href: ROUTES.help, section: 'me', roles: [] },
   { key: 'leaves', href: ROUTES.leaves, section: 'me', roles: [] },
   { key: 'teamCalendar', href: ROUTES.teamCalendar, section: 'me', roles: [] },
   { key: 'holidays', href: ROUTES.holidays, section: 'me', roles: [] },
@@ -70,6 +73,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
     href: ROUTES.assets,
     section: 'manage',
     roles: [RoleKey.It, RoleKey.Hr, RoleKey.Ceo, RoleKey.Manager, RoleKey.Admin],
+  },
+  {
+    key: 'helpQueue',
+    href: ROUTES.helpQueue,
+    section: 'manage',
+    roles: [RoleKey.It, RoleKey.Hr, RoleKey.Finance, RoleKey.Facilities],
   },
   {
     key: 'approvals',

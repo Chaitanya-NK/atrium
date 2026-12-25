@@ -40,6 +40,20 @@ export const storage = {
     });
   },
 
+  /** A temporary link that downloads a private file under its own name. */
+  signedDownloadUrl(key: string, fileName: string, inline: boolean): Promise<string> {
+    const safe = fileName.replace(/["\\\r\n]/g, '_');
+    return getSignedUrl(
+      s3,
+      new GetObjectCommand({
+        Bucket: env.ATRIUM_S3_BUCKET,
+        Key: key,
+        ResponseContentDisposition: `${inline ? 'inline' : 'attachment'}; filename*=UTF-8''${encodeURIComponent(safe)}`,
+      }),
+      { expiresIn: PRESIGNED_GET_TTL_SECONDS },
+    );
+  },
+
   /** Deletes files (up to 1,000 per call). Returns the keys S3 could not delete. */
   async remove(keys: string[]): Promise<string[]> {
     if (keys.length === 0) return [];

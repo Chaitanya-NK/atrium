@@ -5,6 +5,7 @@ export enum RoleKey {
   Hr = 'hr',
   It = 'it',
   Finance = 'finance',
+  Facilities = 'facilities',
   Ceo = 'ceo',
   Admin = 'admin',
 }

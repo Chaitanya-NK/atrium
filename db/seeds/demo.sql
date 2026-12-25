@@ -14,6 +14,8 @@ on conflict (email) do nothing;
 update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
+delete from tickets;
+update ticket_counters set last = 0;
 delete from asset_requests;
 delete from assets;
 delete from timesheets;
@@ -129,7 +131,7 @@ select e.user_id, r.id
 from employees e
 join (values ('LUM001', 'ceo'), ('LUM005', 'hr'), ('LUM022', 'hr'), ('LUM006', 'it'),
              ('LUM024', 'it'), ('LUM025', 'it'), ('LUM007', 'finance'), ('LUM026', 'finance'),
-             ('LUM027', 'finance'), ('LUM031', 'admin')) as x(code, role) on x.code = e.emp_code
+             ('LUM027', 'finance'), ('LUM022', 'facilities'), ('LUM031', 'admin')) as x(code, role) on x.code = e.emp_code
 join roles r on r.key = x.role::role_key
 on conflict do nothing;
 
@@ -718,5 +720,97 @@ from (values
 join employees e on e.emp_code = x.emp
 left join assets a on a.tag = x.tag
 left join employees d on d.emp_code = x.decider;
+
+-- 25. Helpdesk. IT's queue has two tickets nobody has picked up, one that's late and Rahul's
+-- noisy laptop (with an internal note); Rahul also waits on Finance, has an HR letter resolved
+-- and an old Facilities ticket closed. Numbers continue from earlier tickets that aren't here.
+update ticket_counters set last = case team when 'it' then 209 when 'hr' then 103
+                                            when 'finance' then 60 else 32 end;
+
+create function pg_temp.demo_ticket(
+  p_team ticket_team, p_category text, p_from text, p_to text, p_subject text,
+  p_priority ticket_priority, p_status ticket_status, p_ago interval, p_asset text,
+  p_thread jsonb
+) returns uuid language plpgsql as $f$
+declare
+  v_id     uuid;
+  v_number int;
+  v_from   uuid := (select id from employees where emp_code = p_from);
+  v_to     uuid := (select id from employees where emp_code = p_to);
+  v_msg    jsonb;
+  v_first  timestamptz;
+  v_last   timestamptz := now() - p_ago;
+begin
+  update ticket_counters set last = last + 1 where team = p_team returning last into v_number;
+  insert into tickets (team, number, category_id, requester_id, assignee_id, subject, priority, status,
+                       asset_id, created_at, updated_at, resolved_at, closed_at)
+  values (p_team, v_number, (select id from ticket_categories where team = p_team and key = p_category),
+          v_from, v_to, p_subject, p_priority, p_status,
+          (select id from assets where tag = p_asset), now() - p_ago, now() - p_ago,
+          case when p_status = 'resolved' then now() - interval '1 day' end,
+          case when p_status = 'closed' then now() - p_ago + interval '3 days' end)
+  returning id into v_id;
+  insert into ticket_events (ticket_id, actor_id, kind, details, created_at)
+  values (v_id, v_from, 'created', jsonb_build_object('priority', p_priority), now() - p_ago);
+  if v_to is not null then
+    insert into ticket_events (ticket_id, actor_id, kind, created_at)
+    values (v_id, v_to, 'picked_up', now() - p_ago + interval '50 minutes');
+  end if;
+  -- p_thread: [{ "by": "from" | "to", "kind": "reply" | "note", "after": "minutes after opening", "body": "…" }]
+  for v_msg in select * from jsonb_array_elements(p_thread) loop
+    insert into ticket_messages (ticket_id, author_id, kind, body, created_at)
+    values (v_id, case when v_msg->>'by' = 'to' then v_to else v_from end,
+            coalesce(v_msg->>'kind', 'reply')::ticket_message_kind, v_msg->>'body',
+            now() - p_ago + make_interval(mins => (v_msg->>'after')::int));
+    if v_msg->>'by' = 'to' and coalesce(v_msg->>'kind', 'reply') = 'reply' and v_first is null then
+      v_first := now() - p_ago + make_interval(mins => (v_msg->>'after')::int);
+    end if;
+    v_last := greatest(v_last, now() - p_ago + make_interval(mins => (v_msg->>'after')::int));
+  end loop;
+  update tickets set first_replied_at = v_first, updated_at = v_last where id = v_id;
+  return v_id;
+end;
+$f$;
+
+\o /dev/null
+select pg_temp.demo_ticket(x.team::ticket_team, x.cat, x.who, x.agent, x.subject, x.priority::ticket_priority,
+                           x.status::ticket_status, x.ago::interval, x.asset, x.thread::jsonb)
+from (values
+  ('it', 'access', 'LUM020', 'LUM024', 'Password reset link loops back to the sign-in page', 'urgent', 'resolved', '4 days', null,
+   '[{"by":"from","after":0,"body":"Every time I click the reset link it takes me back to sign in, and I can''t get into anything."},
+     {"by":"to","after":20,"body":"Your old session was stuck. I''ve cleared it: try the link again now."},
+     {"by":"from","after":35,"body":"That worked, thank you!"}]'),
+  ('facilities', 'electrical', 'LUM014', 'LUM022', 'AC too cold near desk H-14', 'normal', 'closed', '20 days', null,
+   '[{"by":"from","after":0,"body":"The AC vent above H-14 blows straight down and it''s freezing by the afternoon."},
+     {"by":"to","after":90,"body":"The vent has been turned towards the window. Tell me if it''s still too cold."}]'),
+  ('hr', 'letters', 'LUM014', 'LUM022', 'Address proof letter for my passport', 'normal', 'resolved', '3 days', null,
+   '[{"by":"from","after":0,"body":"I need a letter confirming my address and employment for my passport application."},
+     {"by":"to","after":200,"body":"Here''s the letter on company letterhead, signed. Let me know if the passport office needs anything else."}]'),
+  ('finance', 'reimbursements', 'LUM014', 'LUM026', 'Reimbursement for the JSConf India ticket', 'normal', 'waiting', '2 days', null,
+   '[{"by":"from","after":0,"body":"I paid ₹8,500 for the JSConf India ticket. Neha approved it as learning budget."},
+     {"by":"to","after":2700,"body":"Thanks Rahul. Could you attach the invoice from the organisers? The payment screenshot isn''t enough for our records."}]'),
+  ('it', 'other', 'LUM016', 'LUM006', 'Need a Docker Desktop licence', 'normal', 'in_progress', '2 days', null,
+   '[{"by":"from","after":0,"body":"Docker Desktop needs a paid licence for companies our size. Can we get one for me?"},
+     {"by":"to","after":60,"body":"Asked finance for the purchase; I''ll add you to our Docker org once it''s through."}]'),
+  ('it', 'hardware', 'LUM022', 'LUM006', 'Printer on the 2nd floor keeps jamming', 'low', 'in_progress', '2 days', null,
+   '[{"by":"from","after":0,"body":"The printer near the HR room jams on almost every double-sided job."},
+     {"by":"to","after":120,"body":"Ordered a new roller kit; it arrives on Monday."}]'),
+  ('it', 'hardware', 'LUM014', 'LUM024', 'Laptop fan very loud during builds', 'normal', 'in_progress', '3 days', 'LT-014',
+   '[{"by":"from","after":0,"body":"My MacBook''s fan runs at full speed whenever I run the test suite, and the laptop gets very hot. It started after the last macOS update."},
+     {"by":"to","after":53,"body":"Thanks Rahul. Could you run a build with Activity Monitor open and send me the CPU and fan numbers while it runs?"},
+     {"by":"from","after":330,"body":"Here you go: fan at about 6,800 rpm during the build."},
+     {"by":"to","kind":"note","after":1400,"body":"High fan speed at moderate CPU: dust or a failing fan. LT-014 had its keyboard replaced in September; check whether the service centre reseated the fan."},
+     {"by":"to","after":4200,"body":"Looks like a hardware fault. Can you bring it to the IT desk on Monday? I''ll give you a loaner (LT-040) while it''s at the service centre."}]'),
+  ('it', 'email', 'LUM007', 'LUM024', 'Outlook calendar won''t sync on my phone', 'normal', 'waiting', '1 day', null,
+   '[{"by":"from","after":0,"body":"Meetings I accept on my laptop never show up on my phone''s calendar."},
+     {"by":"to","after":45,"body":"Which phone and which mail app are you using? A screenshot of the account settings would help."}]'),
+  ('it', 'access', 'LUM012', 'LUM025', 'GitHub org invite expired', 'high', 'in_progress', '6 hours', null,
+   '[{"by":"from","after":0,"body":"The invite to the Lumen GitHub org expired before I could accept it."}]'),
+  ('it', 'access', 'LUM018', null, 'Access to the Nova Figma team', 'normal', 'open', '2 hours', null,
+   '[{"by":"from","after":0,"body":"I''ve joined the Nova project and need edit access to its Figma team."}]'),
+  ('it', 'network', 'LUM013', null, 'VPN drops every few minutes from home', 'high', 'open', '40 minutes', null,
+   '[{"by":"from","after":0,"body":"Since Monday the VPN disconnects every 5–10 minutes on my home Wi-Fi. Office Wi-Fi is fine."}]')
+) as x(team, cat, who, agent, subject, priority, status, ago, asset, thread);
+\o
 
 commit;
