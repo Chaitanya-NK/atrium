@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type ComponentProps, type ComponentRef } from 'react';
 import { Dialog } from 'radix-ui';
 import { useTranslations } from 'next-intl';
-import { Avatar, Button, ImageCropper, Progress } from '@kineticui/ui';
+import { Avatar, Button, FileButton, ImageCropper, Progress } from '@kineticui/ui';
 import { CameraIcon, XIcon } from '@kineticui/icons';
 import { dataUrlToFile } from '@/shared/utils/image.utils';
 import {
@@ -113,7 +113,6 @@ function PhotoEditor({
   const t = useTranslations('people.photo');
   const photo = useProfilePhoto(employeeId);
   const cropper = useRef<ComponentRef<typeof ImageCropper>>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
   const [src, setSrc] = useState<string | null>(null);
   const [notImage, setNotImage] = useState(false);
 
@@ -154,9 +153,13 @@ function PhotoEditor({
       ) : (
         <div className="flex flex-col items-center gap-4 py-4">
           <PersonAvatar id={employeeId} name={name} photoVersion={photoVersion} size="xl" />
-          <Button variant="outline" onClick={() => fileInput.current?.click()}>
-            {t(hasPhoto ? 'replace' : 'upload')}
-          </Button>
+          <FileButton accept={PHOTO_TYPES.join(',')} onFiles={([file]) => pick(file)}>
+            {({ open }) => (
+              <Button variant="outline" onClick={open}>
+                {t(hasPhoto ? 'replace' : 'upload')}
+              </Button>
+            )}
+          </FileButton>
         </div>
       )}
 
@@ -192,17 +195,6 @@ function PhotoEditor({
           </>
         ) : null}
       </div>
-
-      <input
-        ref={fileInput}
-        type="file"
-        accept={PHOTO_TYPES.join(',')}
-        hidden
-        onChange={(event) => {
-          pick(event.target.files?.[0]);
-          event.target.value = ''; // picking the same file again still fires onChange
-        }}
-      />
     </>
   );
 }

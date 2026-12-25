@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
+import { DataList } from '@kineticui/ui';
 import { ROUTES } from '@/shared/constants/routes';
 import { EmployeeStage } from '../enums/employees.enums';
 import type { EmployeeDetail } from '../schemas/employees.schema';
@@ -36,14 +37,14 @@ export function AccountCard({ person, now }: { person: EmployeeDetail; now: Date
   return (
     <section className="border-border bg-surface flex flex-col gap-4 rounded-2xl border p-5">
       <h2 className="text-sm font-semibold">{t('title')}</h2>
-      <dl className="flex flex-col gap-3 text-sm">
-        {rows.map((row) => (
-          <div key={row.label} className="flex flex-col gap-0.5">
-            <dt className="text-subtle text-xs">{row.label}</dt>
-            <dd className="break-all">{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <DataList
+        orientation="vertical"
+        divided={false}
+        items={rows.map((row) => ({
+          label: <span className="text-xs">{row.label}</span>,
+          value: <span className="break-all">{row.value}</span>,
+        }))}
+      />
       <div className="flex flex-col gap-2">
         <span className="text-subtle text-xs">{t('roles')}</span>
         <div className="flex flex-wrap gap-1.5">

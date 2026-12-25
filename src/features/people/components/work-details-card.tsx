@@ -1,4 +1,5 @@
 import { useFormatter, useTranslations } from 'next-intl';
+import { DataList } from '@kineticui/ui';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import type { PersonProfile } from '../schemas/people.schema';
 import { ProfileSectionCard } from './profile-section-card';
@@ -24,14 +25,14 @@ export function WorkDetailsCard({ person }: { person: PersonProfile }) {
 
   return (
     <ProfileSectionCard title={tc('workDetails')}>
-      <dl className="flex flex-col gap-2.5">
-        {rows.map((row) => (
-          <div key={row.label} className="flex items-center gap-3 text-sm">
-            <dt className="text-subtle">{row.label}</dt>
-            <dd className={row.mono ? 'ml-auto font-mono text-xs' : 'ml-auto'}>{row.value}</dd>
-          </div>
-        ))}
-      </dl>
+      <DataList
+        divided={false}
+        labelWidth={110}
+        items={rows.map((row) => ({
+          label: row.label,
+          value: row.mono ? <span className="font-mono text-xs">{row.value}</span> : row.value,
+        }))}
+      />
     </ProfileSectionCard>
   );
 }

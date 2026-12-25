@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useTranslations } from 'next-intl';
-import { Button, EmptyState, Skeleton, Tabs, TabsList, TabsTrigger } from '@kineticui/ui';
+import { Button, Chip, ChipGroup, EmptyState, Skeleton } from '@kineticui/ui';
 import { LayersIcon, PlusIcon, TreeIcon, UsersIcon } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
 import { TeamCard } from '../components/team-card';
@@ -90,21 +90,21 @@ export function TeamsScreen() {
           ) : (
             <>
               {departments.length > 1 ? (
-                <Tabs
-                  defaultValue={ALL}
-                  value={department}
-                  onValueChange={setDepartment}
-                  variant="pill"
+                <ChipGroup
+                  aria-label={t('departmentsLabel')}
+                  value={[department]}
+                  onValueChange={([next]) => next && setDepartment(next)}
+                  allowDeselect={false}
                 >
-                  <TabsList aria-label={t('departmentsLabel')} className="flex-wrap">
-                    <TabsTrigger value={ALL}>{t('allDepartments')}</TabsTrigger>
-                    {departments.map(([id, name]) => (
-                      <TabsTrigger key={id} value={id} className="whitespace-nowrap">
-                        {name}
-                      </TabsTrigger>
-                    ))}
-                  </TabsList>
-                </Tabs>
+                  <Chip value={ALL} size="sm">
+                    {t('allDepartments')}
+                  </Chip>
+                  {departments.map(([id, name]) => (
+                    <Chip key={id} value={id} size="sm">
+                      {name}
+                    </Chip>
+                  ))}
+                </ChipGroup>
               ) : null}
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {shown.map((team) => (

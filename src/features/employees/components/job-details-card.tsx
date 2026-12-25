@@ -221,6 +221,7 @@ function JobEditForm({ person, options, onDone }: JobEditFormProps) {
         >
           {(field) => (
             <DatePicker
+              id={field.id}
               locale={locale}
               placeholder={t('admin.birthdayPlaceholder')}
               value={field.value ? fromDateOnly(field.value) : undefined}

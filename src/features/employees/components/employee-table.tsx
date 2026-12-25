@@ -2,7 +2,16 @@
 
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Badge, Button } from '@kineticui/ui';
+import {
+  Badge,
+  Button,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@kineticui/ui';
 import { SendIcon } from '@kineticui/icons';
 import { PersonAvatar } from '@/features/people';
 import { ROUTES } from '@/shared/constants/routes';
@@ -83,59 +92,61 @@ export function EmployeeTable({ stage, rows, now, sendingId, onSendInvite }: Emp
   };
 
   return (
-    <div className="border-border bg-surface overflow-x-auto rounded-2xl border">
-      <table className="w-full min-w-[880px] border-collapse text-sm">
-        <thead>
-          <tr className="text-subtle text-left text-xs">
-            <th className="px-5 py-3 font-medium">{t('columns.person')}</th>
-            <th className="px-3 py-3 font-medium">{t('columns.job')}</th>
-            <th className="px-3 py-3 font-medium">{t('columns.manager')}</th>
-            <th className="px-3 py-3 font-medium">{t('columns.id')}</th>
-            <th className="px-3 py-3 font-medium">{t(`columns.${DATE_COLUMN[stage]}`)}</th>
-            <th className="px-5 py-3 font-medium">{t('columns.status')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {rows.map((person) => (
-            <tr key={person.employeeId} className="border-border border-t">
-              <td className="px-5 py-3">
-                <Link
-                  href={ROUTES.employee(person.employeeId)}
-                  className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
-                >
-                  <PersonAvatar
-                    id={person.employeeId}
-                    name={person.name}
-                    size="sm"
-                    // Nobody who hasn't joined has a photo yet: skip the request.
-                    photoVersion={invited ? null : undefined}
-                  />
-                  <span className="min-w-0">
-                    <span className="block truncate font-medium">{person.name}</span>
-                    <span className="text-subtle block truncate text-xs">{person.email}</span>
-                  </span>
-                </Link>
-              </td>
-              <td className="px-3 py-3">
-                <span className="block">{person.title}</span>
-                <span className="text-subtle block text-xs">
-                  {person.department} · {person.location}
+    <Table className="min-w-[880px]">
+      <TableHead>
+        <TableRow className="text-subtle text-left text-xs">
+          <TableHeader className="px-5 py-3 font-medium">{t('columns.person')}</TableHeader>
+          <TableHeader className="px-3 py-3 font-medium">{t('columns.job')}</TableHeader>
+          <TableHeader className="px-3 py-3 font-medium">{t('columns.manager')}</TableHeader>
+          <TableHeader className="px-3 py-3 font-medium">{t('columns.id')}</TableHeader>
+          <TableHeader className="px-3 py-3 font-medium">
+            {t(`columns.${DATE_COLUMN[stage]}`)}
+          </TableHeader>
+          <TableHeader className="px-5 py-3 font-medium">{t('columns.status')}</TableHeader>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {rows.map((person) => (
+          <TableRow key={person.employeeId}>
+            <TableCell className="px-5 py-3">
+              <Link
+                href={ROUTES.employee(person.employeeId)}
+                className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
+              >
+                <PersonAvatar
+                  id={person.employeeId}
+                  name={person.name}
+                  size="sm"
+                  // Nobody who hasn't joined has a photo yet: skip the request.
+                  photoVersion={invited ? null : undefined}
+                />
+                <span className="min-w-0">
+                  <span className="block truncate font-medium">{person.name}</span>
+                  <span className="text-subtle block truncate text-xs">{person.email}</span>
                 </span>
-              </td>
-              <td className="text-muted px-3 py-3">{person.managerName ?? '—'}</td>
-              <td className="text-muted px-3 py-3 font-mono text-xs">{person.empCode}</td>
-              <td className="text-muted px-3 py-3 whitespace-nowrap">
-                {day(
-                  DATE_COLUMN[stage] === 'lastDay'
-                    ? (person.lastWorkingDay ?? person.joinDate)
-                    : person.joinDate,
-                )}
-              </td>
-              <td className="px-5 py-3">{status(person)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              </Link>
+            </TableCell>
+            <TableCell className="px-3 py-3">
+              <span className="block">{person.title}</span>
+              <span className="text-subtle block text-xs">
+                {person.department} · {person.location}
+              </span>
+            </TableCell>
+            <TableCell className="text-muted px-3 py-3">{person.managerName ?? '—'}</TableCell>
+            <TableCell className="text-muted px-3 py-3 font-mono text-xs">
+              {person.empCode}
+            </TableCell>
+            <TableCell className="text-muted px-3 py-3 whitespace-nowrap">
+              {day(
+                DATE_COLUMN[stage] === 'lastDay'
+                  ? (person.lastWorkingDay ?? person.joinDate)
+                  : person.joinDate,
+              )}
+            </TableCell>
+            <TableCell className="px-5 py-3">{status(person)}</TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }

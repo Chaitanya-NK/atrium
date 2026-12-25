@@ -140,6 +140,7 @@ export function MilestoneDialog({
           <FormField name="dueDate" label={t('due')} required>
             {(field) => (
               <DatePicker
+                id={field.id}
                 locale={locale}
                 placeholder={t('datePlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}

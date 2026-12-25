@@ -161,6 +161,7 @@ export function OffboardDialog({ person, managers, open, onOpenChange }: Offboar
           <FormField name="lastDay" label={t('lastDay')} required>
             {(field) => (
               <DatePicker
+                id={field.id}
                 locale={locale}
                 placeholder={t('lastDayPlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}

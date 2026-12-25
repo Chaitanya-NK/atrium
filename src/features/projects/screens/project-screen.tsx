@@ -3,7 +3,21 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Badge, Button, ConfirmDialog, EmptyState, Skeleton, toast } from '@kineticui/ui';
+import {
+  Badge,
+  Button,
+  ConfirmDialog,
+  DataList,
+  EmptyState,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  toast,
+} from '@kineticui/ui';
 import {
   ChevronLeftIcon,
   KanbanIcon,
@@ -177,27 +191,35 @@ export function ProjectScreen({ projectId, today }: { projectId: string; today: 
           {data.members.length === 0 ? (
             <p className="text-muted px-5 py-10 text-center text-sm">{t('emptyTeam')}</p>
           ) : (
-            <table className="mt-2 w-full min-w-[640px] text-sm">
-              <thead>
-                <tr className="text-subtle text-left text-xs">
-                  <th className="px-5 py-2.5 font-medium">{t('columns.person')}</th>
-                  <th className="px-3 py-2.5 font-medium">{t('columns.role')}</th>
-                  <th className="px-3 py-2.5 text-right font-medium">{t('columns.here')}</th>
-                  <th className="px-3 py-2.5 text-right font-medium">{t('columns.all')}</th>
-                  <th className="px-3 py-2.5 font-medium">{t('columns.since')}</th>
+            <Table withBorder={false} className="mt-2 w-full min-w-[640px] text-sm">
+              <TableHead>
+                <TableRow className="text-subtle text-left text-xs">
+                  <TableHeader className="px-5 py-2.5 font-medium">
+                    {t('columns.person')}
+                  </TableHeader>
+                  <TableHeader className="px-3 py-2.5 font-medium">{t('columns.role')}</TableHeader>
+                  <TableHeader className="px-3 py-2.5 text-right font-medium">
+                    {t('columns.here')}
+                  </TableHeader>
+                  <TableHeader className="px-3 py-2.5 text-right font-medium">
+                    {t('columns.all')}
+                  </TableHeader>
+                  <TableHeader className="px-3 py-2.5 font-medium">
+                    {t('columns.since')}
+                  </TableHeader>
                   {canChangeTeam ? (
-                    <th className="px-5 py-2.5 text-right font-medium">
+                    <TableHeader className="px-5 py-2.5 text-right font-medium">
                       <span className="sr-only">{t('columns.actions')}</span>
-                    </th>
+                    </TableHeader>
                   ) : null}
-                </tr>
-              </thead>
-              <tbody>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {data.members.map((m) => {
                   const over = m.totalAllocation > FULL_WEEK;
                   return (
-                    <tr key={m.id} className="border-border border-t">
-                      <td className="px-5 py-3">
+                    <TableRow key={m.id}>
+                      <TableCell className="px-5 py-3">
                         <Link
                           href={ROUTES.person(m.id)}
                           className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
@@ -217,20 +239,22 @@ export function ProjectScreen({ projectId, today }: { projectId: string; today: 
                             <span className="text-subtle block truncate text-xs">{m.title}</span>
                           </span>
                         </Link>
-                      </td>
-                      <td className="text-muted px-3 py-3">{m.role}</td>
-                      <td className="px-3 py-3 text-right font-mono text-xs">{m.allocation}%</td>
-                      <td
+                      </TableCell>
+                      <TableCell className="text-muted px-3 py-3">{m.role}</TableCell>
+                      <TableCell className="px-3 py-3 text-right font-mono text-xs">
+                        {m.allocation}%
+                      </TableCell>
+                      <TableCell
                         className={`px-3 py-3 text-right font-mono text-xs ${over ? 'text-warning font-semibold' : 'text-muted'}`}
                         title={over ? t('overWeek') : undefined}
                       >
                         {m.totalAllocation}%
-                      </td>
-                      <td className="text-muted px-3 py-3 whitespace-nowrap">
+                      </TableCell>
+                      <TableCell className="text-muted px-3 py-3 whitespace-nowrap">
                         {day(m.joinedOn, true)}
-                      </td>
+                      </TableCell>
                       {canChangeTeam ? (
-                        <td className="px-5 py-3">
+                        <TableCell className="px-5 py-3">
                           <span className="flex justify-end gap-1">
                             <Button
                               variant="ghost"
@@ -259,13 +283,13 @@ export function ProjectScreen({ projectId, today }: { projectId: string; today: 
                               />
                             )}
                           </span>
-                        </td>
+                        </TableCell>
                       ) : null}
-                    </tr>
+                    </TableRow>
                   );
                 })}
-              </tbody>
-            </table>
+              </TableBody>
+            </Table>
           )}
         </section>
 
@@ -336,26 +360,27 @@ export function ProjectScreen({ projectId, today }: { projectId: string; today: 
             <h2 id="project-details" className="font-semibold">
               {t('details')}
             </h2>
-            <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5 text-sm">
-              <dt className="text-subtle">{t('lead')}</dt>
-              <dd>{lead?.name ?? '—'}</dd>
-              <dt className="text-subtle">{t('billing')}</dt>
-              <dd>
-                {data.client
-                  ? data.billable
-                    ? t('billableYes', { client: data.client })
-                    : t('billableNo')
-                  : t('internalProject')}
-              </dd>
-              <dt className="text-subtle">{t('created')}</dt>
-              <dd>
-                {data.createdBy
-                  ? t('createdValue', { name: data.createdBy, date: day(data.createdOn, true) })
-                  : t('createdUnknown', { date: day(data.createdOn, true) })}
-              </dd>
-              <dt className="text-subtle">{t('whoEdits')}</dt>
-              <dd>{t('whoEditsValue')}</dd>
-            </dl>
+            <DataList
+              labelWidth={136}
+              items={[
+                { label: t('lead'), value: lead?.name ?? '—' },
+                {
+                  label: t('billing'),
+                  value: data.client
+                    ? data.billable
+                      ? t('billableYes', { client: data.client })
+                      : t('billableNo')
+                    : t('internalProject'),
+                },
+                {
+                  label: t('created'),
+                  value: data.createdBy
+                    ? t('createdValue', { name: data.createdBy, date: day(data.createdOn, true) })
+                    : t('createdUnknown', { date: day(data.createdOn, true) }),
+                },
+                { label: t('whoEdits'), value: t('whoEditsValue') },
+              ]}
+            />
           </section>
         </div>
       </div>

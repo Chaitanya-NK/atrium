@@ -2,7 +2,19 @@
 
 import { useState } from 'react';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Button, EmptyState, Select, SkeletonTable } from '@kineticui/ui';
+import {
+  Button,
+  EmptyState,
+  Select,
+  SkeletonTable,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  downloadFile,
+} from '@kineticui/ui';
 import { ChevronLeftIcon, ChevronRightIcon, DownloadIcon, TableIcon } from '@kineticui/icons';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly, shiftMonth } from '@/shared/utils/date.utils';
 import { useAttendanceReport } from '../hooks/use-attendance';
@@ -42,15 +54,12 @@ export function AttendanceReportScreen({ today }: { today: string }) {
       missing: t('columns.missing'),
       average: t('columns.average'),
     });
-    // A byte-order mark so Excel reads the names as UTF-8.
-    const blob = new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
     const dept = data.departments.find((d) => d.id === department)?.name;
-    link.href = url;
-    link.download = `attendance-${month}${dept ? `-${dept.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : ''}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
+    // A byte-order mark so Excel reads the names as UTF-8.
+    downloadFile(
+      new Blob(['\uFEFF', csv], { type: 'text/csv;charset=utf-8' }),
+      `attendance-${month}${dept ? `-${dept.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : ''}.csv`,
+    );
   }
 
   return (
@@ -131,56 +140,56 @@ export function AttendanceReportScreen({ today }: { today: string }) {
             />
           </div>
 
-          <div className="border-border bg-surface overflow-x-auto rounded-2xl border">
-            <table className="w-full min-w-[960px] border-collapse text-sm">
-              <thead>
-                <tr className="text-subtle text-xs">
-                  <th className="px-5 py-3 text-left font-medium">{t('columns.person')}</th>
-                  {(
-                    [
-                      'workingDays',
-                      'worked',
-                      'office',
-                      'remote',
-                      'leave',
-                      'absent',
-                      'missing',
-                      'average',
-                    ] as const
-                  ).map((c) => (
-                    <th key={c} className="px-3 py-3 text-right font-medium last:pr-5">
-                      {t(`columns.${c}`)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {data.rows.map((r) => {
-                  const avg = averageMinutes(r);
-                  return (
-                    <tr key={r.id} className="border-border border-t">
-                      <td className="px-5 py-2.5">
-                        <span className="block font-medium">{r.name}</span>
-                        <span className="text-subtle text-xs">
-                          {r.department} · <span className="font-mono">{r.empCode}</span>
-                        </span>
-                      </td>
-                      <Num value={r.workingDays} muted />
-                      <Num value={r.worked} />
-                      <Num value={r.office} muted />
-                      <Num value={r.remote} muted />
-                      <Num value={r.leave} muted />
-                      <Num value={r.absent} tone={r.absent ? 'text-warning' : 'text-subtle'} />
-                      <Num value={r.missing} tone={r.missing ? 'text-danger' : 'text-subtle'} />
-                      <td className="px-3 py-2.5 pr-5 text-right font-mono text-xs tabular-nums">
-                        {avg === null ? '—' : formatMinutes(avg)}
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
+          <Table className="min-w-[960px]">
+            <TableHead>
+              <TableRow className="text-subtle text-xs">
+                <TableHeader className="px-5 py-3 text-left font-medium">
+                  {t('columns.person')}
+                </TableHeader>
+                {(
+                  [
+                    'workingDays',
+                    'worked',
+                    'office',
+                    'remote',
+                    'leave',
+                    'absent',
+                    'missing',
+                    'average',
+                  ] as const
+                ).map((c) => (
+                  <TableHeader key={c} className="px-3 py-3 text-right font-medium last:pr-5">
+                    {t(`columns.${c}`)}
+                  </TableHeader>
+                ))}
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {data.rows.map((r) => {
+                const avg = averageMinutes(r);
+                return (
+                  <TableRow key={r.id}>
+                    <TableCell className="px-5 py-2.5">
+                      <span className="block font-medium">{r.name}</span>
+                      <span className="text-subtle text-xs">
+                        {r.department} · <span className="font-mono">{r.empCode}</span>
+                      </span>
+                    </TableCell>
+                    <Num value={r.workingDays} muted />
+                    <Num value={r.worked} />
+                    <Num value={r.office} muted />
+                    <Num value={r.remote} muted />
+                    <Num value={r.leave} muted />
+                    <Num value={r.absent} tone={r.absent ? 'text-warning' : 'text-subtle'} />
+                    <Num value={r.missing} tone={r.missing ? 'text-danger' : 'text-subtle'} />
+                    <TableCell className="px-3 py-2.5 pr-5 text-right font-mono text-xs tabular-nums">
+                      {avg === null ? '—' : formatMinutes(avg)}
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
           <p className="text-subtle text-xs">{t('footnote')}</p>
         </>
       )}
@@ -212,10 +221,10 @@ function Stat({
 
 function Num({ value, muted, tone }: { value: number; muted?: boolean; tone?: string }) {
   return (
-    <td
+    <TableCell
       className={`px-3 py-2.5 text-right font-mono text-xs tabular-nums ${tone ?? (muted ? 'text-muted' : '')}`}
     >
       {value}
-    </td>
+    </TableCell>
   );
 }

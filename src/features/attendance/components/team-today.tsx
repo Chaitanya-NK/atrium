@@ -1,5 +1,6 @@
 'use client';
 
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@kineticui/ui';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { cn } from '@kineticui/core';
@@ -95,68 +96,64 @@ export function TeamToday({
         ))}
       </div>
 
-      <div className="border-border bg-surface overflow-x-auto rounded-2xl border">
-        <table className="w-full min-w-[760px] border-collapse text-sm">
-          <thead>
-            <tr className="text-subtle text-left text-xs">
-              <th className="px-5 py-3 font-medium">{t('columns.person')}</th>
-              <th className="px-3 py-3 font-medium">{t('columns.today', { date: date(today) })}</th>
-              <th className="px-3 py-3 font-medium">{t('columns.in')}</th>
-              <th className="px-3 py-3 font-medium">{t('columns.out')}</th>
-              <th className="px-5 py-3 font-medium">{t('columns.month')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {members.map((m) => {
-              const p = pill(m);
-              return (
-                <tr key={m.id} className="border-border border-t">
-                  <td className="px-5 py-3">
-                    <Link
-                      href={ROUTES.person(m.id)}
-                      className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
-                    >
-                      <PersonAvatar
-                        id={m.id}
-                        name={m.name}
-                        photoVersion={m.photoVersion}
-                        size="sm"
-                      />
-                      <span className="min-w-0">
-                        <span className="block truncate font-medium">{m.name}</span>
-                        <span className="text-subtle block truncate text-xs">{m.title}</span>
-                      </span>
-                    </Link>
-                  </td>
-                  <td className="px-3 py-3">
-                    <span
-                      className={cn('rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap', p.cls)}
-                    >
-                      {p.text}
+      <Table className="min-w-[760px]">
+        <TableHead>
+          <TableRow className="text-subtle text-left text-xs">
+            <TableHeader className="px-5 py-3 font-medium">{t('columns.person')}</TableHeader>
+            <TableHeader className="px-3 py-3 font-medium">
+              {t('columns.today', { date: date(today) })}
+            </TableHeader>
+            <TableHeader className="px-3 py-3 font-medium">{t('columns.in')}</TableHeader>
+            <TableHeader className="px-3 py-3 font-medium">{t('columns.out')}</TableHeader>
+            <TableHeader className="px-5 py-3 font-medium">{t('columns.month')}</TableHeader>
+          </TableRow>
+        </TableHead>
+        <TableBody>
+          {members.map((m) => {
+            const p = pill(m);
+            return (
+              <TableRow key={m.id}>
+                <TableCell className="px-5 py-3">
+                  <Link
+                    href={ROUTES.person(m.id)}
+                    className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
+                  >
+                    <PersonAvatar id={m.id} name={m.name} photoVersion={m.photoVersion} size="sm" />
+                    <span className="min-w-0">
+                      <span className="block truncate font-medium">{m.name}</span>
+                      <span className="text-subtle block truncate text-xs">{m.title}</span>
                     </span>
-                  </td>
-                  <td className="px-3 py-3 font-mono text-xs tabular-nums">{time(m.clockIn)}</td>
-                  <td className="px-3 py-3 font-mono text-xs tabular-nums">{time(m.clockOut)}</td>
-                  <td className="text-muted px-5 py-3">
-                    {t('monthSummary', {
-                      days: m.monthWorked,
-                      average: m.monthWorked
-                        ? formatMinutes(Math.round(m.monthMinutes / m.monthWorked))
-                        : '—',
-                    })}
-                    {m.monthMissing > 0 ? (
-                      <span className="text-danger">
-                        {' '}
-                        · {t('toFix', { count: m.monthMissing })}
-                      </span>
-                    ) : null}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+                  </Link>
+                </TableCell>
+                <TableCell className="px-3 py-3">
+                  <span
+                    className={cn('rounded-full px-2.5 py-0.5 text-xs whitespace-nowrap', p.cls)}
+                  >
+                    {p.text}
+                  </span>
+                </TableCell>
+                <TableCell className="px-3 py-3 font-mono text-xs tabular-nums">
+                  {time(m.clockIn)}
+                </TableCell>
+                <TableCell className="px-3 py-3 font-mono text-xs tabular-nums">
+                  {time(m.clockOut)}
+                </TableCell>
+                <TableCell className="text-muted px-5 py-3">
+                  {t('monthSummary', {
+                    days: m.monthWorked,
+                    average: m.monthWorked
+                      ? formatMinutes(Math.round(m.monthMinutes / m.monthWorked))
+                      : '—',
+                  })}
+                  {m.monthMissing > 0 ? (
+                    <span className="text-danger"> · {t('toFix', { count: m.monthMissing })}</span>
+                  ) : null}
+                </TableCell>
+              </TableRow>
+            );
+          })}
+        </TableBody>
+      </Table>
     </>
   );
 }

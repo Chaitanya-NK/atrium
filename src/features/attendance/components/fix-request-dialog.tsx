@@ -138,6 +138,7 @@ export function FixRequestDialog({ day, today, managerName, onClose }: FixReques
           <FormField name="day" label={t('day')} required>
             {(field) => (
               <DatePicker
+                id={field.id}
                 locale={locale}
                 placeholder={t('dayPlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}

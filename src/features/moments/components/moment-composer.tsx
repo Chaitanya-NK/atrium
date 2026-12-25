@@ -1,8 +1,8 @@
 'use client';
 
-import { useRef, useState, type DragEvent } from 'react';
+import { useState, type DragEvent } from 'react';
 import { useTranslations } from 'next-intl';
-import { Avatar, Button, Combobox, Progress, Textarea } from '@kineticui/ui';
+import { Avatar, Button, Combobox, FileButton, Progress, Textarea } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
 import { HeartIcon, ImageIcon, MegaphoneIcon, UsersIcon } from '@kineticui/icons';
 import { usePeopleOptions, PersonAvatar } from '@/features/people';
@@ -38,7 +38,6 @@ export function MomentComposer({ draft }: MomentComposerProps) {
   const { picker, form } = composer;
   const options = useComposerOptions();
   const people = usePeopleOptions();
-  const fileInput = useRef<HTMLInputElement>(null);
   const [dragging, setDragging] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
 
@@ -165,12 +164,21 @@ export function MomentComposer({ draft }: MomentComposerProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-1 pl-14">
-        <ComposerTool
-          icon={<ImageIcon size={15} />}
-          label={t('tools.photo')}
-          onClick={() => fileInput.current?.click()}
+        <FileButton
+          accept={MOMENT_IMAGE_TYPES.join(',')}
+          multiple
           disabled={picker.isFull}
-        />
+          onFiles={(files) => picker.add(files)}
+        >
+          {({ open }) => (
+            <ComposerTool
+              icon={<ImageIcon size={15} />}
+              label={t('tools.photo')}
+              onClick={open}
+              disabled={picker.isFull}
+            />
+          )}
+        </FileButton>
         <ComposerTool
           icon={<HeartIcon size={15} />}
           label={t('tools.kudos')}
@@ -210,18 +218,6 @@ export function MomentComposer({ draft }: MomentComposerProps) {
           {picker.isUploading ? t('images.waiting') : t('post')}
         </Button>
       </div>
-
-      <input
-        ref={fileInput}
-        type="file"
-        accept={MOMENT_IMAGE_TYPES.join(',')}
-        multiple
-        hidden
-        onChange={(event) => {
-          picker.add(event.target.files);
-          event.target.value = '';
-        }}
-      />
 
       <ImageCropDialog
         target={cropTarget}

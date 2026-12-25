@@ -71,6 +71,7 @@ export function JobFields({ departments, locations, managers, empCodeHint }: Job
       <FormField name="joinDate" label={t('joinDate')} description={t('joinDateHint')} required>
         {(field) => (
           <DatePicker
+            id={field.id}
             locale={locale}
             placeholder={t('joinDatePlaceholder')}
             value={field.value ? fromDateOnly(field.value) : undefined}

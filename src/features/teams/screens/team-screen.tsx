@@ -3,7 +3,18 @@
 import { useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Badge, Button, EmptyState, Skeleton } from '@kineticui/ui';
+import {
+  Badge,
+  Button,
+  EmptyState,
+  Skeleton,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@kineticui/ui';
 import { ChevronLeftIcon, LayersIcon, SettingsIcon, UserPlusIcon } from '@kineticui/icons';
 import { TodayBadge } from '@/features/org';
 import { PersonAvatar } from '@/features/people';
@@ -129,65 +140,60 @@ export function TeamScreen({ teamId }: { teamId: string }) {
           {t('emptyMembers')}
         </p>
       ) : (
-        <div className="border-border bg-surface overflow-x-auto rounded-2xl border">
-          <table className="w-full min-w-[760px] border-collapse text-sm">
-            <thead>
-              <tr className="text-subtle text-left text-xs">
-                <th className="px-5 py-3 font-medium">{t('columns.person')}</th>
-                <th className="px-3 py-3 font-medium">{t('columns.manager')}</th>
-                <th className="px-3 py-3 font-medium">{t('columns.office')}</th>
-                <th className="px-3 py-3 font-medium">{t('columns.today')}</th>
-                {data.canManage ? (
-                  <th className="px-5 py-3 text-right font-medium">{t('columns.actions')}</th>
-                ) : null}
-              </tr>
-            </thead>
-            <tbody>
-              {data.members.map((m) => (
-                <tr key={m.id} className="border-border border-t">
-                  <td className="px-5 py-3">
-                    <Link
-                      href={ROUTES.person(m.id)}
-                      className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
-                    >
-                      <PersonAvatar
-                        id={m.id}
-                        name={m.name}
-                        photoVersion={m.photoVersion}
-                        size="sm"
-                      />
-                      <span className="min-w-0">
-                        <span className="flex items-center gap-2 font-medium">
-                          <span className="truncate">{m.name}</span>
-                          {m.isLead ? <Badge variant="success">{t('leadBadge')}</Badge> : null}
-                          {m.onNotice ? <Badge variant="warning">{t('onNotice')}</Badge> : null}
-                        </span>
-                        <span className="text-subtle block truncate text-xs">{m.title}</span>
+        <Table className="min-w-[760px]">
+          <TableHead>
+            <TableRow className="text-subtle text-left text-xs">
+              <TableHeader className="px-5 py-3 font-medium">{t('columns.person')}</TableHeader>
+              <TableHeader className="px-3 py-3 font-medium">{t('columns.manager')}</TableHeader>
+              <TableHeader className="px-3 py-3 font-medium">{t('columns.office')}</TableHeader>
+              <TableHeader className="px-3 py-3 font-medium">{t('columns.today')}</TableHeader>
+              {data.canManage ? (
+                <TableHeader className="px-5 py-3 text-right font-medium">
+                  {t('columns.actions')}
+                </TableHeader>
+              ) : null}
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {data.members.map((m) => (
+              <TableRow key={m.id}>
+                <TableCell className="px-5 py-3">
+                  <Link
+                    href={ROUTES.person(m.id)}
+                    className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
+                  >
+                    <PersonAvatar id={m.id} name={m.name} photoVersion={m.photoVersion} size="sm" />
+                    <span className="min-w-0">
+                      <span className="flex items-center gap-2 font-medium">
+                        <span className="truncate">{m.name}</span>
+                        {m.isLead ? <Badge variant="success">{t('leadBadge')}</Badge> : null}
+                        {m.onNotice ? <Badge variant="warning">{t('onNotice')}</Badge> : null}
                       </span>
-                    </Link>
-                  </td>
-                  <td className="text-muted px-3 py-3">{m.managerName ?? '—'}</td>
-                  <td className="text-muted px-3 py-3">{m.location}</td>
-                  <td className="px-3 py-3">
-                    <TodayBadge today={m.today} />
-                  </td>
-                  {data.canManage ? (
-                    <td className="px-5 py-3 text-right">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => setMoving(m)}
-                        aria-label={t('moveLabel', { name: m.name })}
-                      >
-                        {t('move')}
-                      </Button>
-                    </td>
-                  ) : null}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+                      <span className="text-subtle block truncate text-xs">{m.title}</span>
+                    </span>
+                  </Link>
+                </TableCell>
+                <TableCell className="text-muted px-3 py-3">{m.managerName ?? '—'}</TableCell>
+                <TableCell className="text-muted px-3 py-3">{m.location}</TableCell>
+                <TableCell className="px-3 py-3">
+                  <TodayBadge today={m.today} />
+                </TableCell>
+                {data.canManage ? (
+                  <TableCell className="px-5 py-3 text-right">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setMoving(m)}
+                      aria-label={t('moveLabel', { name: m.name })}
+                    >
+                      {t('move')}
+                    </Button>
+                  </TableCell>
+                ) : null}
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       )}
       <p className="text-subtle text-xs">{t('footnote')}</p>
 

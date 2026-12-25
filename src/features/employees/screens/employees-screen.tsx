@@ -7,17 +7,15 @@ import { z } from 'zod';
 import { useTranslations } from 'next-intl';
 import {
   Button,
+  Chip,
+  ChipGroup,
   EmptyState,
   Input,
   Select,
   SkeletonTable,
-  Tabs,
-  TabsList,
-  TabsTrigger,
   toast,
 } from '@kineticui/ui';
 import { BriefcaseIcon, SearchIcon, UserPlusIcon } from '@kineticui/icons';
-import { cn } from '@kineticui/core';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 import { SEARCH_DEBOUNCE_MS } from '@/shared/constants/app.constants';
 import { INVITE_TTL_DAYS } from '@/shared/constants/auth.constants';
@@ -89,30 +87,19 @@ export function EmployeesScreen({ now }: { now: string }) {
       </header>
 
       <div className="flex flex-wrap items-center gap-3">
-        <Tabs
-          defaultValue={EmployeeStage.Active}
-          value={stage}
-          onValueChange={(value) => setStage(value as EmployeeStage)}
-          variant="pill"
+        <ChipGroup
+          aria-label={t('stagesLabel')}
+          value={[stage]}
+          onValueChange={([next]) => next && setStage(next as EmployeeStage)}
+          allowDeselect={false}
         >
-          <TabsList aria-label={t('stagesLabel')}>
-            {EMPLOYEE_STAGES.map((s) => (
-              <TabsTrigger key={s} value={s} className="whitespace-nowrap">
-                {t(`stages.${s}`)}
-                <span
-                  className={cn(
-                    'ml-2 rounded-full px-1.5 text-[11px] tabular-nums',
-                    s === stage
-                      ? 'bg-accent text-accent-foreground'
-                      : 'bg-surface-raised text-subtle',
-                  )}
-                >
-                  {list.data?.counts[s] ?? '·'}
-                </span>
-              </TabsTrigger>
-            ))}
-          </TabsList>
-        </Tabs>
+          {EMPLOYEE_STAGES.map((s) => (
+            <Chip key={s} value={s} size="sm">
+              {t(`stages.${s}`)}
+              <span className="tabular-nums opacity-70">{list.data?.counts[s] ?? '·'}</span>
+            </Chip>
+          ))}
+        </ChipGroup>
 
         <Input
           leading={<SearchIcon />}

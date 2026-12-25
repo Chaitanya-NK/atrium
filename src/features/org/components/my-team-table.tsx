@@ -2,7 +2,15 @@
 
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
-import { Badge } from '@kineticui/ui';
+import {
+  Badge,
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from '@kineticui/ui';
 import { PersonAvatar } from '@/features/people';
 import { ROUTES } from '@/shared/constants/routes';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
@@ -21,64 +29,64 @@ export function MyTeamTable({ members, showManager, myEmployeeId }: MyTeamTableP
   const t = useTranslations('org.myTeam');
 
   return (
-    <div className="border-border bg-surface overflow-x-auto rounded-2xl border">
-      <table className="w-full min-w-[960px] border-collapse text-sm">
-        <thead>
-          <tr className="text-subtle text-left text-xs">
-            <th className="px-5 py-3 font-medium">{t('columns.person')}</th>
-            <th className="px-3 py-3 font-medium">{t('columns.team')}</th>
-            {showManager ? <th className="px-3 py-3 font-medium">{t('columns.manager')}</th> : null}
-            <th className="px-3 py-3 font-medium">{t('columns.today')}</th>
-            <th className="px-3 py-3 font-medium">{t('columns.leaveLeft')}</th>
-            <th className="px-5 py-3 font-medium">{t('columns.nextLeave')}</th>
-          </tr>
-        </thead>
-        <tbody>
-          {members.map((m) => (
-            <tr key={m.id} className="border-border border-t">
-              <td className="px-5 py-3">
-                <Link
-                  href={ROUTES.person(m.id)}
-                  className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
-                >
-                  <PersonAvatar id={m.id} name={m.name} photoVersion={m.photoVersion} size="sm" />
-                  <span className="min-w-0">
-                    <span className="flex items-center gap-2 font-medium">
-                      <span className="truncate">{m.name}</span>
-                      {m.onNotice ? <Badge variant="warning">{t('onNotice')}</Badge> : null}
-                    </span>
-                    <span className="text-subtle block truncate text-xs">{m.title}</span>
+    <Table className="min-w-[960px]">
+      <TableHead>
+        <TableRow className="text-subtle text-left text-xs">
+          <TableHeader className="px-5 py-3 font-medium">{t('columns.person')}</TableHeader>
+          <TableHeader className="px-3 py-3 font-medium">{t('columns.team')}</TableHeader>
+          {showManager ? (
+            <TableHeader className="px-3 py-3 font-medium">{t('columns.manager')}</TableHeader>
+          ) : null}
+          <TableHeader className="px-3 py-3 font-medium">{t('columns.today')}</TableHeader>
+          <TableHeader className="px-3 py-3 font-medium">{t('columns.leaveLeft')}</TableHeader>
+          <TableHeader className="px-5 py-3 font-medium">{t('columns.nextLeave')}</TableHeader>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {members.map((m) => (
+          <TableRow key={m.id}>
+            <TableCell className="px-5 py-3">
+              <Link
+                href={ROUTES.person(m.id)}
+                className="flex items-center gap-3 rounded-lg focus-visible:outline-2"
+              >
+                <PersonAvatar id={m.id} name={m.name} photoVersion={m.photoVersion} size="sm" />
+                <span className="min-w-0">
+                  <span className="flex items-center gap-2 font-medium">
+                    <span className="truncate">{m.name}</span>
+                    {m.onNotice ? <Badge variant="warning">{t('onNotice')}</Badge> : null}
                   </span>
+                  <span className="text-subtle block truncate text-xs">{m.title}</span>
+                </span>
+              </Link>
+            </TableCell>
+            <TableCell className="px-3 py-3">
+              {m.teamId && m.teamName ? (
+                <Link href={ROUTES.team(m.teamId)} className="hover:underline">
+                  {m.teamName}
                 </Link>
-              </td>
-              <td className="px-3 py-3">
-                {m.teamId && m.teamName ? (
-                  <Link href={ROUTES.team(m.teamId)} className="hover:underline">
-                    {m.teamName}
-                  </Link>
-                ) : (
-                  <span className="text-subtle">—</span>
-                )}
-              </td>
-              {showManager ? (
-                <td className="text-muted px-3 py-3">
-                  {m.managerId === myEmployeeId ? t('you') : (m.managerName ?? '—')}
-                </td>
-              ) : null}
-              <td className="px-3 py-3">
-                <TodayBadge today={m.today} />
-              </td>
-              <td className="px-3 py-3">
-                <BalancesCell balances={m.balances} />
-              </td>
-              <td className="px-5 py-3">
-                <NextLeaveCell leave={m.nextLeave} />
-              </td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
+              ) : (
+                <span className="text-subtle">—</span>
+              )}
+            </TableCell>
+            {showManager ? (
+              <TableCell className="text-muted px-3 py-3">
+                {m.managerId === myEmployeeId ? t('you') : (m.managerName ?? '—')}
+              </TableCell>
+            ) : null}
+            <TableCell className="px-3 py-3">
+              <TodayBadge today={m.today} />
+            </TableCell>
+            <TableCell className="px-3 py-3">
+              <BalancesCell balances={m.balances} />
+            </TableCell>
+            <TableCell className="px-5 py-3">
+              <NextLeaveCell leave={m.nextLeave} />
+            </TableCell>
+          </TableRow>
+        ))}
+      </TableBody>
+    </Table>
   );
 }
 

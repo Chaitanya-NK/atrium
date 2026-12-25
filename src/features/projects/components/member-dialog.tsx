@@ -194,6 +194,7 @@ export function MemberDialog({ project, member, today, open, onOpenChange }: Mem
               <FormField name="joinedOn" label={t('joined')} required>
                 {(field) => (
                   <DatePicker
+                    id={field.id}
                     locale={locale}
                     placeholder={t('datePlaceholder')}
                     value={field.value ? fromDateOnly(field.value) : undefined}

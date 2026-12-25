@@ -271,6 +271,7 @@ export function ProjectFormDialog({ project, today, open, onOpenChange }: Projec
             <FormField name="startDate" label={t('start')} required>
               {(field) => (
                 <DatePicker
+                  id={field.id}
                   locale={locale}
                   placeholder={t('datePlaceholder')}
                   value={field.value ? fromDateOnly(field.value) : undefined}
@@ -282,6 +283,7 @@ export function ProjectFormDialog({ project, today, open, onOpenChange }: Projec
               {(field) => (
                 <div className="flex items-center gap-2">
                   <DatePicker
+                    id={field.id}
                     locale={locale}
                     placeholder={t('datePlaceholder')}
                     value={field.value ? fromDateOnly(field.value) : undefined}

@@ -4,7 +4,16 @@ import { useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { z } from 'zod';
 import { useTranslations } from 'next-intl';
-import { Button, Checkbox, EmptyState, Skeleton, Tabs, TabsList, TabsTrigger } from '@kineticui/ui';
+import {
+  Button,
+  Chip,
+  ChipGroup,
+  EmptyState,
+  Skeleton,
+  Tabs,
+  TabsList,
+  TabsTrigger,
+} from '@kineticui/ui';
 import { KanbanIcon, PlusIcon } from '@kineticui/icons';
 import { ProjectCard } from '../components/project-card';
 import { ProjectFormDialog } from '../components/project-form-dialog';
@@ -88,27 +97,23 @@ export function ProjectsScreen({ today }: { today: string }) {
       ) : (
         <>
           <div className="flex flex-wrap items-center gap-4">
-            <Tabs
-              defaultValue={ProjectsFilter.Open}
-              value={filter}
-              onValueChange={(v) => setFilter(v as ProjectsFilter)}
-              variant="pill"
+            <ChipGroup
+              aria-label={t('filterLabel')}
+              value={[filter]}
+              onValueChange={([next]) => next && setFilter(next as ProjectsFilter)}
+              allowDeselect={false}
             >
-              <TabsList aria-label={t('filterLabel')} className="flex-wrap">
-                {Object.values(ProjectsFilter).map((f) => (
-                  <TabsTrigger key={f} value={f} className="whitespace-nowrap">
-                    {t(`filters.${f}`)}
-                    <span className="text-subtle ml-1.5 text-xs">{counts[f]}</span>
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
+              {Object.values(ProjectsFilter).map((f) => (
+                <Chip key={f} value={f} size="sm">
+                  {t(`filters.${f}`)}
+                  <span className="opacity-70">{counts[f]}</span>
+                </Chip>
+              ))}
+            </ChipGroup>
             <span className="flex-1" />
-            <Checkbox
-              label={t('onlyMine')}
-              checked={onlyMine}
-              onCheckedChange={(checked) => setOnlyMine(checked === true)}
-            />
+            <Chip size="sm" checked={onlyMine} onCheckedChange={setOnlyMine}>
+              {t('onlyMine')}
+            </Chip>
           </div>
 
           {shown.length === 0 ? (

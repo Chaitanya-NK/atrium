@@ -1,4 +1,5 @@
 import { useFormatter, useTranslations } from 'next-intl';
+import { DataList } from '@kineticui/ui';
 import { AtriumMark } from '@/shared/components/layout/atrium-mark';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
 import type { InviteSummary } from '../schemas/accept-invite.schema';
@@ -40,14 +41,14 @@ export function InvitePanel({ invite }: { invite: InviteSummary }) {
           <h3 className="text-subtle text-xs font-medium tracking-wide uppercase">
             {t('acceptInvite.firstDay')}
           </h3>
-          <dl className="grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-2.5 text-sm">
-            {rows.map((row) => (
-              <div key={row.label} className="contents">
-                <dt className="text-muted">{row.label}</dt>
-                <dd className="font-medium">{row.value}</dd>
-              </div>
-            ))}
-          </dl>
+          <DataList
+            divided={false}
+            labelWidth={96}
+            items={rows.map((row) => ({
+              label: row.label,
+              value: <span className="font-medium">{row.value}</span>,
+            }))}
+          />
         </section>
       </div>
       <span />
