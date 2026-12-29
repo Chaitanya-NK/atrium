@@ -15,6 +15,7 @@ update departments set head_id = null;
 update employees set team_id = null;
 delete from teams;
 delete from onboardings;
+delete from policies;
 delete from onboarding_template_tasks where department_id is not null;
 delete from tickets;
 update ticket_counters set last = 0;
@@ -1088,6 +1089,71 @@ begin
     insert into employee_document_events (employee_id, kind, title, actor_id, created_at)
     values (v_emp, 'added', d.title, v_by, now() - make_interval(days => d.days_ago));
   end loop;
+end;
+$$;
+
+-- 28. Policies. Code of conduct just got version 3 and asks everyone again; IT and data
+-- security got version 2. About two in three have confirmed each. Rahul still has both to do.
+-- The PDFs are stand-ins (nothing in storage).
+create temp table demo_policies (title text, category text, needs_ack boolean, versions int,
+                                 asks text, changes text, days_ago int, confirm_in int, share int)
+  on commit drop;
+insert into demo_policies values
+  ('Code of conduct', 'people', true, 3, '1,2,3', 'New section on using AI tools. Gifts from vendors: limit raised to ₹2,000. Clearer steps for reporting a concern.', 9, 12, 65),
+  ('IT and data security', 'it', true, 2, '1,2', 'Passwords now need a manager like Bitwarden. Lost laptops are reported to IT within an hour.', 11, 2, 85),
+  ('Prevention of sexual harassment (POSH)', 'people', true, 1, '1', null, 640, null, 100),
+  ('Leave policy', 'people', true, 4, '1,4', 'Carry-forward of earned leave raised to 15 days.', 362, null, 100),
+  ('Work from home', 'people', true, 2, '1,2', 'Two office days a week for Hyderabad and Bengaluru.', 500, null, 98),
+  ('Travel and expenses', 'finance', false, 1, '1', null, 690, null, 0),
+  ('Holiday list 2027', 'people', false, 1, '1', null, 28, null, 0);
+
+do $$
+declare
+  p demo_policies;
+  v_id uuid;
+  v_hr uuid := (select id from employees where emp_code = 'LUM005');
+  v_up uuid;
+  v int;
+begin
+  for p in select * from demo_policies loop
+    insert into policies (title, category, needs_ack, created_by, created_at)
+    values (p.title, p.category::policy_category, p.needs_ack, v_hr,
+            now() - make_interval(days => p.days_ago + 400))
+    returning id into v_id;
+    for v in 1 .. p.versions loop
+      insert into uploads (owner_id, storage_key, content_type, status)
+      values (v_hr, 'policies/demo-' || gen_random_uuid() || '.pdf', 'application/pdf', 'attached')
+      returning id into v_up;
+      insert into policy_versions (policy_id, version, upload_id, file_name, size_bytes, changes,
+                                   asks_again, confirm_by, published_by, published_at)
+      values (v_id, v, v_up,
+              lower(replace(replace(p.title, ' ', '-'), '(', '')) || '-v' || v || '.pdf',
+              180000 + v * 20000,
+              case when v = p.versions and v > 1 then p.changes end,
+              v::text = any(string_to_array(p.asks, ',')),
+              case when v = p.versions and p.confirm_in is not null then current_date + p.confirm_in end,
+              v_hr,
+              now() - make_interval(days => p.days_ago + (p.versions - v) * 300));
+    end loop;
+    if p.needs_ack then
+      -- Everyone confirmed the earlier versions that asked; a share confirmed the newest.
+      insert into policy_acks (policy_id, employee_id, version, acked_at)
+      select v_id, e.id, x.version, x.published_at + interval '2 days'
+      from employees e
+      cross join lateral (select pv.version, pv.published_at from policy_versions pv
+                          where pv.policy_id = v_id and pv.asks_again
+                            and (pv.version < policies_required_version(v_id)
+                                 or ('x' || substr(md5(e.emp_code || p.title), 1, 4))::bit(16)::int % 100 < p.share)
+                          ) x
+      where e.status <> 'exited' and e.join_date < current_date - 30
+        and not (e.emp_code = 'LUM014' and x.version = policies_required_version(v_id)
+                 and p.title in ('Code of conduct', 'IT and data security'));
+      update policy_acks a set acked_at = least(a.acked_at, now() - interval '1 hour') where a.policy_id = v_id;
+    end if;
+  end loop;
+  -- Joiners' "confirm the policies" to-dos follow what they have confirmed.
+  perform policies_sync_onboarding(o.employee_id, v_hr)
+  from onboardings o;
 end;
 $$;
 

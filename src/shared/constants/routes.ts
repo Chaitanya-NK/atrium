@@ -43,6 +43,9 @@ export const ROUTES = {
   myAssets: '/assets/mine',
   /** Your ID, contract, letters and tax forms. */
   myDocuments: '/documents',
+  policies: '/policies',
+  policy: (id: string) => `/policies/${id}`,
+  managePolicies: '/policies/manage',
   asset: (id: string) => `/assets/${id}`,
   /** The printable handover form for one person (its own page, without the sidebar). */
   assetHandover: (employeeId: string) => `/handover/${employeeId}`,

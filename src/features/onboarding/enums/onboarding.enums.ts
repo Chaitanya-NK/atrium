@@ -19,6 +19,7 @@ export enum OnboardingLink {
   Documents = 'documents',
   Kit = 'kit',
   Plan = 'plan',
+  Policies = 'policies',
 }
 
 /** Must match onboarding_document_kind in SQL. */

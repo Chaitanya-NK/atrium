@@ -30,6 +30,7 @@ export const LINKS_FOR_OWNER: Record<OnboardingOwner, readonly OnboardingLink[]>
     OnboardingLink.Bank,
     OnboardingLink.Documents,
     OnboardingLink.Kit,
+    OnboardingLink.Policies,
   ],
   [OnboardingOwner.Buddy]: [],
 };

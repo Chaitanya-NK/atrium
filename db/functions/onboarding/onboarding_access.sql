@@ -98,6 +98,8 @@ begin
   from onboarding_template_tasks t
   where t.department_id is null or t.department_id = v_emp.department_id;
 
+  -- With no policy to confirm, that to-do is already done.
+  perform policies_sync_onboarding(v_emp.id, p_hr_id);
   return v_id;
 end;
 $$;

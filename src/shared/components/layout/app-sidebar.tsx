@@ -3,7 +3,7 @@
 import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
-import { Sidebar, SidebarItem, SidebarSection } from '@kineticui/ui';
+import { Badge, Sidebar, SidebarItem, SidebarSection } from '@kineticui/ui';
 import {
   BriefcaseIcon,
   CalendarCheckIcon,
@@ -32,6 +32,7 @@ import {
   MessageSquareIcon,
   InboxIcon,
   UserPlusIcon,
+  BookOpenIcon,
 } from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
@@ -55,6 +56,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   helpReport: FileTextIcon,
   allocation: GaugeIcon,
   moments: SparkleIcon,
+  policies: BookOpenIcon,
   attendance: ClockIcon,
   leaves: CalendarIcon,
   holidays: CalendarDaysIcon,
@@ -71,9 +73,11 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
 interface AppSidebarProps {
   roles: readonly RoleKey[];
   footer: ReactNode;
+  /** Counts worked out on the server, shown beside an item (0 or missing shows nothing). */
+  badges?: Partial<Record<NavKey, number>>;
 }
 
-export function AppSidebar({ roles, footer }: AppSidebarProps) {
+export function AppSidebar({ roles, footer, badges = {} }: AppSidebarProps) {
   const t = useTranslations();
   const pathname = usePathname();
 
@@ -103,6 +107,7 @@ export function AppSidebar({ roles, footer }: AppSidebarProps) {
           <SidebarSection key={section} title={t(`nav.sections.${section}`)}>
             {items.map((item) => {
               const Icon = NAV_ICONS[item.key];
+              const count = badges[item.key] ?? 0;
               return (
                 <SidebarItem
                   key={item.key}
@@ -110,6 +115,13 @@ export function AppSidebar({ roles, footer }: AppSidebarProps) {
                   label={t(`nav.${item.key}`)}
                   icon={<Icon />}
                   active={item.key === activeKey}
+                  badge={
+                    count > 0 ? (
+                      <Badge variant="solid" size="sm" aria-label={t('nav.badge', { count })}>
+                        {count}
+                      </Badge>
+                    ) : undefined
+                  }
                 />
               );
             })}

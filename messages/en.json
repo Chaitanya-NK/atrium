@@ -135,6 +135,7 @@
     "orgChart": "Org chart",
     "teams": "Teams",
     "moments": "Moments",
+    "policies": "Policies",
     "attendance": "Attendance",
     "leaves": "Leaves",
     "teamCalendar": "Team calendar",
@@ -157,7 +158,8 @@
     "helpQueue": "Help queue",
     "helpReport": "Helpdesk report",
     "onboarding": "Onboarding",
-    "myDocuments": "My documents"
+    "myDocuments": "My documents",
+    "badge": "{count, plural, one {# to do} other {# to do}}"
   },
   "auth": {
     "signOut": "Sign out"
@@ -3176,7 +3178,8 @@
       "bank": "bank details",
       "documents": "documents",
       "kit": "welcome kit",
-      "plan": "first-week plan"
+      "plan": "first-week plan",
+      "policies": "policies"
     },
     "phase": {
       "before": "Before day 1",
@@ -3386,7 +3389,7 @@
       "emptyBody": "People in this department get the company tasks only.",
       "joinerSees": "Joiner sees it",
       "teamOnly": "Team only",
-      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} plan {ticks itself when the plan is saved} personal {ticks itself when they send their details} bank {ticks itself when they send their bank details} documents {ticks itself when their ID proof and contract are in} kit {ticks itself when they pick their kit} other {ticks itself when IT hands over the {label}}}"
+      "ticksItself": "{what, select, buddy {ticks itself when a buddy is picked} plan {ticks itself when the plan is saved} personal {ticks itself when they send their details} bank {ticks itself when they send their bank details} documents {ticks itself when their ID proof and contract are in} kit {ticks itself when they pick their kit} policies {ticks itself when they confirm the policies} other {ticks itself when IT hands over the {label}}}"
     },
     "templateTask": {
       "newTitle": "New task for {template}",
@@ -3400,7 +3403,7 @@
       "dueHint": "Days from the start date: −7 is a week before, 0 is day 1.",
       "link": "Ticks itself",
       "noLink": "No, someone ticks it",
-      "linkOption": "{what, select, buddy {When a buddy is picked} plan {When the first-week plan is saved} personal {When they send their personal details} bank {When they send their bank details} documents {When their ID proof and contract are in} kit {When they pick their welcome kit} other {When IT hands over a {label}}}",
+      "linkOption": "{what, select, buddy {When a buddy is picked} plan {When the first-week plan is saved} personal {When they send their personal details} bank {When they send their bank details} documents {When their ID proof and contract are in} kit {When they pick their welcome kit} policies {When they confirm the company policies} other {When IT hands over a {label}}}",
       "joinerSees": "The joiner sees it on their welcome page",
       "joinerAlwaysSees": "Joiners always see their own tasks.",
       "remove": "Remove",
@@ -3441,11 +3444,13 @@
       "laterTitle": "Your first weeks",
       "laterHint": "What's planned, and who's doing it. Tick your own as you go.",
       "change": "Change",
+      "view": "View",
       "open": {
         "personal": "Fill in",
         "bank": "Add",
         "documents": "Upload",
-        "kit": "Pick"
+        "kit": "Pick",
+        "policies": "Read"
       },
       "status": {
         "personal": "Saved",
@@ -3798,6 +3803,242 @@
         "forbidden": "You can't change this.",
         "invalid_input": "Check the fields and try again.",
         "server_error": "Something went wrong. Try again."
+      }
+    }
+  },
+  "policies": {
+    "title": "Policies",
+    "subtitle": "How we work at Lumen. Some ask you to confirm you've read them.",
+    "manageLink": "Manage policies",
+    "manage": {
+      "title": "Manage policies",
+      "subtitle": "Upload policies as PDFs, ask people to confirm them, and see who still has to.",
+      "library": "See the library",
+      "new": "New policy",
+      "retired": "Retired",
+      "emptyTitle": "No policies yet",
+      "emptyBody": "Publish the first one: a code of conduct is a good start.",
+      "errorTitle": "Policies didn't load",
+      "errorBody": "Refresh the page to try again.",
+      "stats": {
+        "policies": "Policies",
+        "policiesHint": "{count, plural, =0 {none ask people to confirm} one {# asks people to confirm} other {# ask people to confirm}}",
+        "waiting": "Confirmations to come",
+        "waitingHint": "{count, plural, =0 {nobody is behind} one {across # policy} other {across # policies}}",
+        "complete": "Everyone confirmed",
+        "completeHint": "of {count, plural, one {# policy} other {# policies}} that ask"
+      },
+      "table": {
+        "policy": "Policy",
+        "version": "Version",
+        "confirmed": "Confirmed",
+        "by": "By",
+        "reference": "For reference",
+        "confirmedOf": "{done} of {total} confirmed"
+      }
+    },
+    "search": "Search policies",
+    "filtersLabel": "Show",
+    "filters": {
+      "all": "All",
+      "due": "To read · {count}"
+    },
+    "noMatch": "No policies match.",
+    "emptyTitle": "No policies yet",
+    "emptyBody": "When HR publishes one, it shows here.",
+    "errorTitle": "Policies didn't load",
+    "errorBody": "Refresh the page to try again.",
+    "banner": {
+      "title": "{count, plural, one {# policy needs your OK} other {# policies need your OK}}",
+      "body": "Read each one and confirm. It takes a few minutes, and HR can see when you did.",
+      "start": "Start with {title}"
+    },
+    "categories": {
+      "people": "People",
+      "it": "IT",
+      "finance": "Finance",
+      "other": "Other"
+    },
+    "card": {
+      "updated": "Updated {date}",
+      "due": "Read and confirm",
+      "dueNew": "New version: read and confirm",
+      "by": "by {date}",
+      "done": "You confirmed on {date}",
+      "doneUndated": "Confirmed",
+      "reference": "For reference",
+      "retired": "Retired"
+    },
+    "page": {
+      "back": "Policies",
+      "version": "Version {version}",
+      "updated": "updated {date}",
+      "updatedBy": "updated {date} by {name}",
+      "download": "Download PDF",
+      "openTab": "Open in a new tab",
+      "viewer": "{title} (PDF)",
+      "retired": "Retired",
+      "changed": "What changed in version {version}",
+      "versions": "Versions",
+      "current": "Current",
+      "older": "Earlier version",
+      "youConfirmed": "You confirmed on {date}",
+      "open": "Open",
+      "missingTitle": "This policy isn't here",
+      "missingBody": "It may have been retired, or the link is wrong."
+    },
+    "confirm": {
+      "title": "Read and confirm",
+      "ask": "HR asks everyone to confirm version {version}.",
+      "askBy": "HR asks everyone to confirm version {version} by {date}.",
+      "statement": "I've read {title}, version {version}, and will follow it.",
+      "submit": "Confirm",
+      "confirming": "Confirming…",
+      "confirmed": "Thanks. You confirmed {title}.",
+      "doneTitle": "You confirmed this version",
+      "doneBody": "On {date} at {time}. HR can see when you confirmed; nothing else is recorded.",
+      "doneUndated": "HR can see when you confirmed; nothing else is recorded.",
+      "errors": {
+        "not_found": "This policy isn't here any more.",
+        "nothing_to_confirm": "There's nothing to confirm on this one.",
+        "version_changed": "A newer version was just published. Refresh to read it.",
+        "server_error": "Couldn't confirm. Try again.",
+        "forbidden": "You can't confirm this policy.",
+        "invalid_input": "Couldn't confirm. Try again.",
+        "unauthenticated": "Sign in again to confirm."
+      }
+    },
+    "file": {
+      "none": "No PDF chosen",
+      "rules": "PDF only · up to {max} MB",
+      "choose": "Choose PDF",
+      "other": "Choose another",
+      "sending": "Uploading"
+    },
+    "form": {
+      "newTitle": "New policy",
+      "newSubtitle": "Upload it as a PDF. Everyone can read it once it's published.",
+      "editTitle": "Edit policy",
+      "editSubtitle": "Change its name, category, or whether people confirm it. To change the PDF, publish a new version.",
+      "name": "Name",
+      "namePlaceholder": "e.g. Code of conduct",
+      "category": "Category",
+      "needsAck": "Ask everyone to confirm they've read it",
+      "needsAckHint": "Joiners get it on their welcome page too.",
+      "confirmBy": "Confirm by",
+      "confirmByHint": "Optional. Shown to people, and HR can remind them.",
+      "confirmByPlaceholder": "No date",
+      "cancel": "Cancel",
+      "publish": "Publish",
+      "publishing": "Publishing…",
+      "save": "Save",
+      "saving": "Saving…",
+      "done": "Done",
+      "published": "{title} is published.",
+      "saved": "Saved.",
+      "errors": {
+        "title_invalid": "Give it a name of up to {max} characters.",
+        "title_taken": "There's already a policy with this name.",
+        "category_required": "Pick a category.",
+        "confirm_by_invalid": "Pick today or a later day.",
+        "invalid_upload": "That upload didn't go through. Choose the PDF again.",
+        "file_required": "Choose the PDF.",
+        "type": "Only PDF files.",
+        "size": "That PDF is bigger than {max} MB.",
+        "upload": "Couldn't upload the PDF. Try again.",
+        "too_many_pending": "Too many uploads at once. Try again in a minute.",
+        "not_found": "This policy isn't here any more.",
+        "server_error": "Something went wrong. Try again.",
+        "forbidden": "Only HR can do this.",
+        "invalid_input": "Check the fields and try again.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "version": {
+      "title": "New version of {title}",
+      "subtitle": "This will be version {version}. Earlier versions stay readable.",
+      "changes": "What changed",
+      "changesHint": "Shown beside the policy. Optional.",
+      "changesPlaceholder": "e.g. New section on using AI tools",
+      "asksAgainLabel": "Confirmation",
+      "asksAgain": "Ask everyone to confirm version {version}",
+      "asksAgainHint": "Leave it off for a small fix: earlier confirmations still count.",
+      "confirmBy": "Confirm by",
+      "confirmByPlaceholder": "No date",
+      "cancel": "Cancel",
+      "publish": "Publish version {version}",
+      "publishing": "Publishing…",
+      "done": "Done",
+      "published": "{title} version {version} is published.",
+      "errors": {
+        "changes_too_long": "Keep it to {max} characters.",
+        "confirm_by_invalid": "Pick today or a later day.",
+        "invalid_upload": "That upload didn't go through. Choose the PDF again.",
+        "file_required": "Choose the PDF.",
+        "type": "Only PDF files.",
+        "size": "That PDF is bigger than {max} MB.",
+        "upload": "Couldn't upload the PDF. Try again.",
+        "too_many_pending": "Too many uploads at once. Try again in a minute.",
+        "not_found": "This policy isn't here any more.",
+        "server_error": "Something went wrong. Try again.",
+        "forbidden": "Only HR can do this.",
+        "invalid_input": "Check the fields and try again.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "panel": {
+      "summary": "{done} of {total} people confirmed version {version}.",
+      "summaryBy": "{done} of {total} people confirmed version {version}, due {date}.",
+      "reference": "For reference: nobody needs to confirm it.",
+      "retiredSummary": "Retired: hidden from everyone but HR.",
+      "newVersion": "New version",
+      "edit": "Edit",
+      "retire": "Retire",
+      "restore": "Bring back",
+      "retireTitle": "Retire {title}?",
+      "retireBody": "It disappears from the library and nobody has to confirm it. Confirmations so far are kept, and you can bring it back.",
+      "retireConfirm": "Retire",
+      "cancel": "Cancel",
+      "retiredDone": "Retired.",
+      "restoredDone": "It's back in the library.",
+      "stillToConfirm": "Still to confirm · {count}",
+      "remind": "Remind them",
+      "reminding": "Sending…",
+      "reminded": "{count, plural, one {Reminder sent to # person.} other {Reminders sent to # people.}}",
+      "pendingError": "Couldn't load who's left.",
+      "joining": "Joining",
+      "onNotice": "On notice",
+      "everyone": "Everyone has confirmed this version.",
+      "errors": {
+        "not_found": "This policy isn't here any more.",
+        "nothing_pending": "Everyone has already confirmed.",
+        "already_reminded": "You already reminded them today.",
+        "server_error": "Something went wrong. Try again.",
+        "forbidden": "Only HR can do this.",
+        "invalid_input": "Something went wrong. Try again.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "welcome": {
+      "title": "Company policies",
+      "subtitle": "Open each one, read it, and confirm. This to-do ticks itself once they're all done.",
+      "version": "Version {version}",
+      "open": "Open PDF",
+      "statement": "I've read it and will follow it.",
+      "confirm": "Confirm",
+      "confirmed": "Confirmed",
+      "allDone": "All confirmed. Thanks!",
+      "done": "Done",
+      "later": "Later",
+      "error": "Couldn't load the policies. Try again.",
+      "errors": {
+        "not_found": "This policy isn't here any more.",
+        "nothing_to_confirm": "There's nothing to confirm on this one.",
+        "version_changed": "A newer version was just published. Open it again.",
+        "server_error": "Couldn't confirm. Try again.",
+        "forbidden": "You can't confirm this policy.",
+        "invalid_input": "Couldn't confirm. Try again.",
+        "unauthenticated": "Sign in again."
       }
     }
   }

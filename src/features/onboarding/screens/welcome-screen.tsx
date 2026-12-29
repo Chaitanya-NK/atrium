@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { AvatarStack, Button, Checkbox, EmptyState, Skeleton, toast } from '@kineticui/ui';
 import { CheckCircleIcon, CircleIcon, MailIcon, MapPinIcon, SparkleIcon } from '@kineticui/icons';
 import { PersonAvatar, photoSrc } from '@/features/people';
+import { PoliciesDueDialog } from '@/features/policies';
 import { ROUTES } from '@/shared/constants/routes';
 import { avatarColor } from '@/shared/utils/avatar.utils';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
@@ -24,12 +25,17 @@ import type { Welcome, WelcomeTask } from '../schemas/welcome.schema';
 import { daysBetween, groupByPhase, isLate } from '../utils/onboarding.utils';
 
 type Form =
-  OnboardingLink.Personal | OnboardingLink.Bank | OnboardingLink.Documents | OnboardingLink.Kit;
+  | OnboardingLink.Personal
+  | OnboardingLink.Bank
+  | OnboardingLink.Documents
+  | OnboardingLink.Kit
+  | OnboardingLink.Policies;
 const FORMS: readonly OnboardingLink[] = [
   OnboardingLink.Personal,
   OnboardingLink.Bank,
   OnboardingLink.Documents,
   OnboardingLink.Kit,
+  OnboardingLink.Policies,
 ];
 
 /** A joiner's own page: what to sort before day 1, who they'll work with, their first weeks. */
@@ -116,7 +122,9 @@ function WelcomeBody({ data, today }: { data: Welcome; today: string }) {
           variant={task.doneAt ? 'ghost' : 'primary'}
           onClick={() => setForm(form0)}
         >
-          {task.doneAt ? t('change') : t(`open.${form0}`)}
+          {task.doneAt
+            ? t(form0 === OnboardingLink.Policies ? 'view' : 'change')
+            : t(`open.${form0}`)}
         </Button>
       );
     }
@@ -341,6 +349,7 @@ function WelcomeBody({ data, today }: { data: Welcome; today: string }) {
         open={form === OnboardingLink.Kit}
         onClose={() => setForm(null)}
       />
+      <PoliciesDueDialog open={form === OnboardingLink.Policies} onClose={() => setForm(null)} />
     </div>
   );
 }
