@@ -1046,4 +1046,49 @@ select a.id, 'assigned', a.holder_id, 'With charger', a.assigned_on,
        (select id from employees where emp_code = case when a.tag = 'LT-042' then 'LUM025' else 'LUM024' end)
 from assets a where a.tag in ('LT-041', 'LT-042');
 
+-- 27. Documents. Rahul has a full file except an address proof; a few others have some. The
+-- files themselves are stand-ins (nothing in storage), so opening one doesn't work locally.
+create temp table demo_docs (code text, by_code text, category text, title text, required text,
+                             file_name text, kb int, source text, days_ago int) on commit drop;
+insert into demo_docs values
+  ('LUM014', 'LUM014', 'id', 'PAN card', 'PAN card', 'pan.pdf', 410, 'self', 1760),
+  ('LUM014', 'LUM014', 'id', 'Aadhaar (front and back)', 'Aadhaar', 'aadhaar.jpg', 1230, 'self', 1760),
+  ('LUM014', 'LUM014', 'contract', 'Employment contract (signed)', 'Signed contract', 'contract.pdf', 820, 'self', 1760),
+  ('LUM014', 'LUM005', 'contract', 'Offer letter', null, 'offer-letter.pdf', 210, 'hr', 1773),
+  ('LUM014', 'LUM005', 'contract', 'Appraisal letter 2025', null, 'appraisal-2025.pdf', 300, 'hr', 636),
+  ('LUM014', 'LUM014', 'education', 'B.Tech degree certificate', 'Highest degree', 'btech.pdf', 2150, 'self', 1758),
+  ('LUM014', 'LUM014', 'education', 'Relieving letter, Infosys', null, 'relieving-infosys.pdf', 310, 'self', 1758),
+  ('LUM014', 'LUM026', 'payroll', 'Form 16, FY 2025–26', null, 'form16-2025-26.pdf', 520, 'hr', 198),
+  ('LUM012', 'LUM012', 'id', 'PAN card', 'PAN card', 'pan.pdf', 380, 'self', 900),
+  ('LUM012', 'LUM012', 'contract', 'Signed contract', 'Signed contract', 'contract.pdf', 760, 'self', 900),
+  ('LUM031', 'LUM005', 'contract', 'Offer letter', null, 'offer-letter.pdf', 200, 'hr', 400),
+  ('LUM031', 'LUM026', 'payroll', 'Form 16, FY 2025–26', null, 'form16-2025-26.pdf', 510, 'hr', 198);
+
+do $$
+declare
+  d demo_docs;
+  v_emp uuid;
+  v_by uuid;
+  v_upload uuid;
+begin
+  for d in select * from demo_docs loop
+    select id into v_emp from employees where emp_code = d.code;
+    select id into v_by from employees where emp_code = d.by_code;
+    insert into uploads (owner_id, storage_key, content_type, status, created_at)
+    values (v_by, 'documents/demo-' || gen_random_uuid() || '.' || split_part(d.file_name, '.', 2),
+            case when d.file_name like '%.jpg' then 'image/jpeg' else 'application/pdf' end,
+            'attached', now() - make_interval(days => d.days_ago))
+    returning id into v_upload;
+    insert into employee_documents (employee_id, category, title, required_type_id, upload_id,
+                                    file_name, size_bytes, source, added_by, created_at)
+    values (v_emp, d.category::document_category, d.title,
+            (select id from required_document_types where title = d.required), v_upload,
+            d.file_name, d.kb * 1024, d.source::document_source, v_by,
+            now() - make_interval(days => d.days_ago));
+    insert into employee_document_events (employee_id, kind, title, actor_id, created_at)
+    values (v_emp, 'added', d.title, v_by, now() - make_interval(days => d.days_ago));
+  end loop;
+end;
+$$;
+
 commit;

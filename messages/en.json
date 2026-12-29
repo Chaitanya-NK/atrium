@@ -156,7 +156,8 @@
     "help": "Help",
     "helpQueue": "Help queue",
     "helpReport": "Helpdesk report",
-    "onboarding": "Onboarding"
+    "onboarding": "Onboarding",
+    "myDocuments": "My documents"
   },
   "auth": {
     "signOut": "Sign out"
@@ -1040,7 +1041,9 @@
       "rolesAdded": "Added",
       "rolesRemoved": "Removed",
       "reportsMoved": "{names} now report to {manager}",
-      "reportsMovedNobody": "{names} now have no manager"
+      "reportsMovedNobody": "{names} now have no manager",
+      "documentsTab": "Documents",
+      "missingDocs": "{count} missing"
     }
   },
   "teamCalendar": {
@@ -3646,6 +3649,154 @@
         "unauthenticated": "Your session ended. Sign in again.",
         "forbidden": "Only their manager or HR can change the plan.",
         "invalid_input": "Check the days and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    }
+  },
+  "documents": {
+    "title": "My documents",
+    "subtitle": "Your ID, contract, letters and tax forms, in one place. Only you and HR can open them.",
+    "errorTitle": "Couldn't load the documents",
+    "errorBody": "Check your connection and try again.",
+    "categories": {
+      "id": {
+        "title": "ID and address proofs",
+        "short": "ID",
+        "hint": "PAN, Aadhaar, passport"
+      },
+      "contract": {
+        "title": "Contract and letters",
+        "short": "Contract",
+        "hint": "Offer letter, contract, appraisal and HR letters"
+      },
+      "education": {
+        "title": "Education and past jobs",
+        "short": "Education",
+        "hint": "Degrees, relieving letters from earlier jobs"
+      },
+      "payroll": {
+        "title": "Payroll and tax forms",
+        "short": "Payroll",
+        "hint": "Form 16 and other tax papers"
+      }
+    },
+    "view": {
+      "count": "{count, plural, =0 {No documents yet} one {# document} other {# documents}}",
+      "countHr": "{count, plural, =0 {No documents yet} one {# document} other {# documents}} · {name} and HR can open them; their manager can't.",
+      "add": "Upload",
+      "addFor": "Add for {name}",
+      "activity": "Recent activity",
+      "someone": "Someone",
+      "events": {
+        "added": "{who} added {title}",
+        "changed": "{who} changed {title}",
+        "removed": "{who} removed {title}"
+      },
+      "goodToKnow": "Good to know",
+      "privacy": "Files go to private storage and open through a link that lasts a few minutes. HR adds letters and tax forms here for you; you add the rest. Your manager can't see this page."
+    },
+    "list": {
+      "empty": "Nothing here yet.",
+      "you": "You",
+      "someone": "Someone",
+      "fromHr": "From HR",
+      "fromWelcome": "From welcome page",
+      "edit": "Change {title}",
+      "remove": "Remove {title}",
+      "removeTitle": "Remove {title}?",
+      "removeBody": "The file is deleted. If HR needs it, you'll have to upload it again.",
+      "removeConfirm": "Remove",
+      "cancel": "Cancel",
+      "removed": "Removed {title}",
+      "errors": {
+        "added_by_hr": "HR added this one, so only HR can remove it.",
+        "not_found": "It's already gone. Reload the page.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "required": {
+      "title": "What HR needs from everyone",
+      "titleHr": "Required documents",
+      "changeList": "Change list",
+      "none": "HR hasn't asked for any.",
+      "missing": "Missing",
+      "upload": "Upload",
+      "count": "{have} of {total} in.",
+      "remind": "Remind {name}",
+      "reminded": "Reminder sent to {name}",
+      "errors": {
+        "already_reminded": "{name} was already reminded today.",
+        "nothing_missing": "{name} has everything already.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "requiredList": {
+      "title": "Documents everyone needs",
+      "subtitle": "Missing ones show on each person's page and their own documents page. Changes apply to everyone at once.",
+      "nameOf": "Name of {title}",
+      "newName": "New document",
+      "newPlaceholder": "Add one, like Passport",
+      "categoryOf": "Category of {title}",
+      "save": "Save",
+      "add": "Add",
+      "remove": "Remove {title}",
+      "done": "Done",
+      "saved": "Saved",
+      "added": "Added {title}",
+      "removed": "Removed {title}",
+      "errors": {
+        "title_invalid": "Give it a name of up to {max} characters.",
+        "title_taken": "That one's already on the list.",
+        "category_required": "Pick a category.",
+        "not_found": "It's already gone. Reload the page.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Something went wrong. Try again."
+      }
+    },
+    "dialog": {
+      "addTitle": "Upload a document",
+      "addForTitle": "Add a document for {name}",
+      "addSubtitle": "PDF or a photo. Only the person and HR can open it.",
+      "editTitle": "Change this document",
+      "editSubtitle": "Rename it or move it to another category. To change the file, remove it and upload again.",
+      "category": "What is it?",
+      "which": "Is it one HR needs?",
+      "noneOfThese": "None of these",
+      "name": "Name",
+      "namePlaceholder": "Passport (front and back)",
+      "noFile": "No file chosen",
+      "fileRules": "PDF, PNG, JPG or WEBP · up to {max} MB",
+      "chooseFile": "Choose file",
+      "otherFile": "Another file",
+      "sending": "Uploading",
+      "cancel": "Cancel",
+      "upload": "Upload",
+      "uploading": "Uploading…",
+      "save": "Save",
+      "saving": "Saving…",
+      "done": "Done",
+      "added": "Added {title}",
+      "saved": "Saved",
+      "errors": {
+        "title_invalid": "Give it a name of up to {max} characters.",
+        "type_invalid": "That required document is gone. Pick again.",
+        "invalid_upload": "The upload didn't finish. Try again.",
+        "not_found": "It's gone. Reload the page.",
+        "file_required": "Choose a file to upload.",
+        "type": "Send a PDF or a photo (PNG, JPG or WEBP).",
+        "size": "The file can be up to {max} MB.",
+        "upload": "The upload didn't go through. Try again.",
+        "unauthenticated": "Your session ended. Sign in again.",
+        "forbidden": "You can't change this.",
+        "invalid_input": "Check the fields and try again.",
         "server_error": "Something went wrong. Try again."
       }
     }

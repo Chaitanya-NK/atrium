@@ -14,6 +14,7 @@ import {
 } from '@kineticui/ui';
 import { BriefcaseIcon, ChevronLeftIcon, LogOutIcon, UserIcon } from '@kineticui/icons';
 import { PersonAssetsCard } from '@/features/assets';
+import { PersonDocuments, useMissingCount } from '@/features/documents';
 import { PersonAvatar } from '@/features/people';
 import { ApiError } from '@/shared/lib/api-error';
 import { ROUTES } from '@/shared/constants/routes';
@@ -33,6 +34,7 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
   const person = useEmployee(employeeId);
   const options = useEmployeeFormOptions();
   const history = useEmployeeHistory(employeeId);
+  const missingDocs = useMissingCount(employeeId);
   const [offboarding, setOffboarding] = useState(false);
   const now = new Date();
 
@@ -122,6 +124,16 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
       <Tabs defaultValue="job" variant="pill" className="flex flex-col gap-5">
         <TabsList className="w-fit">
           <TabsTrigger value="job">{t('history.jobTab')}</TabsTrigger>
+          {p.stage === EmployeeStage.Invited ? null : (
+            <TabsTrigger value="documents" className="whitespace-nowrap">
+              {t('history.documentsTab')}
+              {missingDocs ? (
+                <span className="bg-warning-soft text-warning ml-2 rounded-full px-1.5 text-[11px] tabular-nums">
+                  {t('history.missingDocs', { count: missingDocs })}
+                </span>
+              ) : null}
+            </TabsTrigger>
+          )}
           <TabsTrigger value="history" className="whitespace-nowrap">
             {t('history.historyTab')}
             <span className="bg-surface-raised text-subtle ml-2 rounded-full px-1.5 text-[11px] tabular-nums">
@@ -144,6 +156,9 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
               )}
             </aside>
           </div>
+        </TabsContent>
+        <TabsContent value="documents">
+          <PersonDocuments employeeId={p.employeeId} name={p.name} />
         </TabsContent>
         <TabsContent value="history">
           <EmployeeHistoryCard name={p.name} history={history.data} pending={history.isPending} />

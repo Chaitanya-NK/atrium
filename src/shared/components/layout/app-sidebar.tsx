@@ -47,6 +47,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   timesheet: TimerIcon,
   timesheetReport: FileTextIcon,
   myAssets: LaptopIcon,
+  myDocuments: FileTextIcon,
   assets: MonitorIcon,
   onboarding: UserPlusIcon,
   help: MessageSquareIcon,

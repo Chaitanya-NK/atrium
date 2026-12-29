@@ -274,7 +274,8 @@ begin
 end;
 $$;
 
--- "Documents" is done with at least one ID proof and the signed contract.
+-- "Documents" is done with at least one ID proof and the signed contract, sent from the
+-- welcome page. They are the joiner's documents (employee_documents), marked by kind.
 create or replace function onboarding_sync_documents(p_onboarding_id uuid, p_by uuid)
 returns void
 language plpgsql
@@ -284,14 +285,16 @@ as $$
 begin
   perform onboarding_tick_link(
     p_onboarding_id, 'documents',
-    (select count(distinct d.kind) = 2 from onboarding_documents d
-     where d.onboarding_id = p_onboarding_id),
+    (select count(distinct d.onboarding_kind) = 2
+     from employee_documents d
+     join onboardings o on o.employee_id = d.employee_id
+     where o.id = p_onboarding_id and d.onboarding_kind is not null),
     p_by);
 end;
 $$;
 revoke execute on function onboarding_sync_documents(uuid, uuid) from public, app_exec;
 
--- Files the joiner sent, newest last.
+-- Files the joiner sent from the welcome page, newest last.
 create or replace function onboarding_document_list(p_actor_id uuid, p_onboarding_id uuid)
 returns table (
   id         uuid,
@@ -312,14 +315,16 @@ begin
     raise exception 'Not allowed: onboarding joiner' using errcode = 'AT403';
   end if;
   return query
-  select d.id, d.kind, d.file_name, d.size_bytes, d.created_at
-  from onboarding_documents d
-  where d.onboarding_id = p_onboarding_id
-  order by d.kind, d.created_at;
+  select d.id, d.onboarding_kind, d.file_name, d.size_bytes, d.created_at
+  from employee_documents d
+  join onboardings o on o.employee_id = d.employee_id
+  where o.id = p_onboarding_id and d.onboarding_kind is not null
+  order by d.onboarding_kind, d.created_at;
 end;
 $$;
 
--- Attaches finished uploads as documents of one kind: at most 5 of each kind.
+-- Files finished uploads as the joiner's documents of one kind: at most 5 of each kind. The
+-- contract counts as the required "Signed contract"; an ID proof is named after its file.
 create or replace function onboarding_add_documents(
   p_actor_id      uuid,
   p_onboarding_id uuid,
@@ -335,35 +340,34 @@ declare
   v_o     onboardings := onboarding_lock_joiner(p_actor_id, p_onboarding_id);
   v_me    uuid := app_actor_employee(p_actor_id);
   v_count int := jsonb_array_length(coalesce(p_files, '[]'::jsonb));
+  v_type  uuid;
+  f       record;
 begin
   if v_count = 0 or p_kind is null then
     raise exception 'invalid_upload' using errcode = 'AT422';
   end if;
-  if v_count + (select count(*) from onboarding_documents d
-                where d.onboarding_id = v_o.id and d.kind = p_kind) > 5 then
+  if v_count + (select count(*) from employee_documents d
+                where d.employee_id = v_o.employee_id and d.onboarding_kind = p_kind) > 5 then
     raise exception 'too_many_files' using errcode = 'AT422';
   end if;
-  if (select count(*) from (
-        select 1 from uploads u
-        join jsonb_to_recordset(p_files) as f(upload_id uuid, name text, size int) on f.upload_id = u.id
-        where u.owner_id = v_me and u.status = 'pending'
-        for update of u) mine) <> v_count then
-    raise exception 'invalid_upload' using errcode = 'AT422';
+  if p_kind = 'contract' then
+    select r.id into v_type from required_document_types r where r.title = 'Signed contract';
   end if;
 
-  insert into onboarding_documents (onboarding_id, kind, upload_id, file_name, size_bytes, added_by)
-  select v_o.id, p_kind, f.upload_id,
-         left(coalesce(nullif(regexp_replace(btrim(f.name), '[\\/\x00-\x1f]', '_', 'g'), ''), 'file'), 120),
-         greatest(f.size, 1), v_me
-  from jsonb_to_recordset(p_files) as f(upload_id uuid, name text, size int);
-  update uploads u set status = 'attached'
-  where u.id in (select f.upload_id from jsonb_to_recordset(p_files) as f(upload_id uuid, name text, size int));
+  for f in select * from jsonb_to_recordset(p_files) as x(upload_id uuid, name text, size int) loop
+    perform documents_attach(
+      v_o.employee_id, v_me,
+      case p_kind when 'contract' then 'contract' else 'id' end::document_category,
+      case p_kind when 'contract' then 'Signed contract'
+           else left(regexp_replace(documents_clean_name(f.name), '\.[A-Za-z0-9]+$', ''), 120) end,
+      v_type, f.upload_id, f.name, f.size, 'welcome', p_kind);
+  end loop;
 
   perform onboarding_sync_documents(v_o.id, v_me);
 end;
 $$;
 
--- Removes a document. Its file is left for the cleanup job, which deletes expired uploads.
+-- Removes a document sent from the welcome page.
 create or replace function onboarding_remove_document(p_actor_id uuid, p_document_id uuid)
 returns void
 language plpgsql
@@ -371,22 +375,23 @@ security definer
 set search_path = public, pg_temp
 as $$
 declare
-  v_doc onboarding_documents;
+  v_doc employee_documents;
   v_o   onboardings;
 begin
   perform app_require_actor(p_actor_id);
-  select * into v_doc from onboarding_documents d where d.id = p_document_id;
+  select * into v_doc from employee_documents d
+  where d.id = p_document_id and d.onboarding_kind is not null;
   if v_doc.id is null then
     raise exception 'not_found' using errcode = 'AT422';
   end if;
-  v_o := onboarding_lock_joiner(p_actor_id, v_doc.onboarding_id);
-  delete from onboarding_documents d where d.id = v_doc.id;
-  update uploads u set status = 'expired' where u.id = v_doc.upload_id;
+  select * into v_o from onboardings o where o.employee_id = v_doc.employee_id;
+  v_o := onboarding_lock_joiner(p_actor_id, v_o.id);
+  perform documents_detach(v_doc.id, app_actor_employee(p_actor_id));
   perform onboarding_sync_documents(v_o.id, app_actor_employee(p_actor_id));
 end;
 $$;
 
--- Where a document's file is, for a short-lived link: the joiner and HR (zero rows otherwise).
+-- Where a welcome-page document's file is: the joiner and HR (zero rows otherwise).
 create or replace function onboarding_document(p_actor_id uuid, p_document_id uuid)
 returns table (storage_key text, file_name text, content_type text)
 language plpgsql
@@ -397,11 +402,7 @@ as $$
 #variable_conflict use_column
 begin
   perform app_require_actor(p_actor_id);
-  return query
-  select u.storage_key, d.file_name, u.content_type
-  from onboarding_documents d
-  join uploads u on u.id = d.upload_id
-  where d.id = p_document_id and onboarding_can_see_joiner(p_actor_id, d.onboarding_id);
+  return query select * from documents_file(p_actor_id, p_document_id);
 end;
 $$;
 
