@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { UserCard } from '@/features/auth';
 import { getSession } from '@/server/auth/get-session';
 import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
-import { isLeaving } from '@/server/exits/leaving';
+import { leavingState } from '@/server/exits/leaving';
 import { policiesDueCount } from '@/server/policies/due-count';
 import { AppSidebar } from '@/shared/components/layout/app-sidebar';
 import { ROUTES } from '@/shared/constants/routes';
@@ -15,13 +15,13 @@ async function ShellSidebar() {
   if (await isWelcomeOnly(session.userId)) redirect(ROUTES.welcome);
   const [policies, leaving] = await Promise.all([
     policiesDueCount(session.userId),
-    isLeaving(session.userId),
+    leavingState(session.userId),
   ]);
   return (
     <AppSidebar
       roles={session.roles}
-      badges={{ policies }}
-      flags={{ leaving }}
+      badges={{ policies, leaving: leaving.todo }}
+      flags={{ leaving: leaving.leaving }}
       footer={<UserCard name={session.name} email={session.email} />}
     />
   );

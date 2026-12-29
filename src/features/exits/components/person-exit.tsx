@@ -14,6 +14,7 @@ import { LetterKind } from '../enums/exits.enums';
 import { useApproveLetter, usePersonExit, useSaveLetter } from '../hooks/use-exits';
 import type { Letter, PersonExit as PersonExitData } from '../schemas/exits.schema';
 import { ContactEmailField } from './contact-email-field';
+import { InterviewPanel } from './interview-panel';
 import { LetterEditDialog } from './letter-edit-dialog';
 import { LetterPaper } from './letter-paper';
 
@@ -192,6 +193,7 @@ function PersonExitBody({ data }: { data: PersonExitData }) {
                 : t('hint.later', { date: lastDay })}
           </p>
         </section>
+        <InterviewPanel employeeId={person.employeeId} firstName={first} />
       </div>
 
       <section className="border-border bg-surface overflow-hidden rounded-2xl border lg:sticky lg:top-4">

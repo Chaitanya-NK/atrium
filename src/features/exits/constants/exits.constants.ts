@@ -1,10 +1,27 @@
 import { RoleKey } from '@/shared/enums/role-key.enum';
-import { LetterKind } from '../enums/exits.enums';
+import { ExitAnswer, ExitMainReason, LetterKind, RatingArea } from '../enums/exits.enums';
 
 /** Who sees the letters tab and templates. The real gate is exits.manage. */
 export const EXITS_MANAGE_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Admin];
 
+/** Who sees exit insights. The real gate is exits.insights; the CEO sees totals only. */
+export const EXITS_INSIGHTS_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Admin, RoleKey.Ceo];
+
 export const LETTER_KINDS: readonly LetterKind[] = Object.values(LetterKind);
+export const EXIT_REASONS: readonly ExitMainReason[] = Object.values(ExitMainReason);
+export const EXIT_ANSWERS: readonly ExitAnswer[] = Object.values(ExitAnswer);
+/** The order the form asks them in. */
+export const RATING_AREAS: readonly RatingArea[] = [
+  RatingArea.Manager,
+  RatingArea.Growth,
+  RatingArea.Pay,
+  RatingArea.Balance,
+  RatingArea.Team,
+];
+export const INTERVIEW_TEXT_MAX = 1000;
+export const NOTES_MAX = 2000;
+/** Below this many leavers, the CEO's view folds a department into "Other". Same as SQL. */
+export const MIN_GROUP = 3;
 
 /** The {fields} a template may use. Keep in step with exit_letters_fields() in SQL. */
 export const LETTER_FIELDS = [
@@ -59,6 +76,13 @@ export const APPROVE_RULES = ['not_leaving', 'already_sent', 'no_signatory'] as 
 export const CONTACT_RULES = ['not_leaving', 'email_invalid', 'email_is_work'] as const;
 export const TEMPLATE_RULES = ['heading_invalid', 'body_invalid', 'unknown_field'] as const;
 export const SETTINGS_RULES = ['company_invalid', 'address_invalid', 'signatory_invalid'] as const;
+export const INTERVIEW_RULES = [
+  'not_leaving',
+  'answer_required',
+  'rating_invalid',
+  'text_too_long',
+] as const;
+export const NOTES_RULES = ['not_leaving', 'notes_too_long'] as const;
 
 export const EXITS_ENDPOINTS = {
   person: (employeeId: string) => `/api/v1/exits/${employeeId}`,
@@ -67,6 +91,9 @@ export const EXITS_ENDPOINTS = {
     `/api/v1/exits/${employeeId}/letters/${kind}`,
   templates: '/api/v1/exits/templates',
   mine: '/api/v1/exits/mine',
+  interviewMine: '/api/v1/exits/interview',
+  interviewFor: (employeeId: string) => `/api/v1/exits/${employeeId}/interview`,
+  insights: '/api/v1/exits/insights',
 } as const;
 
 export const exitsKeys = {
@@ -74,4 +101,7 @@ export const exitsKeys = {
   person: (employeeId: string) => [...exitsKeys.all, 'person', employeeId] as const,
   templates: () => [...exitsKeys.all, 'templates'] as const,
   mine: () => [...exitsKeys.all, 'mine'] as const,
+  interviewMine: () => [...exitsKeys.all, 'interview', 'mine'] as const,
+  interviewFor: (employeeId: string) => [...exitsKeys.all, 'interview', employeeId] as const,
+  insights: (asCeo: boolean) => [...exitsKeys.all, 'insights', asCeo] as const,
 };

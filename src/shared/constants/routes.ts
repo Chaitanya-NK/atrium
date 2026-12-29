@@ -45,6 +45,7 @@ export const ROUTES = {
   /** Your ID, contract, letters and tax forms. */
   myDocuments: '/documents',
   leaving: '/leaving',
+  exitInsights: '/exit-insights',
   policies: '/policies',
   policy: (id: string) => `/policies/${id}`,
   managePolicies: '/policies/manage',

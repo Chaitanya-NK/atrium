@@ -19,6 +19,8 @@ delete from policies;
 delete from exit_letters;
 delete from exit_contacts;
 delete from exit_letter_reminders;
+delete from exit_interviews;
+delete from exit_hr_notes;
 delete from onboarding_template_tasks where department_id is not null;
 delete from tickets;
 update ticket_counters set last = 0;
@@ -1175,5 +1177,74 @@ join users u on u.id = e.user_id
 cross join exit_letter_templates t
 cross join (select id from employees where emp_code = 'LUM005') h
 where u.email = 'varun.chatterjee@lumen.example' and t.kind = 'relieving';
+
+-- 30. People who left in the last two years, so exit insights have something to say: 14 in the
+-- last 12 months (11 answered the interview, 6 were regretted), and 3 the year before. They're
+-- archived accounts: status exited, sign-in disabled.
+create temp table demo_leavers (
+  code text, first_name text, last_name text, dept text, loc text, title text, days_ago int,
+  years int, reason exit_reason, answered boolean, main_reason exit_main_reason,
+  rm int, rg int, rp int, rb int, rt int, again exit_answer, rec exit_answer,
+  change_text text, right_text text, notes text, regretted boolean
+) on commit drop;
+insert into demo_leavers values
+  ('LUM101', 'Rohan', 'Iyer', 'Engineering', 'Hyderabad', 'Software Engineer', 70, 3, 'resigned', true, 'growth', 4, 2, 3, 4, 4, 'maybe', 'yes',
+   'I loved the work, but promotions felt like they depended on who you knew.', 'The platform team. Reviews were kind and sharp.', 'Senior role at a fintech. Asked twice about a promotion path.', true),
+  ('LUM102', 'Sneha', 'Pillai', 'Design', 'Bengaluru', 'Product Designer', 105, 2, 'resigned', true, 'relocation', 5, 3, 3, 4, 5, 'yes', 'yes',
+   'Moving to Pune for family. Would happily come back if we open an office there.', 'Design crits every Thursday.', 'Would rehire. Pune office would have kept her.', true),
+  ('LUM103', 'Imran', 'Qureshi', 'Sales', 'Pune', 'Account Manager', 160, 2, 'resigned', true, 'work_life', 3, 3, 3, 1, 4, 'no', 'maybe',
+   'Quarter-end crunch three quarters in a row. Something has to give.', null, 'Burnt out. Sales targets were raised mid-quarter twice.', false),
+  ('LUM104', 'Kavya', 'Reddy', 'Sales', 'Hyderabad', 'Sales Development Rep', 30, 1, 'resigned', true, 'pay', 4, 3, 1, 3, 4, 'maybe', 'yes',
+   'The base pay is well below the market for SDRs. The commission doesn''t make up for it.', 'My manager, Varun''s team, the energy on the floor.', '+40% offer. Our SDR band is behind.', true),
+  ('LUM105', 'Aditya', 'Bose', 'Engineering', 'Remote', 'Senior Engineer', 20, 4, 'resigned', true, 'growth', 4, 2, 4, 4, 4, 'yes', 'yes',
+   'Staff engineer roles exist on paper. I couldn''t see a way to one.', 'Remote really works here.', 'Left for a staff role. Regretted.', true),
+  ('LUM106', 'Nikita', 'Shah', 'Product', 'Bengaluru', 'Product Manager', 200, 2, 'resigned', true, 'growth', 3, 2, 3, 3, 4, 'maybe', 'maybe',
+   'PMs here don''t own outcomes, they run the roadmap.', null, null, false),
+  ('LUM107', 'Faisal', 'Ahmed', 'Sales', 'Pune', 'Account Executive', 230, 1, 'let_go', false, null, null, null, null, null, null, null, null,
+   null, null, 'Performance plan, not met.', false),
+  ('LUM108', 'Tanvi', 'Kulkarni', 'People', 'Hyderabad', 'HR Associate', 255, 1, 'resigned', true, 'studies', 5, 4, 3, 5, 5, 'yes', 'yes',
+   null, 'Everyone made time to teach me. I''d come back after my MBA.', 'MBA at IIM. Keep in touch.', false),
+  ('LUM109', 'Gaurav', 'Joshi', 'Engineering', 'Hyderabad', 'Engineer', 290, 2, 'resigned', true, 'pay', 4, 3, 2, 4, 4, 'maybe', 'yes',
+   'Our raises didn''t keep up with what the market moved to this year.', 'On-call is humane here.', null, false),
+  ('LUM110', 'Meghana', 'Rao', 'Sales', 'Bengaluru', 'Account Executive', 310, 2, 'resigned', true, 'manager', 2, 3, 3, 2, 3, 'no', 'no',
+   'More one-to-ones, fewer pipeline reviews. I never knew where I stood.', null, 'Raised concerns about her manager in March.', false),
+  ('LUM111', 'Arvind', 'Menon', 'Design', 'Bengaluru', 'Visual Designer', 330, 1, 'end_of_contract', false, null, null, null, null, null, null, null, null,
+   null, null, 'Contract role for the rebrand. Ended as planned.', false),
+  ('LUM112', 'Pallavi', 'Desai', 'Product', 'Pune', 'Product Analyst', 345, 2, 'resigned', true, 'relocation', 4, 3, 3, 4, 4, 'yes', 'yes',
+   null, 'The data team was generous with their time.', null, false),
+  ('LUM113', 'Harsh', 'Vardhan', 'Engineering', 'Pune', 'QA Engineer', 120, 3, 'resigned', true, 'work_life', 3, 3, 3, 2, 4, 'maybe', 'maybe',
+   'Release weeks ran into weekends too often.', null, null, false),
+  ('LUM114', 'Ishita', 'Bhat', 'Sales', 'Hyderabad', 'Account Executive', 50, 2, 'other', false, null, null, null, null, null, null, null, null,
+   null, null, 'Left at short notice for family reasons.', true),
+  ('LUM115', 'Vivek', 'Nair', 'Engineering', 'Hyderabad', 'Engineer', 400, 2, 'resigned', true, 'pay', 4, 3, 3, 4, 4, 'maybe', 'yes', null, null, null, false),
+  ('LUM116', 'Ritu', 'Sen', 'Sales', 'Pune', 'Account Executive', 480, 2, 'resigned', true, 'growth', 4, 3, 3, 4, 4, 'yes', 'yes', null, null, null, false),
+  ('LUM117', 'Kiran', 'Das', 'Design', 'Bengaluru', 'Designer', 600, 3, 'resigned', true, 'relocation', 4, 4, 3, 4, 4, 'yes', 'yes', null, null, null, false);
+
+insert into users (email, name, status)
+select lower(first_name || '.' || last_name) || '@lumen.example', first_name || ' ' || last_name, 'disabled'
+from demo_leavers;
+
+insert into employees (user_id, emp_code, title, department_id, location_id, join_date, status,
+                       last_working_day, exit_reason)
+select u.id, l.code, l.title, d.id, loc.id,
+       current_date - l.days_ago - (l.years * 365 + 40), 'exited',
+       current_date - l.days_ago, l.reason
+from demo_leavers l
+join users u on u.email = lower(l.first_name || '.' || l.last_name) || '@lumen.example'
+join departments d on d.name = l.dept
+join locations loc on loc.name = l.loc;
+
+insert into exit_interviews (employee_id, main_reason, rating_manager, rating_growth, rating_pay,
+                             rating_balance, rating_team, work_again, recommend, change_text,
+                             right_text, submitted_at)
+select e.id, l.main_reason, l.rm, l.rg, l.rp, l.rb, l.rt, l.again, l.rec, l.change_text,
+       l.right_text, now() - make_interval(days => l.days_ago + 3)
+from demo_leavers l join employees e on e.emp_code = l.code
+where l.answered;
+
+insert into exit_hr_notes (employee_id, notes, regretted, updated_by)
+select e.id, l.notes, l.regretted, (select id from employees where emp_code = 'LUM005')
+from demo_leavers l join employees e on e.emp_code = l.code
+where l.notes is not null or l.regretted;
 
 commit;

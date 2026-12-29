@@ -7,7 +7,9 @@ import { addDaysToDateOnly } from '@/shared/utils/date.utils';
 import { letterDate } from '@/shared/utils/letters';
 import { LETTER_KINDS } from '../constants/exits.constants';
 import { ContactEmailField } from '../components/contact-email-field';
+import { InterviewForm } from '../components/interview-form';
 import { useMyExit } from '../hooks/use-exits';
+import { useMyInterview } from '../hooks/use-interviews';
 import type { MyExit } from '../schemas/exits.schema';
 
 /** A leaver's "Before you go": where their letters go, and what happens on the day. */
@@ -32,6 +34,7 @@ function LeavingBody({ exit }: { exit: MyExit }) {
   const tk = useTranslations('exits.kinds');
   const lastDay = letterDate(exit.lastDay);
   const closes = letterDate(addDaysToDateOnly(exit.lastDay, 1));
+  const interview = useMyInterview();
   return (
     <>
       <header>
@@ -50,6 +53,11 @@ function LeavingBody({ exit }: { exit: MyExit }) {
               hint={t('emailHint')}
             />
           </section>
+          {interview.isPending ? (
+            <Skeleton className="h-96 rounded-2xl" />
+          ) : interview.data?.leaving ? (
+            <InterviewForm interview={interview.data.leaving.interview} />
+          ) : null}
         </div>
         <aside className="flex flex-col gap-5">
           <section className="border-border bg-surface flex flex-col gap-3 rounded-2xl border p-5">

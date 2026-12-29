@@ -193,3 +193,77 @@ describe('the daily job', () => {
     expect(result.again).toBe(0);
   });
 });
+
+describe('exit interviews', () => {
+  it('the leaver answers and can change it; nobody else on their behalf; HR reads it', async () => {
+    const save = (sp: postgres.TransactionSql, actor: string, reason: string, ratings: number[]) =>
+      sp`select exit_interview_save(${actor}, ${reason}::exit_main_reason, ${ratings[0]!},
+        ${ratings[1]!}, ${ratings[2]!}, ${ratings[3]!}, ${ratings[4]!}, 'maybe', 'yes',
+        ${'Clearer path to senior roles.'}, ${''})`;
+    const result = await inRollback(owner, async (tx) => {
+      const [due] = await tx<{ due: boolean }[]>`select due from exit_interview_due(${varunUser})`;
+      const badRating = await ruleOf(tx, (sp) => save(sp, varunUser, 'growth', [4, 2, 3, 4, 9]));
+      const notLeaving = await ruleOf(tx, (sp) => save(sp, rahulUser, 'growth', [4, 2, 3, 4, 5]));
+      await save(tx, varunUser, 'pay', [4, 2, 3, 4, 5]);
+      await save(tx, varunUser, 'growth', [4, 2, 3, 4, 5]);
+      const [after] = await tx<
+        { due: boolean }[]
+      >`select due from exit_interview_due(${varunUser})`;
+      const [mine] = await tx<{ main_reason: string; right_text: string | null }[]>`
+        select main_reason, right_text from exit_interview_mine(${varunUser})`;
+      await tx`select exit_notes_save(${hrUser}, ${varun}, 'Offer from a competitor.', true)`;
+      const [hr] = await tx<{ main_reason: string; regretted: boolean; notes: string }[]>`
+        select main_reason, regretted, notes from exit_interview_for(${hrUser}, ${varun}, current_date)`;
+      const rahulReads = await ruleOf(
+        tx,
+        (sp) => sp`select * from exit_interview_for(${rahulUser}, ${varun}, current_date)`,
+      );
+      return { due: due!.due, badRating, notLeaving, after: after!.due, mine, hr, rahulReads };
+    });
+    expect(result.due).toBe(true);
+    expect(result.badRating).toBe('rating_invalid');
+    expect(result.notLeaving).toBe('not_leaving');
+    expect(result.after).toBe(false);
+    expect(result.mine).toEqual({ main_reason: 'growth', right_text: null });
+    expect(result.hr).toEqual({
+      main_reason: 'growth',
+      regretted: true,
+      notes: 'Offer from a competitor.',
+    });
+    expect(result.rahulReads).toMatch(/Not allowed/);
+  });
+});
+
+describe('exit insights', () => {
+  it('gives HR quotes, the CEO only totals with small departments merged', async () => {
+    const ceoUser = await userIdOf('meera.iyer@lumen.example');
+    const result = await inRollback(owner, async (tx) => {
+      const read = async (actor: string, asCeo: boolean) =>
+        (
+          await tx<{ data: Record<string, unknown> }[]>`
+            select data from exit_insights(${actor}, current_date, ${asCeo})`
+        )[0]!.data;
+      return {
+        hr: await read(hrUser, false),
+        hrAsCeo: await read(hrUser, true),
+        ceo: await read(ceoUser, false),
+        rahul: await ruleOf(
+          tx,
+          (sp) => sp`select * from exit_insights(${rahulUser}, current_date, true)`,
+        ),
+      };
+    });
+    const depts = (d: Record<string, unknown>) =>
+      (d.departments as { department: string; left: number }[]).map((x) => x.department);
+    expect(result.hr.viewer).toBe('hr');
+    expect(result.hr.left).toBe(14);
+    expect((result.hr.quotes as unknown[]).length).toBeGreaterThan(0);
+    expect(depts(result.hr)).toContain('Design');
+    expect(result.ceo.viewer).toBe('ceo');
+    expect(result.ceo.quotes).toEqual([]);
+    expect(depts(result.ceo)).not.toContain('Design');
+    expect(depts(result.ceo)).toContain('Other');
+    expect(result.hrAsCeo).toEqual(result.ceo);
+    expect(result.rahul).toMatch(/Not allowed/);
+  });
+});

@@ -6,7 +6,9 @@ import { sendDueLetters } from '@/server/exits/send-letters';
 import {
   APPROVE_RULES,
   CONTACT_RULES,
+  INTERVIEW_RULES,
   LETTER_RULES,
+  NOTES_RULES,
   SETTINGS_RULES,
   TEMPLATE_RULES,
 } from '../constants/exits.constants';
@@ -17,7 +19,9 @@ import {
   SaveSettingsSchema,
   SaveTemplateSchema,
 } from '../schemas/exits.schema';
+import { SaveInterviewSchema, SaveNotesSchema } from '../schemas/interviews.schema';
 import { exitsRepository } from './exits.repository';
+import { interviewsRepository } from './interviews.repository';
 
 export const saveLetterAction = createAction({
   input: SaveLetterSchema,
@@ -52,4 +56,16 @@ export const saveSettingsAction = createAction({
   input: SaveSettingsSchema,
   rules: SETTINGS_RULES,
   run: ({ session, input }) => exitsRepository.saveSettings(session.userId, input),
+});
+
+export const saveInterviewAction = createAction({
+  input: SaveInterviewSchema,
+  rules: INTERVIEW_RULES,
+  run: ({ session, input }) => interviewsRepository.save(session.userId, input),
+});
+
+export const saveNotesAction = createAction({
+  input: SaveNotesSchema,
+  rules: NOTES_RULES,
+  run: ({ session, input }) => interviewsRepository.saveNotes(session.userId, input),
 });

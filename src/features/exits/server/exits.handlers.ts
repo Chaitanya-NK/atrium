@@ -5,7 +5,9 @@ import { letterFileName, letterReference, renderLetterPdf } from '@/server/exits
 import { createHandler } from '@/server/http/handler';
 import { fillLetter, letterDate } from '@/shared/utils/letters';
 import { LetterParamsSchema, PersonParamsSchema } from '../schemas/exits.schema';
+import { InsightsQuerySchema } from '../schemas/interviews.schema';
 import { exitsRepository } from './exits.repository';
+import { interviewsRepository } from './interviews.repository';
 
 export const personHandler = createHandler({
   params: PersonParamsSchema,
@@ -52,3 +54,17 @@ export async function letterPdfHandler(
     },
   });
 }
+
+export const interviewMineHandler = createHandler({
+  run: ({ session }) => interviewsRepository.mine(session.userId),
+});
+
+export const interviewForHandler = createHandler({
+  params: PersonParamsSchema,
+  run: ({ session, params }) => interviewsRepository.forPerson(session.userId, params.employeeId),
+});
+
+export const insightsHandler = createHandler({
+  query: InsightsQuerySchema,
+  run: ({ session, query }) => interviewsRepository.insights(session.userId, query.view === 'ceo'),
+});
