@@ -2,6 +2,7 @@ import { Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { UserCard } from '@/features/auth';
 import { NotificationBell } from '@/features/notifications';
+import { GlobalSearch } from '@/features/search';
 import { getSession } from '@/server/auth/get-session';
 import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
 import { leavingState } from '@/server/exits/leaving';
@@ -30,6 +31,7 @@ async function Shell({ children }: { children: ReactNode }) {
           badges={{ policies, leaving: leaving.todo }}
           flags={{ leaving: leaving.leaving }}
           headerAction={<NotificationBell />}
+          search={<GlobalSearch roles={session.roles} flags={{ leaving: leaving.leaving }} />}
           footer={<UserCard name={session.name} email={session.email} />}
         />
         <div className="min-w-0 flex-1">{children}</div>

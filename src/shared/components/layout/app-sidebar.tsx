@@ -4,81 +4,10 @@ import type { ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Badge, Sidebar, SidebarItem, SidebarSection } from '@kineticui/ui';
-import {
-  BarChartIcon,
-  BellIcon,
-  BookCheckIcon,
-  CalendarIcon,
-  CalendarStarIcon,
-  CalendarWeekIcon,
-  ChartPieSliceIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  FileChartIcon,
-  FileSpreadsheetIcon,
-  DoorOpenIcon,
-  FileStackIcon,
-  FolderIcon,
-  GaugeIcon,
-  HeadsetIcon,
-  HomeIcon,
-  IdCardIcon,
-  InboxIcon,
-  KanbanIcon,
-  LaptopIcon,
-  LayersIcon,
-  MonitorIcon,
-  SettingsIcon,
-  SitemapIcon,
-  SparkleIcon,
-  TableClockIcon,
-  TimerIcon,
-  UserCheckIcon,
-  UserIcon,
-  UserPlusIcon,
-  UserShieldIcon,
-  UsersIcon,
-  type IconComponent,
-} from '@kineticui/icons';
 import { NAV_ITEMS, NAV_SECTIONS, type NavFlag, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
 import { AtriumMark } from './atrium-mark';
-
-const NAV_ICONS: Record<NavKey, IconComponent> = {
-  home: HomeIcon,
-  people: UsersIcon,
-  orgChart: SitemapIcon,
-  teams: LayersIcon,
-  projects: KanbanIcon,
-  myProjects: FolderIcon,
-  timesheet: TimerIcon,
-  timesheetReport: FileSpreadsheetIcon,
-  myAssets: LaptopIcon,
-  myDocuments: FileStackIcon,
-  leaving: DoorOpenIcon,
-  assets: MonitorIcon,
-  onboarding: UserPlusIcon,
-  help: HeadsetIcon,
-  helpQueue: InboxIcon,
-  helpReport: FileChartIcon,
-  exitInsights: ChartPieSliceIcon,
-  allocation: GaugeIcon,
-  moments: SparkleIcon,
-  policies: BookCheckIcon,
-  attendance: ClockIcon,
-  leaves: CalendarIcon,
-  holidays: CalendarStarIcon,
-  roles: UserShieldIcon,
-  myTeam: UserCheckIcon,
-  teamAttendance: BarChartIcon,
-  attendanceReport: TableClockIcon,
-  approvals: CheckCircleIcon,
-  employees: IdCardIcon,
-  teamCalendar: CalendarWeekIcon,
-  profile: UserIcon,
-  notifications: BellIcon,
-  settings: SettingsIcon,
-};
+import { NAV_ICONS } from './nav-icons';
 
 interface AppSidebarProps {
   roles: readonly RoleKey[];
@@ -89,6 +18,8 @@ interface AppSidebarProps {
   flags?: Partial<Record<NavFlag, boolean>>;
   /** Beside the name at the top (the notification bell). */
   headerAction?: ReactNode;
+  /** Under the name: the search box. */
+  search?: ReactNode;
 }
 
 export function AppSidebar({
@@ -97,6 +28,7 @@ export function AppSidebar({
   badges = {},
   flags = {},
   headerAction,
+  search,
 }: AppSidebarProps) {
   const t = useTranslations();
   const pathname = usePathname();
@@ -115,10 +47,13 @@ export function AppSidebar({
     <Sidebar
       className="sticky top-0 h-dvh"
       header={
-        <div className="flex items-center gap-2.5 px-2 py-1">
-          <AtriumMark size={32} />
-          <span className="font-display flex-1 text-base font-semibold">{t('app.name')}</span>
-          {headerAction}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center gap-2.5 px-2 py-1">
+            <AtriumMark size={32} />
+            <span className="font-display flex-1 text-base font-semibold">{t('app.name')}</span>
+            {headerAction}
+          </div>
+          {search}
         </div>
       }
       footer={footer}

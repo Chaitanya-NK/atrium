@@ -4513,5 +4513,142 @@
       "looksLike": "Looks like",
       "note": "Calendars and date pickers start on {day}. Dates are always written day first."
     }
+  },
+  "search": {
+    "button": "Search…",
+    "placeholder": "Search people, pages, settings…   @ people · > things to do",
+    "searching": "Searching…",
+    "nothing": "Nothing matches “{query}”. Try a name, a page, or > for things to do.",
+    "on": "On",
+    "left": "Left",
+    "yourTeam": "Your team",
+    "kinds": {
+      "person": "Person",
+      "page": "Page",
+      "action": "Action",
+      "setting": "Setting"
+    },
+    "groups": {
+      "recent": "Recent",
+      "quick": "Things to do",
+      "people": "People",
+      "pages": "Pages",
+      "actions": "Things to do",
+      "settings": "Settings"
+    },
+    "actions": {
+      "applyLeave": {
+        "label": "Apply for leave",
+        "hint": "Leaves",
+        "keywords": "leave,holiday,vacation,time off,sick,day off"
+      },
+      "clock": {
+        "label": "Clock in or out",
+        "hint": "Attendance",
+        "keywords": "clock,attendance,check in,check out,office,remote,wfh"
+      },
+      "fixAttendance": {
+        "label": "Ask for an attendance fix",
+        "hint": "Attendance",
+        "keywords": "fix,missed,forgot,clock out,correction,regularise"
+      },
+      "timesheet": {
+        "label": "Fill in my timesheet",
+        "hint": "Timesheet",
+        "keywords": "timesheet,hours,log time,week"
+      },
+      "askForHelp": {
+        "label": "Ask IT, HR, Finance or Facilities",
+        "hint": "Help",
+        "keywords": "ticket,help,helpdesk,problem,issue,support,it,hr,finance,facilities"
+      },
+      "requestAsset": {
+        "label": "Ask IT for a laptop or kit",
+        "hint": "My assets",
+        "keywords": "asset,laptop,monitor,mouse,keyboard,headphones,phone,request"
+      },
+      "giveKudos": {
+        "label": "Give kudos",
+        "hint": "Moments",
+        "keywords": "kudos,thanks,appreciate,shout out,moment"
+      },
+      "editProfile": {
+        "label": "Edit my profile",
+        "hint": "My profile",
+        "keywords": "profile,photo,bio,skills,about,phone"
+      },
+      "uploadDocument": {
+        "label": "Upload a document",
+        "hint": "My documents",
+        "keywords": "document,upload,id,pan,aadhaar,passport,contract"
+      },
+      "reviewApprovals": {
+        "label": "Review leave and fixes waiting on me",
+        "hint": "Approvals",
+        "keywords": "approve,approvals,pending,requests,leave"
+      },
+      "approveTimesheets": {
+        "label": "Approve timesheets",
+        "hint": "Approvals",
+        "keywords": "approve,timesheet,hours"
+      },
+      "addEmployee": {
+        "label": "Add an employee",
+        "hint": "Employees",
+        "keywords": "add,new joiner,hire,invite,employee"
+      }
+    },
+    "settings": {
+      "themeDark": {
+        "label": "Dark theme",
+        "hint": "Look",
+        "keywords": "theme,dark,night,mode,look"
+      },
+      "themeLight": {
+        "label": "Light theme",
+        "hint": "Look",
+        "keywords": "theme,light,day,bright,mode,look"
+      },
+      "themeSystem": {
+        "label": "Match my device",
+        "hint": "Look",
+        "keywords": "theme,system,device,auto,mode,look"
+      },
+      "clock12": {
+        "label": "12-hour clock",
+        "hint": "Date and time",
+        "keywords": "clock,time,12,am,pm,hour"
+      },
+      "clock24": {
+        "label": "24-hour clock",
+        "hint": "Date and time",
+        "keywords": "clock,time,24,hour"
+      },
+      "weekMonday": {
+        "label": "Week starts on Monday",
+        "hint": "Date and time",
+        "keywords": "week,start,monday,calendar"
+      },
+      "weekSunday": {
+        "label": "Week starts on Sunday",
+        "hint": "Date and time",
+        "keywords": "week,start,sunday,calendar"
+      },
+      "notificationChoices": {
+        "label": "Choose what’s emailed",
+        "hint": "Notifications",
+        "keywords": "notifications,email,bell,alerts,choices"
+      },
+      "password": {
+        "label": "Change my password",
+        "hint": "Sign-in",
+        "keywords": "password,change,security,sign in"
+      },
+      "sessions": {
+        "label": "Where I’m signed in",
+        "hint": "Sign-in",
+        "keywords": "sessions,devices,sign out,logged in,security"
+      }
+    }
   }
 }
