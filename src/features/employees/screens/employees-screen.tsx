@@ -15,7 +15,7 @@ import {
   SkeletonTable,
   toast,
 } from '@kineticui/ui';
-import { BriefcaseIcon, SearchIcon, UserPlusIcon } from '@kineticui/icons';
+import { BriefcaseIcon, FileTextIcon, SearchIcon, UserPlusIcon } from '@kineticui/icons';
 import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 import { SEARCH_DEBOUNCE_MS } from '@/shared/constants/app.constants';
 import { INVITE_TTL_DAYS } from '@/shared/constants/auth.constants';
@@ -79,6 +79,11 @@ export function EmployeesScreen({ now }: { now: string }) {
           <h1 className="font-display text-3xl font-semibold tracking-tight">{t('title')}</h1>
           <p className="text-muted mt-1">{t('subtitle')}</p>
         </div>
+        <Button asChild variant="outline">
+          <Link href={ROUTES.letterTemplates}>
+            <FileTextIcon size={16} aria-hidden /> {t('letterTemplates')}
+          </Link>
+        </Button>
         <Button asChild>
           <Link href={ROUTES.addEmployee}>
             <UserPlusIcon size={16} aria-hidden /> {t('add')}

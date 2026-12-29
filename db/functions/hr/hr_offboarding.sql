@@ -193,6 +193,9 @@ begin
     status = 'active', last_working_day = null, exit_reason = null, exit_note = null,
     exit_reports_to = null, updated_at = now()
   where e.id = v_emp.id;
+  -- Their letters (unsent) and personal address were for this exit only.
+  delete from exit_letters l where l.employee_id = v_emp.id and l.sent_at is null;
+  delete from exit_contacts c where c.employee_id = v_emp.id;
 
   insert into audit_log (actor_id, action, entity, entity_id, details)
   values (p_actor_id, 'employee.offboarding_cancelled', 'employee', v_emp.id,

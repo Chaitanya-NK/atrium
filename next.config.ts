@@ -7,6 +7,8 @@ const withNextIntl = createNextIntlPlugin();
 const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
+  // Its font and layout engines load files at run time: keep it out of the server bundle.
+  serverExternalPackages: ['@react-pdf/renderer'],
   turbopack: {
     rules: {
       '*.css': {

@@ -15,6 +15,7 @@ import {
 import { BriefcaseIcon, ChevronLeftIcon, LogOutIcon, UserIcon } from '@kineticui/icons';
 import { PersonAssetsCard } from '@/features/assets';
 import { PersonDocuments, useMissingCount } from '@/features/documents';
+import { PersonExit } from '@/features/exits';
 import { PersonAvatar } from '@/features/people';
 import { ApiError } from '@/shared/lib/api-error';
 import { ROUTES } from '@/shared/constants/routes';
@@ -73,6 +74,7 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
 
   const p = person.data;
   const canOffboard = p.stage === EmployeeStage.Active || p.stage === EmployeeStage.Invited;
+  const leaving = p.stage === EmployeeStage.Leaving || p.stage === EmployeeStage.Exited;
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
       {back}
@@ -123,7 +125,9 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
 
       <Tabs defaultValue="job" variant="pill" className="flex flex-col gap-5">
         <TabsList className="w-fit">
-          <TabsTrigger value="job">{t('history.jobTab')}</TabsTrigger>
+          <TabsTrigger value="job" className="whitespace-nowrap">
+            {t('history.jobTab')}
+          </TabsTrigger>
           {p.stage === EmployeeStage.Invited ? null : (
             <TabsTrigger value="documents" className="whitespace-nowrap">
               {t('history.documentsTab')}
@@ -134,6 +138,11 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
               ) : null}
             </TabsTrigger>
           )}
+          {leaving ? (
+            <TabsTrigger value="exit" className="whitespace-nowrap">
+              {t('history.exitTab')}
+            </TabsTrigger>
+          ) : null}
           <TabsTrigger value="history" className="whitespace-nowrap">
             {t('history.historyTab')}
             <span className="bg-surface-raised text-subtle ml-2 rounded-full px-1.5 text-[11px] tabular-nums">
@@ -148,11 +157,7 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
               <AccountCard person={p} now={now} />
               <DirectReportsCard person={p} />
               {p.stage === EmployeeStage.Invited ? null : (
-                <PersonAssetsCard
-                  employeeId={p.employeeId}
-                  name={p.name}
-                  leaving={p.stage === EmployeeStage.Leaving || p.stage === EmployeeStage.Exited}
-                />
+                <PersonAssetsCard employeeId={p.employeeId} name={p.name} leaving={leaving} />
               )}
             </aside>
           </div>
@@ -160,6 +165,11 @@ export function EmployeeAdminScreen({ employeeId }: { employeeId: string }) {
         <TabsContent value="documents">
           <PersonDocuments employeeId={p.employeeId} name={p.name} />
         </TabsContent>
+        {leaving ? (
+          <TabsContent value="exit">
+            <PersonExit employeeId={p.employeeId} />
+          </TabsContent>
+        ) : null}
         <TabsContent value="history">
           <EmployeeHistoryCard name={p.name} history={history.data} pending={history.isPending} />
         </TabsContent>

@@ -13,6 +13,7 @@ export async function sendEmail({
   to,
   subject,
   body,
+  attachments = [],
 }: EmailRequest): Promise<{ messageId: string }> {
   const [html, text] = await Promise.all([render(body), render(body, { plainText: true })]);
   const email: OutgoingEmail = {
@@ -22,10 +23,16 @@ export async function sendEmail({
     subject,
     html,
     text,
+    attachments,
   };
 
   if (env.ATRIUM_EMAIL_TRANSPORT === 'log') {
-    console.info(`[email] to=${to} subject="${subject}"\n${text}`);
+    const files = attachments
+      .map((a) => `${a.fileName} (${a.content.byteLength} bytes)`)
+      .join(', ');
+    console.info(
+      `[email] to=${to} subject="${subject}"${files ? ` attachments=${files}` : ''}\n${text}`,
+    );
     return { messageId: 'logged' };
   }
   return { messageId: await sendViaSes(email) };

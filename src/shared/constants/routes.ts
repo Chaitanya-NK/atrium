@@ -15,6 +15,7 @@ export const ROUTES = {
   roles: '/admin/roles',
   employees: '/employees',
   addEmployee: '/employees/new',
+  letterTemplates: '/employees/letter-templates',
   /** HR's page for one person: job details, account, reports. */
   employee: (id: string) => `/employees/${id}`,
   person: (id: string) => `/people/${id}`,
@@ -43,6 +44,7 @@ export const ROUTES = {
   myAssets: '/assets/mine',
   /** Your ID, contract, letters and tax forms. */
   myDocuments: '/documents',
+  leaving: '/leaving',
   policies: '/policies',
   policy: (id: string) => `/policies/${id}`,
   managePolicies: '/policies/manage',

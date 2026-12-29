@@ -14,7 +14,7 @@ import {
   toast,
 } from '@kineticui/ui';
 import { TrashIcon } from '@kineticui/icons';
-import { CATEGORIES, REQUIRED_TITLE_MAX } from '../constants/documents.constants';
+import { ADD_CATEGORIES, REQUIRED_TITLE_MAX } from '../constants/documents.constants';
 import { DocumentCategory } from '../enums/documents.enums';
 import {
   useRemoveRequiredType,
@@ -91,7 +91,7 @@ function TypeRow({ type }: { type: RequiredType | null }) {
           aria-label={t('categoryOf', { title: title || t('newName') })}
           value={category}
           onValueChange={(v) => setCategory(v as DocumentCategory)}
-          options={CATEGORIES.map((c) => ({ value: c, label: tc(`${c}.short`) }))}
+          options={ADD_CATEGORIES.map((c) => ({ value: c, label: tc(`${c}.short`) }))}
         />
       </div>
       <Button

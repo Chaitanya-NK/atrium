@@ -20,6 +20,15 @@ export async function sendViaSes(email: OutgoingEmail): Promise<string> {
             Html: { Data: email.html, Charset: CHARSET },
             Text: { Data: email.text, Charset: CHARSET },
           },
+          Attachments:
+            email.attachments.length > 0
+              ? email.attachments.map((a) => ({
+                  FileName: a.fileName,
+                  ContentType: a.contentType,
+                  RawContent: a.content,
+                  ContentDisposition: 'ATTACHMENT' as const,
+                }))
+              : undefined,
         },
       },
     }),

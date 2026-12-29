@@ -1,10 +1,18 @@
 import type { ReactElement } from 'react';
 
+/** A file sent with an email, such as a letter as a PDF. */
+export interface EmailAttachment {
+  fileName: string;
+  contentType: string;
+  content: Uint8Array;
+}
+
 /** What a feature asks for: who, what about, and the React Email template to render. */
 export interface EmailRequest {
   to: string;
   subject: string;
   body: ReactElement;
+  attachments?: readonly EmailAttachment[];
 }
 
 /** A rendered message, ready for a transport. */
@@ -15,4 +23,5 @@ export interface OutgoingEmail {
   subject: string;
   html: string;
   text: string;
+  attachments: readonly EmailAttachment[];
 }

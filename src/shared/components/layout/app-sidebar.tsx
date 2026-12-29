@@ -14,6 +14,7 @@ import {
   ClockIcon,
   FileChartIcon,
   FileSpreadsheetIcon,
+  DoorOpenIcon,
   FileStackIcon,
   FolderIcon,
   GaugeIcon,
@@ -36,7 +37,7 @@ import {
   UsersIcon,
   type IconComponent,
 } from '@kineticui/icons';
-import { NAV_ITEMS, NAV_SECTIONS, type NavKey } from '@/shared/constants/navigation';
+import { NAV_ITEMS, NAV_SECTIONS, type NavFlag, type NavKey } from '@/shared/constants/navigation';
 import type { RoleKey } from '@/shared/enums/role-key.enum';
 import { AtriumMark } from './atrium-mark';
 
@@ -51,6 +52,7 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   timesheetReport: FileSpreadsheetIcon,
   myAssets: LaptopIcon,
   myDocuments: FileStackIcon,
+  leaving: DoorOpenIcon,
   assets: MonitorIcon,
   onboarding: UserPlusIcon,
   help: HeadsetIcon,
@@ -77,14 +79,18 @@ interface AppSidebarProps {
   footer: ReactNode;
   /** Counts worked out on the server, shown beside an item (0 or missing shows nothing). */
   badges?: Partial<Record<NavKey, number>>;
+  /** Which conditional items apply to this user. */
+  flags?: Partial<Record<NavFlag, boolean>>;
 }
 
-export function AppSidebar({ roles, footer, badges = {} }: AppSidebarProps) {
+export function AppSidebar({ roles, footer, badges = {}, flags = {} }: AppSidebarProps) {
   const t = useTranslations();
   const pathname = usePathname();
 
   const visible = NAV_ITEMS.filter(
-    (item) => item.roles.length === 0 || item.roles.some((role) => roles.includes(role)),
+    (item) =>
+      (item.roles.length === 0 || item.roles.some((role) => roles.includes(role))) &&
+      (!item.when || flags[item.when] === true),
   );
 
   const activeKey = visible

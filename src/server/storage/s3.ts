@@ -3,6 +3,7 @@ import {
   DeleteObjectsCommand,
   GetObjectCommand,
   ListObjectsV2Command,
+  PutObjectCommand,
   S3Client,
 } from '@aws-sdk/client-s3';
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
@@ -31,6 +32,18 @@ export const storage = {
       Fields: { 'Content-Type': contentType },
       Expires: PRESIGNED_UPLOAD_TTL_SECONDS,
     });
+  },
+
+  /** Saves a file the server made itself, such as a letter's PDF. */
+  async put(key: string, body: Uint8Array, contentType: string): Promise<void> {
+    await s3.send(
+      new PutObjectCommand({
+        Bucket: env.ATRIUM_S3_BUCKET,
+        Key: key,
+        Body: body,
+        ContentType: contentType,
+      }),
+    );
   },
 
   /** A temporary link to read a private file. */

@@ -4,6 +4,8 @@ export enum DocumentCategory {
   Contract = 'contract',
   Education = 'education',
   Payroll = 'payroll',
+  /** HR's letters: relieving and experience. Only HR adds them. */
+  Letters = 'letters',
 }
 
 /** Who added a document. Must match document_source in SQL. */

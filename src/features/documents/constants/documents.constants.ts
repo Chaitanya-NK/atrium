@@ -5,6 +5,10 @@ import { DocumentCategory } from '../enums/documents.enums';
 export const DOCUMENTS_MANAGE_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Admin];
 
 export const CATEGORIES: readonly DocumentCategory[] = Object.values(DocumentCategory);
+/** What people pick when adding a file or a required type. Letters come from Atrium itself. */
+export const ADD_CATEGORIES: readonly DocumentCategory[] = CATEGORIES.filter(
+  (c) => c !== DocumentCategory.Letters,
+);
 
 export const FILE_TYPES = ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'] as const;
 export const FILE_EXTENSIONS = {

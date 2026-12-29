@@ -159,6 +159,7 @@
     "helpReport": "Helpdesk report",
     "onboarding": "Onboarding",
     "myDocuments": "My documents",
+    "leaving": "Before you go",
     "badge": "{count, plural, one {# to do} other {# to do}}"
   },
   "auth": {
@@ -739,6 +740,7 @@
     "title": "Employees",
     "subtitle": "Everyone in the company, and everyone joining or leaving.",
     "add": "Add employee",
+    "letterTemplates": "Letter templates",
     "stages": {
       "active": "Active",
       "invited": "Invited",
@@ -1045,7 +1047,8 @@
       "reportsMoved": "{names} now report to {manager}",
       "reportsMovedNobody": "{names} now have no manager",
       "documentsTab": "Documents",
-      "missingDocs": "{count} missing"
+      "missingDocs": "{count} missing",
+      "exitTab": "Exit"
     }
   },
   "teamCalendar": {
@@ -3683,6 +3686,11 @@
         "title": "Payroll and tax forms",
         "short": "Payroll",
         "hint": "Form 16 and other tax papers"
+      },
+      "letters": {
+        "title": "Letters",
+        "short": "Letters",
+        "hint": "Relieving and experience letters from HR"
       }
     },
     "view": {
@@ -4040,6 +4048,181 @@
         "invalid_input": "Couldn't confirm. Try again.",
         "unauthenticated": "Sign in again."
       }
+    }
+  },
+  "exits": {
+    "kinds": {
+      "relieving": "Relieving letter",
+      "experience": "Experience letter"
+    },
+    "fields": {
+      "name": "Full name",
+      "first_name": "First name",
+      "employee_id": "Employee ID",
+      "title": "Job title",
+      "department": "Department",
+      "join_date": "Joining date",
+      "last_day": "Last working day",
+      "exit_reason": "A sentence on why they left (empty if let go)",
+      "his_her": "his / her / their",
+      "him_her": "him / her / them"
+    },
+    "wording": {
+      "heading": "Heading",
+      "body": "Letter",
+      "bodyHint": "A blank line starts a new paragraph. '{his_her}' and '{him_her}' follow the pronouns on their profile, else \"their\" and \"them\".",
+      "insert": "Insert a field",
+      "unknown": "Atrium can't fill in {fields}. Use only the fields listed."
+    },
+    "contact": {
+      "label": "Personal email",
+      "placeholder": "name@gmail.com",
+      "save": "Save",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "removed": "Removed.",
+      "errors": {
+        "not_leaving": "Only for someone who's leaving.",
+        "email_invalid": "That doesn't look like an email address.",
+        "email_is_work": "That's a work address. Use a personal one: work email stops after the last day.",
+        "invalid_input": "That doesn't look like an email address.",
+        "server_error": "Couldn't save. Try again.",
+        "forbidden": "You can't change this.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "edit": {
+      "title": "{kind} for {name}",
+      "subtitle": "Change the wording for {name} only. The template stays as it is.",
+      "unapproves": "Saving takes back the approval: you'll approve it again.",
+      "reset": "Use the template",
+      "resetDone": "Back to the template.",
+      "cancel": "Cancel",
+      "save": "Save wording",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "errors": {
+        "not_leaving": "They aren't leaving any more.",
+        "already_sent": "This letter has already gone out.",
+        "heading_invalid": "Give it a heading of up to 80 characters.",
+        "body_invalid": "The letter needs some text, up to 4,000 characters.",
+        "unknown_field": "Use only the fields listed.",
+        "signatory_invalid": "Pick someone from HR to sign.",
+        "invalid_input": "Check the wording and try again.",
+        "server_error": "Couldn't save. Try again.",
+        "forbidden": "Only HR can do this.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "person": {
+      "letters": "Letters",
+      "templates": "Edit the templates",
+      "signedBy": "Signed by",
+      "nobody": "Choose who signs",
+      "sendsTo": "Letters go here and to My documents. Only HR and they see it.",
+      "noPersonal": "No personal email yet. Ask {name} to add one on their Before you go page, or add it here: work email stops after the last day.",
+      "download": "Download PDF",
+      "edit": "Edit wording",
+      "approve": "Approve {kind}",
+      "unapprove": "Take back approval",
+      "approved": "Approved. It goes out on {date}.",
+      "approvedNow": "Approved. It's going out now.",
+      "unapproved": "Approval taken back.",
+      "preview": "Preview · {kind}",
+      "toWhom": "To whom it may concern",
+      "state": {
+        "review": "To review",
+        "approved": "Approved",
+        "sent": "Sent"
+      },
+      "note": {
+        "template": "Drafted from the template · not sent",
+        "custom": "Your own wording for them · not sent",
+        "approved": "Approved by {name} · not sent yet",
+        "sent": "Sent on {date} · in their documents"
+      },
+      "hint": {
+        "later": "Approved letters go out by themselves on the last day, {date}.",
+        "now": "The last day has come: approving sends the letter straight away.",
+        "sent": "Sent letters can't change. Download it to hand over a copy."
+      },
+      "errorTitle": "Letters didn't load",
+      "errorBody": "Refresh the page to try again.",
+      "errors": {
+        "not_leaving": "They aren't leaving any more.",
+        "already_sent": "This letter has already gone out.",
+        "no_signatory": "Choose who signs first.",
+        "signatory_invalid": "Pick someone from HR to sign.",
+        "heading_invalid": "Check the wording.",
+        "body_invalid": "Check the wording.",
+        "unknown_field": "Check the wording.",
+        "invalid_input": "Something went wrong. Try again.",
+        "server_error": "Something went wrong. Try again.",
+        "forbidden": "Only HR can do this.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "templates": {
+      "back": "Employees",
+      "title": "Letter templates",
+      "subtitle": "The wording Atrium uses for every leaver's letters. HR reviews each letter before it goes out.",
+      "which": "Letter",
+      "reset": "Reset to Atrium's wording",
+      "save": "Save template",
+      "saving": "Saving…",
+      "saved": "{kind} template saved.",
+      "approvedKeep": "Letters already approved keep their wording.",
+      "preview": "Preview with {name} (an example)",
+      "toWhom": "To whom it may concern",
+      "errorTitle": "Templates didn't load",
+      "errorBody": "Refresh the page to try again.",
+      "errors": {
+        "heading_invalid": "Give it a heading of up to 80 characters.",
+        "body_invalid": "The letter needs some text, up to 4,000 characters.",
+        "unknown_field": "Use only the fields listed.",
+        "invalid_input": "Check the wording and try again.",
+        "server_error": "Couldn't save. Try again.",
+        "forbidden": "Only HR can do this.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "settings": {
+      "title": "Letterhead",
+      "subtitle": "At the top of every letter, and who signs unless HR picks someone else.",
+      "company": "Company name",
+      "address": "Address",
+      "signatory": "Usually signed by",
+      "nobody": "Nobody yet",
+      "save": "Save letterhead",
+      "saving": "Saving…",
+      "done": "Saved",
+      "saved": "Letterhead saved.",
+      "errors": {
+        "company_invalid": "Up to {max} characters.",
+        "address_invalid": "Up to 200 characters.",
+        "signatory_invalid": "Pick someone from HR.",
+        "invalid_input": "Check the fields and try again.",
+        "server_error": "Couldn't save. Try again.",
+        "forbidden": "Only HR can do this.",
+        "unauthenticated": "Sign in again."
+      }
+    },
+    "leaving": {
+      "title": "Before you go",
+      "subtitle": "Your last day is {date}. A couple of things, and leaving is sorted.",
+      "noneTitle": "Nothing to do here",
+      "noneBody": "This page is for people on their notice period.",
+      "emailTitle": "Where should we send your letters?",
+      "emailBody": "Your work email stops after your last day, so we also email your relieving and experience letters to a personal address.",
+      "emailHint": "Only HR sees it, and it's used for these letters alone.",
+      "lettersTitle": "Your letters",
+      "lettersBody": "On your last day they land in My documents and in your email.",
+      "preparing": "HR is preparing it",
+      "ready": "Ready",
+      "sent": "Sent",
+      "dayTitle": "Your last day",
+      "dayLetters": "Your letters arrive.",
+      "dayCloses": "Your Atrium account closes. Download anything you want to keep before then."
     }
   }
 }

@@ -21,7 +21,12 @@ import {
 } from '@kineticui/ui';
 import { Form, FormField, FormSubmit } from '@kineticui/ui/form';
 import { UploadIcon } from '@kineticui/icons';
-import { CATEGORIES, FILE_MAX_MB, FILE_TYPES, TITLE_MAX } from '../constants/documents.constants';
+import {
+  ADD_CATEGORIES,
+  FILE_MAX_MB,
+  FILE_TYPES,
+  TITLE_MAX,
+} from '../constants/documents.constants';
 import { DocumentCategory } from '../enums/documents.enums';
 import { useFileUpload } from '../hooks/use-file-upload';
 import { useAddDocument, useRequiredTypes, useUpdateDocument } from '../hooks/use-documents';
@@ -172,7 +177,7 @@ function DocumentForm({ target, onClose }: { target: DocumentDialogTarget; onClo
             }}
             className="grid gap-2 sm:grid-cols-2"
           >
-            {CATEGORIES.map((c) => (
+            {ADD_CATEGORIES.map((c) => (
               <RadioCard key={c} value={c} title={tc(`${c}.title`)} description={tc(`${c}.hint`)} />
             ))}
           </RadioGroup>

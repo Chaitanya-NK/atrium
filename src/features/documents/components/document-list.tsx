@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Badge, Button, ConfirmDialog, toast } from '@kineticui/ui';
 import { PencilIcon, TrashIcon } from '@kineticui/icons';
 import { CATEGORIES, DOCUMENTS_ENDPOINTS } from '../constants/documents.constants';
-import { DocumentSource } from '../enums/documents.enums';
+import { DocumentCategory, DocumentSource } from '../enums/documents.enums';
 import { useRemoveDocument } from '../hooks/use-documents';
 import type { EmployeeDocument } from '../schemas/documents.schema';
 
@@ -33,6 +33,8 @@ export function DocumentList({
     <div className="flex flex-col gap-4">
       {CATEGORIES.map((category) => {
         const docs = documents.filter((d) => d.category === category);
+        // Letters only show once HR has sent some.
+        if (category === DocumentCategory.Letters && docs.length === 0) return null;
         return (
           <section
             key={`cat-${category}`}
@@ -71,7 +73,9 @@ export function DocumentList({
                             month: 'short',
                             year: 'numeric',
                           }),
-                          `${format.number(doc.size / 1024 / 1024, { maximumFractionDigits: 1 })} MB`,
+                          doc.size < 100 * 1024
+                            ? `${format.number(Math.max(1, Math.round(doc.size / 1024)))} KB`
+                            : `${format.number(doc.size / 1024 / 1024, { maximumFractionDigits: 1 })} MB`,
                         ].join(' · ')}
                       </span>
                     </span>

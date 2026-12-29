@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { UserCard } from '@/features/auth';
 import { getSession } from '@/server/auth/get-session';
 import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
+import { isLeaving } from '@/server/exits/leaving';
 import { policiesDueCount } from '@/server/policies/due-count';
 import { AppSidebar } from '@/shared/components/layout/app-sidebar';
 import { ROUTES } from '@/shared/constants/routes';
@@ -12,11 +13,15 @@ async function ShellSidebar() {
   if (!session) redirect(ROUTES.login);
   // Until their start date, a joiner has only the welcome page.
   if (await isWelcomeOnly(session.userId)) redirect(ROUTES.welcome);
-  const policies = await policiesDueCount(session.userId);
+  const [policies, leaving] = await Promise.all([
+    policiesDueCount(session.userId),
+    isLeaving(session.userId),
+  ]);
   return (
     <AppSidebar
       roles={session.roles}
       badges={{ policies }}
+      flags={{ leaving }}
       footer={<UserCard name={session.name} email={session.email} />}
     />
   );

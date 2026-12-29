@@ -4,6 +4,7 @@ import { env } from '@/config/env';
 import { runUploadsCleanup } from '@/server/jobs/cleanup-uploads';
 import { runCloseResolvedTickets } from '@/server/jobs/helpdesk-close';
 import { runLeaveAccrual } from '@/server/jobs/leave-accrual';
+import { runExitLetterReminders, runExitLetters } from '@/server/jobs/exit-letters';
 import { runOffboarding } from '@/server/jobs/offboarding';
 import { runJoinerNudges, runOnboardingDigest } from '@/server/jobs/onboarding-emails';
 import { runTimesheetReminders } from '@/server/jobs/timesheet-reminders';
@@ -12,9 +13,10 @@ import { HttpStatus } from '@/shared/enums/http-status.enum';
 /**
  * The daily jobs, called once a day by Vercel Cron (vercel.json). Each job is safe to run again,
  * so a retry or a missed day does no harm. Offboarding goes first: people who leave today must
- * not get next month's leave.
+ * not get next month's leave. Letters go before it, on the morning of the last day.
  */
 const JOBS = {
+  exitLetters: () => runExitLetters(),
   offboarding: async () => (await runOffboarding()).length,
   leaveAccrual: async () => (await runLeaveAccrual()).length,
   cleanupUploads: runUploadsCleanup,
@@ -22,6 +24,7 @@ const JOBS = {
   closeResolvedTickets: () => runCloseResolvedTickets(),
   onboardingDigest: () => runOnboardingDigest(),
   joinerNudges: () => runJoinerNudges(),
+  exitLetterReminders: () => runExitLetterReminders(),
 } as const;
 
 /** Vercel sends "Bearer <CRON_SECRET>". Constant-time compare, so the check leaks nothing. */

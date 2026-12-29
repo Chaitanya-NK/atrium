@@ -13,6 +13,7 @@ export type NavKey =
   | 'timesheetReport'
   | 'myAssets'
   | 'myDocuments'
+  | 'leaving'
   | 'help'
   | 'helpQueue'
   | 'helpReport'
@@ -39,7 +40,12 @@ export interface NavItem {
   section: NavSection;
   /** Empty means every signed-in user. */
   roles: readonly RoleKey[];
+  /** Shown only while this is true for the user (worked out on the server). */
+  when?: NavFlag;
 }
+
+/** Conditions on the user, beyond their roles. */
+export type NavFlag = 'leaving';
 
 export const NAV_SECTIONS: readonly NavSection[] = ['workspace', 'me', 'manage', 'admin'];
 
@@ -57,6 +63,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'timesheet', href: ROUTES.timesheet, section: 'me', roles: [] },
   { key: 'myAssets', href: ROUTES.myAssets, section: 'me', roles: [] },
   { key: 'myDocuments', href: ROUTES.myDocuments, section: 'me', roles: [] },
+  { key: 'leaving', href: ROUTES.leaving, section: 'me', roles: [], when: 'leaving' },
   { key: 'help', href: ROUTES.help, section: 'me', roles: [] },
   { key: 'leaves', href: ROUTES.leaves, section: 'me', roles: [] },
   { key: 'teamCalendar', href: ROUTES.teamCalendar, section: 'me', roles: [] },

@@ -16,6 +16,9 @@ update employees set team_id = null;
 delete from teams;
 delete from onboardings;
 delete from policies;
+delete from exit_letters;
+delete from exit_contacts;
+delete from exit_letter_reminders;
 delete from onboarding_template_tasks where department_id is not null;
 delete from tickets;
 update ticket_counters set last = 0;
@@ -1156,5 +1159,21 @@ begin
   from onboardings o;
 end;
 $$;
+
+-- 29. Leaving letters. Ananya signs by default. Varun (last day 4 Jan) gave a personal email and
+-- HR has approved his relieving letter; Manish (19 Jan) hasn't been asked yet.
+update exit_letter_settings set signatory_id = (select id from employees where emp_code = 'LUM005');
+insert into exit_contacts (employee_id, personal_email, updated_by)
+select e.id, 'varun.chatterjee88@gmail.com', e.id
+from employees e join users u on u.id = e.user_id
+where u.email = 'varun.chatterjee@lumen.example';
+insert into exit_letters (employee_id, kind, approved_heading, approved_body, approved_signatory,
+                          approved_by, approved_at)
+select e.id, 'relieving', t.heading, t.body, h.id, h.id, now() - interval '1 day'
+from employees e
+join users u on u.id = e.user_id
+cross join exit_letter_templates t
+cross join (select id from employees where emp_code = 'LUM005') h
+where u.email = 'varun.chatterjee@lumen.example' and t.kind = 'relieving';
 
 commit;
