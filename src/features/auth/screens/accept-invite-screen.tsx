@@ -16,7 +16,7 @@ import { ROUTES } from '@/shared/constants/routes';
 import { GoogleInviteFailure } from '@/shared/enums/google-invite-failure.enum';
 import { firstName } from '@/shared/utils/string.utils';
 import { AuthAlert, AuthHeader, AuthLayout } from '../components/auth-layout';
-import { GoogleLogo } from '../components/google-logo';
+import { GoogleLogo } from '@/shared/icons/brands';
 import { InvitePanel } from '../components/invite-panel';
 import { useAcceptInvite } from '../hooks/use-accept-invite';
 import {
@@ -99,7 +99,7 @@ export function AcceptInviteScreen({ token, invite }: AcceptInviteScreenProps) {
       {/* A plain link: the route handler redirects to Google, so no client navigation. */}
       <Button variant="outline" asChild>
         <a href={googleHref}>
-          <GoogleLogo /> {t('google')}
+          <GoogleLogo size={16} /> {t('google')}
         </a>
       </Button>
 

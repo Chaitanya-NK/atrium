@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import { Button, DatePicker, toast } from '@kineticui/ui';
 import { Form, FormField, FormSubmit } from '@kineticui/ui/form';
 import { PencilIcon } from '@kineticui/icons';
@@ -129,7 +129,6 @@ interface JobEditFormProps {
 
 function JobEditForm({ person, options, onDone }: JobEditFormProps) {
   const t = useTranslations('employees');
-  const locale = useLocale();
   const update = useUpdateJob();
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -222,7 +221,6 @@ function JobEditForm({ person, options, onDone }: JobEditFormProps) {
           {(field) => (
             <DatePicker
               id={field.id}
-              locale={locale}
               placeholder={t('admin.birthdayPlaceholder')}
               value={field.value ? fromDateOnly(field.value) : undefined}
               onValueChange={(date) => field.onChange(toDateOnly(date))}

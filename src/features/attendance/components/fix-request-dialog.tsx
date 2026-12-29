@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import {
   Button,
   DatePicker,
@@ -60,7 +60,6 @@ interface FixRequestDialogProps {
  */
 export function FixRequestDialog({ day, today, managerName, onClose }: FixRequestDialogProps) {
   const t = useTranslations('attendance.fix');
-  const locale = useLocale();
   const format = useFormatter();
   const request = useRequestFix();
   const [failure, setFailure] = useState<string | null>(null);
@@ -139,7 +138,6 @@ export function FixRequestDialog({ day, today, managerName, onClose }: FixReques
             {(field) => (
               <DatePicker
                 id={field.id}
-                locale={locale}
                 placeholder={t('dayPlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}
                 onValueChange={(date) => field.onChange(toDateOnly(date))}

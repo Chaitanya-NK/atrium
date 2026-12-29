@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   DatePicker,
@@ -76,7 +76,6 @@ export function PolicyFormDialog({
 function PolicyForm({ row, onClose }: { row: AdminRow | null; onClose: () => void }) {
   const t = useTranslations('policies.form');
   const tc = useTranslations('policies.categories');
-  const locale = useLocale();
   const create = useCreatePolicy();
   const update = useUpdatePolicy();
   const upload = usePdfUpload();
@@ -196,7 +195,6 @@ function PolicyForm({ row, onClose }: { row: AdminRow | null; onClose: () => voi
               {(field) => (
                 <DatePicker
                   id={field.id}
-                  locale={locale}
                   placeholder={t('confirmByPlaceholder')}
                   value={field.value ? fromDateOnly(field.value) : undefined}
                   onValueChange={(date) => field.onChange(date ? toDateOnly(date) : '')}

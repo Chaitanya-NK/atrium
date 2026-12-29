@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   DatePicker,
@@ -53,7 +53,6 @@ export function AddTaskDialog({
 }: AddTaskDialogProps) {
   const t = useTranslations('onboarding.addTask');
   const to = useTranslations('onboarding.owner');
-  const locale = useLocale();
   const add = useAddTask();
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -155,7 +154,6 @@ export function AddTaskDialog({
               {(field) => (
                 <DatePicker
                   id={field.id}
-                  locale={locale}
                   placeholder={t('datePlaceholder')}
                   value={field.value ? fromDateOnly(field.value) : undefined}
                   onValueChange={(d) => field.onChange(d ? toDateOnly(d) : '')}

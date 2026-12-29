@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { toast } from '@kineticui/ui';
 import { ChatIcon, HeartIcon, MailIcon, VideoIcon } from '@kineticui/icons';
+import { ChatAppLogo, MeetingLogo } from '@/shared/icons/brands';
 import { ROUTES } from '@/shared/constants/routes';
 import type { ProfileDetails } from '../schemas/people.schema';
 
@@ -41,7 +42,8 @@ export function QuickActions({ employeeId, email, details }: QuickActionsProps) 
           title={t('copyHandle', { handle: chatHandle })}
           onClick={() => copyHandle(tc(`chatApps.${chatApp}`), chatHandle)}
         >
-          <ChatIcon size={15} aria-hidden /> {tc(`chatApps.${chatApp}`)}
+          <ChatAppLogo app={chatApp} size={15} fallback={<ChatIcon size={15} aria-hidden />} />{' '}
+          {tc(`chatApps.${chatApp}`)}
         </button>
       ) : null}
       <a href={`mailto:${email}`} className={BUTTON}>
@@ -49,7 +51,8 @@ export function QuickActions({ employeeId, email, details }: QuickActionsProps) 
       </a>
       {meetingUrl ? (
         <a href={meetingUrl} target="_blank" rel="noopener noreferrer" className={BUTTON}>
-          <VideoIcon size={15} aria-hidden /> {t('meet')}
+          <MeetingLogo url={meetingUrl} size={15} fallback={<VideoIcon size={15} aria-hidden />} />{' '}
+          {t('meet')}
         </a>
       ) : null}
       <Link

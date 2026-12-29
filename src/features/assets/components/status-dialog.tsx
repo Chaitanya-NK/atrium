@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   DatePicker,
@@ -42,7 +42,6 @@ interface StatusDialogProps {
 /** Send to repair, back from repair, retire, or found: a date and a note. */
 export function StatusDialog({ asset, action, today, onClose }: StatusDialogProps) {
   const t = useTranslations('assets.statusChange');
-  const locale = useLocale();
   const change = useChangeAssetStatus();
   const [failure, setFailure] = useState<string | null>(null);
   const holder = asset.holderName ? firstName(asset.holderName) : 'none';
@@ -97,7 +96,6 @@ export function StatusDialog({ asset, action, today, onClose }: StatusDialogProp
             {(field) => (
               <DatePicker
                 id={field.id}
-                locale={locale}
                 placeholder={t('datePlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}
                 onValueChange={(d) => field.onChange(d ? toDateOnly(d) : '')}

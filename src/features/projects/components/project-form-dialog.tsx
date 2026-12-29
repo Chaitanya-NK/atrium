@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   Combobox,
@@ -70,7 +70,6 @@ interface ProjectFormDialogProps {
 export function ProjectFormDialog({ project, today, open, onOpenChange }: ProjectFormDialogProps) {
   const t = useTranslations('projects.form');
   const tp = useTranslations('projects');
-  const locale = useLocale();
   const router = useRouter();
   const save = useSaveProject();
   // A new project can be led by anyone; after that, only by someone on the team.
@@ -272,7 +271,6 @@ export function ProjectFormDialog({ project, today, open, onOpenChange }: Projec
               {(field) => (
                 <DatePicker
                   id={field.id}
-                  locale={locale}
                   placeholder={t('datePlaceholder')}
                   value={field.value ? fromDateOnly(field.value) : undefined}
                   onValueChange={(date) => field.onChange(toDateOnly(date))}
@@ -284,7 +282,6 @@ export function ProjectFormDialog({ project, today, open, onOpenChange }: Projec
                 <div className="flex items-center gap-2">
                   <DatePicker
                     id={field.id}
-                    locale={locale}
                     placeholder={t('datePlaceholder')}
                     value={field.value ? fromDateOnly(field.value) : undefined}
                     onValueChange={(date) => field.onChange(toDateOnly(date))}

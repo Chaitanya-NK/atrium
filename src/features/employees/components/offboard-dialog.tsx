@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useFormatter, useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useTranslations } from 'next-intl';
 import {
   Button,
   Combobox,
@@ -58,7 +58,6 @@ interface OffboardDialogProps {
 /** Schedules someone's exit, or changes a scheduled one. They keep working until the last day. */
 export function OffboardDialog({ person, managers, open, onOpenChange }: OffboardDialogProps) {
   const t = useTranslations('employees.offboard');
-  const locale = useLocale();
   const format = useFormatter();
   const offboard = useOffboard();
   const [failure, setFailure] = useState<string | null>(null);
@@ -162,7 +161,6 @@ export function OffboardDialog({ person, managers, open, onOpenChange }: Offboar
             {(field) => (
               <DatePicker
                 id={field.id}
-                locale={locale}
                 placeholder={t('lastDayPlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}
                 onValueChange={(date) => field.onChange(toDateOnly(date))}

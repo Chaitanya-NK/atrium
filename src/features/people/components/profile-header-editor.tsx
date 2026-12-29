@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, type ReactNode } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Dialog } from 'radix-ui';
 import { useTranslations } from 'next-intl';
@@ -17,6 +17,7 @@ import {
 } from '@kineticui/ui';
 import { cn } from '@kineticui/core';
 import { XIcon } from '@kineticui/icons';
+import { ChatAppLogo, LINK_LOGOS, LinkLogo, MeetingLogo, meetingLogo } from '@/shared/icons/brands';
 import { PROFILE_LIMITS, PRONOUN_SUGGESTIONS } from '../constants/people.constants';
 import { ChatApp, ProfileSection } from '../enums/profile.enums';
 import { useSectionSaver } from '../hooks/use-my-profile';
@@ -231,9 +232,19 @@ function ContactForm({ employeeId, details }: EditorProps) {
     saver.save({ section: ProfileSection.Contact, data: values }, () => form.reset(values)),
   );
 
+  const meetingUrl = useWatch({ control: form.control, name: 'meetingUrl' });
+
   const chatOptions = [
     { value: '' as const, label: t('chatNone') },
-    ...CHAT_APPS.map((app) => ({ value: app, label: tc(`chatApps.${app}`) })),
+    ...CHAT_APPS.map((app) => ({
+      value: app,
+      label: (
+        <span className="flex items-center gap-1.5">
+          <ChatAppLogo app={app} size={12} />
+          {tc(`chatApps.${app}`)}
+        </span>
+      ),
+    })),
   ];
 
   return (
@@ -303,6 +314,11 @@ function ContactForm({ employeeId, details }: EditorProps) {
           inputMode="url"
           placeholder={t('urlPlaceholder')}
           invalid={!!errors.meetingUrl}
+          leading={
+            meetingUrl && meetingLogo(meetingUrl) ? (
+              <MeetingLogo url={meetingUrl} size={14} className="text-subtle" />
+            ) : undefined
+          }
           {...form.register('meetingUrl')}
         />
       </Field>
@@ -367,6 +383,11 @@ function LinksForm({ employeeId, details }: EditorProps) {
             inputMode="url"
             placeholder={t('urlPlaceholder')}
             invalid={!!errors[name]}
+            leading={
+              LINK_LOGOS[label] ? (
+                <LinkLogo link={label} size={14} className="text-subtle" />
+              ) : undefined
+            }
             {...form.register(name)}
           />
         </Field>

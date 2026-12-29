@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Combobox, DatePicker, Input, Select } from '@kineticui/ui';
 import { FormField } from '@kineticui/ui/form';
 import { fromDateOnly, toDateOnly } from '@/shared/utils/date.utils';
@@ -23,7 +23,6 @@ const toSelect = (items: Named[]) => items.map((item) => ({ value: item.id, labe
  */
 export function JobFields({ departments, locations, managers, empCodeHint }: JobFieldsProps) {
   const t = useTranslations('employees.form');
-  const locale = useLocale();
   const managerOptions = managers.map((m) => ({ value: m.id, label: `${m.name} · ${m.title}` }));
 
   return (
@@ -72,7 +71,6 @@ export function JobFields({ departments, locations, managers, empCodeHint }: Job
         {(field) => (
           <DatePicker
             id={field.id}
-            locale={locale}
             placeholder={t('joinDatePlaceholder')}
             value={field.value ? fromDateOnly(field.value) : undefined}
             onValueChange={(date) => field.onChange(toDateOnly(date))}

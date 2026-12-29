@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   Combobox,
@@ -60,7 +60,6 @@ interface MemberDialogProps {
  */
 export function MemberDialog({ project, member, today, open, onOpenChange }: MemberDialogProps) {
   const t = useTranslations('projects.member');
-  const locale = useLocale();
   const save = useSaveMember();
   const candidates = useProjectCandidates(open);
   const [failure, setFailure] = useState<string | null>(null);
@@ -195,7 +194,6 @@ export function MemberDialog({ project, member, today, open, onOpenChange }: Mem
                 {(field) => (
                   <DatePicker
                     id={field.id}
-                    locale={locale}
                     placeholder={t('datePlaceholder')}
                     value={field.value ? fromDateOnly(field.value) : undefined}
                     onValueChange={(date) => field.onChange(toDateOnly(date))}

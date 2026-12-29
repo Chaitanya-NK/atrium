@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslations } from 'next-intl';
 import { ChatIcon, ExternalLinkIcon, MailIcon, PhoneIcon, VideoIcon } from '@kineticui/icons';
+import { ChatAppLogo, LinkLogo, MeetingLogo } from '@/shared/icons/brands';
 import type { ProfileDetails } from '../schemas/people.schema';
 import { ProfileSectionCard } from './profile-section-card';
 
@@ -29,7 +30,10 @@ export function ContactCard({ email, details }: { email: string; details: Profil
   return (
     <ProfileSectionCard title={t('contact')}>
       {details.chatApp && details.chatHandle ? (
-        <Row icon={<ChatIcon />} label={t(`chatApps.${details.chatApp}`)}>
+        <Row
+          icon={<ChatAppLogo app={details.chatApp} fallback={<ChatIcon />} />}
+          label={t(`chatApps.${details.chatApp}`)}
+        >
           {details.chatHandle}
         </Row>
       ) : null}
@@ -49,7 +53,10 @@ export function ContactCard({ email, details }: { email: string; details: Profil
         </Row>
       ) : null}
       {details.meetingUrl ? (
-        <Row icon={<VideoIcon />} label={t('meeting')}>
+        <Row
+          icon={<MeetingLogo url={details.meetingUrl} fallback={<VideoIcon />} />}
+          label={t('meeting')}
+        >
           <a
             href={details.meetingUrl}
             target="_blank"
@@ -71,6 +78,7 @@ export function ContactCard({ email, details }: { email: string; details: Profil
                 rel="noopener noreferrer"
                 className="border-border bg-surface-raised hover:border-accent/50 flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs"
               >
+                <LinkLogo link={key} size={13} />
                 {t(`links.${key}`)} <ExternalLinkIcon size={12} aria-hidden />
               </a>
             </li>

@@ -3,7 +3,7 @@
 import { useMemo } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   DateRangePicker,
   Dialog,
@@ -42,7 +42,6 @@ export function ApplyLeaveDialog({
   onSubmit,
 }: ApplyLeaveDialogProps) {
   const t = useTranslations('leave.form');
-  const locale = useLocale();
 
   const schema = useMemo(
     () =>
@@ -105,7 +104,6 @@ export function ApplyLeaveDialog({
           <FormField name="startDate" label={t('dates')} required>
             {(field) => (
               <DateRangePicker
-                locale={locale}
                 presets={[]}
                 placeholder={t('datesPlaceholder')}
                 value={{

@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   Combobox,
@@ -67,7 +67,6 @@ interface AssetFormDialogProps {
 export function AssetFormDialog({ asset, today, open, onOpenChange }: AssetFormDialogProps) {
   const t = useTranslations('assets.form');
   const tk = useTranslations('assets.kind');
-  const locale = useLocale();
   const save = useSaveAsset();
   const options = useAssetOptions(open);
   const [failure, setFailure] = useState<string | null>(null);
@@ -164,7 +163,6 @@ export function AssetFormDialog({ asset, today, open, onOpenChange }: AssetFormD
   const date = (field: { id: string; value: string; onChange: (v: string) => void }) => (
     <DatePicker
       id={field.id}
-      locale={locale}
       placeholder={t('datePlaceholder')}
       value={field.value ? fromDateOnly(field.value) : undefined}
       onValueChange={(d) => field.onChange(d ? toDateOnly(d) : '')}

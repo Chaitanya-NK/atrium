@@ -13,7 +13,7 @@ import { LOCKOUT_MINUTES } from '@/shared/constants/auth.constants';
 import { ROUTES } from '@/shared/constants/routes';
 import { GoogleLoginFailure } from '@/shared/enums/google-login-failure.enum';
 import { AuthAlert, AuthHeader, AuthLayout } from '../components/auth-layout';
-import { GoogleLogo } from '../components/google-logo';
+import { GoogleLogo } from '@/shared/icons/brands';
 import { useLogin } from '../hooks/use-login';
 import { createLoginSchema, type LoginInput } from '../schemas/login.schema';
 
@@ -71,7 +71,7 @@ export function LoginScreen() {
       {/* A plain link: the route handler redirects to Google, so no client navigation. */}
       <Button variant="outline" asChild>
         <a href={ROUTES.googleSignIn}>
-          <GoogleLogo /> {t('google')}
+          <GoogleLogo size={16} /> {t('google')}
         </a>
       </Button>
 

@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   DatePicker,
@@ -51,7 +51,6 @@ export function TakeBackDialog({
   onClose,
 }: TakeBackDialogProps) {
   const t = useTranslations('assets.takeBack');
-  const locale = useLocale();
   const takeBack = useTakeBackAsset();
   const [failure, setFailure] = useState<string | null>(null);
   const name = asset?.holderName ?? '';
@@ -131,7 +130,6 @@ export function TakeBackDialog({
             {(field) => (
               <DatePicker
                 id={field.id}
-                locale={locale}
                 placeholder={t('datePlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}
                 onValueChange={(d) => field.onChange(d ? toDateOnly(d) : '')}

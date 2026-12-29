@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import {
   Button,
   Checkbox,
@@ -51,7 +51,6 @@ export function VersionDialog({ row, onClose }: { row: AdminRow | null; onClose:
 
 function VersionForm({ row, onClose }: { row: AdminRow; onClose: () => void }) {
   const t = useTranslations('policies.version');
-  const locale = useLocale();
   const publish = usePublishVersion();
   const upload = usePdfUpload();
   const [file, setFile] = useState<File | null>(null);
@@ -159,7 +158,6 @@ function VersionForm({ row, onClose }: { row: AdminRow; onClose: () => void }) {
               {(field) => (
                 <DatePicker
                   id={field.id}
-                  locale={locale}
                   placeholder={t('confirmByPlaceholder')}
                   value={field.value ? fromDateOnly(field.value) : undefined}
                   onValueChange={(date) => field.onChange(date ? toDateOnly(date) : '')}

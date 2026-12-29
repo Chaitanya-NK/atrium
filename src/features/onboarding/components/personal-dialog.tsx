@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Button, DatePicker, Input, Textarea, toast } from '@kineticui/ui';
 import { Form, FormField, FormSubmit } from '@kineticui/ui/form';
 import { fromDateOnly, toDateOnly } from '@/shared/utils/date.utils';
@@ -50,7 +50,6 @@ export function PersonalDialog({ onboardingId, details, open, onClose }: Persona
 
 function PersonalForm({ onboardingId, details, onClose }: Omit<PersonalDialogProps, 'open'>) {
   const t = useTranslations('onboarding.personal');
-  const locale = useLocale();
   const save = useSavePersonal();
   const [failure, setFailure] = useState<string | null>(null);
 
@@ -118,7 +117,6 @@ function PersonalForm({ onboardingId, details, onClose }: Omit<PersonalDialogPro
             {(field) => (
               <DatePicker
                 id={field.id}
-                locale={locale}
                 placeholder={t('datePlaceholder')}
                 value={field.value ? fromDateOnly(field.value) : undefined}
                 onValueChange={(d) => field.onChange(d ? toDateOnly(d) : '')}
