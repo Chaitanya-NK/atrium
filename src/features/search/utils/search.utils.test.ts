@@ -6,6 +6,7 @@ describe('parseQuery', () => {
     expect(parseQuery('@ne')).toEqual({ mode: 'people', text: 'ne' });
     expect(parseQuery(' > leave ')).toEqual({ mode: 'actions', text: 'leave' });
     expect(parseQuery('priya ')).toEqual({ mode: 'all', text: 'priya' });
+    expect(parseQuery('#IT-21')).toEqual({ mode: 'records', text: 'IT-21' });
   });
 });
 

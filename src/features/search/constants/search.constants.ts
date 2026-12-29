@@ -3,19 +3,25 @@ import { ROUTES } from '@/shared/constants/routes';
 
 export const SEARCH_ENDPOINTS = {
   people: '/api/v1/search/people',
+  records: '/api/v1/search/records',
+  suggestions: '/api/v1/search/suggestions',
   recent: '/api/v1/search/recent',
 } as const;
 
 export const searchKeys = {
   all: ['search'] as const,
   people: (q: string) => [...searchKeys.all, 'people', q] as const,
+  records: (q: string) => [...searchKeys.all, 'records', q] as const,
+  suggestions: () => [...searchKeys.all, 'suggestions'] as const,
   recent: () => [...searchKeys.all, 'recent'] as const,
 };
 
 /** Typed first, these narrow the search. */
-export const PREFIX = { people: '@', actions: '>' } as const;
+export const PREFIX = { people: '@', actions: '>', records: '#' } as const;
 
 export const PEOPLE_LIMIT = 6;
+/** Per kind of record. */
+export const RECORDS_PER_KIND = 4;
 export const DEBOUNCE_MS = 150;
 export const QUERY_MAX = 100;
 
@@ -83,5 +89,30 @@ export const SEARCH_SETTINGS: readonly SearchSettingKey[] = [
   'sessions',
 ];
 
-export const RECENT_KINDS = ['person', 'page', 'action', 'setting'] as const;
+export const RECENT_KINDS = ['person', 'page', 'action', 'setting', 'record'] as const;
 export type RecentKind = (typeof RECENT_KINDS)[number];
+
+export const RECORD_KINDS = ['project', 'team', 'ticket', 'asset', 'policy'] as const;
+export type RecordKind = (typeof RECORD_KINDS)[number];
+
+export const SUGGESTION_KEYS = [
+  'leave_approvals',
+  'fix_approvals',
+  'timesheet_approvals',
+  'missing_clock_out',
+  'policies_due',
+  'tickets_waiting',
+  'onboarding_tasks',
+] as const;
+export type SuggestionKey = (typeof SUGGESTION_KEYS)[number];
+
+/** Where each suggestion goes. */
+export const SUGGESTION_HREF: Record<SuggestionKey, string> = {
+  leave_approvals: ROUTES.approvals,
+  fix_approvals: ROUTES.approvals,
+  timesheet_approvals: ROUTES.approvals,
+  missing_clock_out: ROUTES.attendance,
+  policies_due: ROUTES.policies,
+  tickets_waiting: ROUTES.help,
+  onboarding_tasks: ROUTES.onboarding,
+};

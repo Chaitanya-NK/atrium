@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { QUERY_MAX, RECENT_KINDS } from '../constants/search.constants';
+import {
+  QUERY_MAX,
+  RECENT_KINDS,
+  RECORD_KINDS,
+  SUGGESTION_KEYS,
+} from '../constants/search.constants';
 
 export const PersonHitSchema = z.object({
   id: z.uuid(),
@@ -24,6 +29,22 @@ export const RecentItemSchema = z.object({
 });
 export type RecentItem = z.infer<typeof RecentItemSchema>;
 export const RecentSchema = z.object({ recent: z.array(RecentItemSchema) });
+
+export const RecordHitSchema = z.object({
+  kind: z.enum(RECORD_KINDS),
+  id: z.uuid(),
+  code: z.string().nullable(),
+  title: z.string(),
+  person: z.string().nullable(),
+  status: z.string(),
+  mine: z.boolean(),
+});
+export type RecordHit = z.infer<typeof RecordHitSchema>;
+export const RecordsSchema = z.object({ records: z.array(RecordHitSchema) });
+
+export const SuggestionSchema = z.object({ key: z.enum(SUGGESTION_KEYS), count: z.number().int() });
+export type Suggestion = z.infer<typeof SuggestionSchema>;
+export const SuggestionsSchema = z.object({ suggestions: z.array(SuggestionSchema) });
 
 // ---- What the browser sends ----
 
@@ -68,3 +89,27 @@ export const PersonRowSchema = z
     myReport: r.my_report,
   }));
 export const RecentRowSchema = RecentItemSchema;
+
+export const RecordRowSchema = z
+  .object({
+    kind: z.enum(RECORD_KINDS),
+    id: z.uuid(),
+    code: z.string().nullable(),
+    title: z.string(),
+    person: z.string().nullable(),
+    status: z.string(),
+    mine: z.boolean(),
+    rank: z.number(),
+  })
+  .transform((r): RecordHit => ({
+    kind: r.kind,
+    id: r.id,
+    code: r.code,
+    title: r.title,
+    person: r.person,
+    status: r.status,
+    mine: r.mine,
+  }));
+
+// A key this app doesn't know yet (a newer database) is skipped, not an error.
+export const SuggestionRowSchema = z.object({ key: z.string(), count: z.number().int() });

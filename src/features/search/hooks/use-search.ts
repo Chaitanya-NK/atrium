@@ -18,6 +18,28 @@ export function usePeopleSearch(text: string, enabled: boolean) {
   });
 }
 
+/** Projects, teams, tickets, assets and policies matching what's typed. */
+export function useRecordSearch(text: string, enabled: boolean) {
+  const q = useDebouncedValue(text.trim(), DEBOUNCE_MS);
+  return useQuery({
+    queryKey: searchKeys.records(q),
+    queryFn: () => searchApi.records(q),
+    enabled: enabled && q.length > 0,
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  });
+}
+
+/** What's waiting on you, fresh each time search opens. */
+export function useSuggestions(enabled: boolean) {
+  return useQuery({
+    queryKey: searchKeys.suggestions(),
+    queryFn: searchApi.suggestions,
+    enabled,
+    staleTime: 0,
+  });
+}
+
 export function useRecent(enabled: boolean) {
   return useQuery({ queryKey: searchKeys.recent(), queryFn: searchApi.recent, enabled });
 }

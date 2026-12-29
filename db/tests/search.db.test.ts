@@ -63,6 +63,46 @@ describe('people search', () => {
   });
 });
 
+type Rec = { kind: string; code: string | null; title: string; mine: boolean };
+
+describe('record search', () => {
+  it('finds tickets and assets only where the pages would show them', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      const [others] = await tx<{ ref: string }[]>`
+        select helpdesk_ref(t.team, t.number) as ref from tickets t
+        join employees e on e.id = t.requester_id
+        where t.team = 'it' and e.user_id <> ${rahulUser} limit 1`;
+      const [itUser] = await tx<{ id: string }[]>`
+        select u.id from users u join user_roles ur on ur.user_id = u.id
+        join roles r on r.id = ur.role_id where r.key = 'it' limit 1`;
+      const q = (user: string, text: string) =>
+        tx<Rec[]>`select kind, code, title, mine from search_records(${user}, ${text}, 10)`;
+      return {
+        ref: others!.ref,
+        rahulTicket: await q(rahulUser, others!.ref),
+        itTicket: await q(itUser!.id, others!.ref),
+        rahulAssets: await q(rahulUser, 'lt-'),
+        hrAssets: await q(hrUser, 'lt-'),
+        policy: await q(rahulUser, 'travel'),
+      };
+    });
+    expect(result.rahulTicket).toEqual([]);
+    expect(result.itTicket.map((r) => r.code)).toContain(result.ref);
+    expect(result.rahulAssets.every((r) => r.mine)).toBe(true);
+    expect(result.hrAssets.length).toBeGreaterThan(result.rahulAssets.length);
+    expect(result.policy.map((r) => r.kind)).toEqual(['policy']);
+  });
+
+  it('suggests only what is waiting', async () => {
+    const rows = await inRollback(
+      owner,
+      (tx) => tx<{ key: string; count: number }[]>`select * from search_suggestions(${hrUser})`,
+    );
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.every((r) => r.count > 0)).toBe(true);
+  });
+});
+
 describe('recent', () => {
   it('keeps the last 8, newest first, without repeats', async () => {
     const result = await inRollback(owner, async (tx) => {

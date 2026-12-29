@@ -5,10 +5,16 @@ import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { Button, CommandPalette, Kbd, type CommandItem } from '@kineticui/ui';
 import {
+  BellClockIcon,
   BoltIcon,
+  BookCheckIcon,
   CalendarWeekIcon,
   ClockIcon,
+  HeadsetIcon,
+  KanbanIcon,
   KeyIcon,
+  LaptopIcon,
+  LayersIcon,
   MonitorIcon,
   MoonIcon,
   SearchIcon,
@@ -26,12 +32,20 @@ import type { Preferences } from '@/shared/types/preferences.types';
 import {
   SEARCH_ACTIONS,
   SEARCH_SETTINGS,
+  SUGGESTION_HREF,
   type RecentKind,
+  type RecordKind,
   type SearchAction,
   type SearchSettingKey,
 } from '../constants/search.constants';
-import { useAddRecent, usePeopleSearch, useRecent } from '../hooks/use-search';
-import type { PersonHit } from '../schemas/search.schema';
+import {
+  useAddRecent,
+  usePeopleSearch,
+  useRecent,
+  useRecordSearch,
+  useSuggestions,
+} from '../hooks/use-search';
+import type { PersonHit, RecordHit } from '../schemas/search.schema';
 import { parseQuery, rank } from '../utils/search.utils';
 
 /** Per group, once something is typed. */
@@ -63,6 +77,30 @@ const SETTINGS: Record<SearchSettingKey, SettingDef> = {
 
 const icon = (Icon: IconComponent) => createElement(Icon, { size: 15 });
 
+const RECORD_ICONS: Record<RecordKind, IconComponent> = {
+  project: KanbanIcon,
+  team: LayersIcon,
+  ticket: HeadsetIcon,
+  asset: LaptopIcon,
+  policy: BookCheckIcon,
+};
+
+/** Where a record opens: the page each kind already has. Your own asset opens on My assets. */
+function recordHref(r: RecordHit): string {
+  switch (r.kind) {
+    case 'project':
+      return ROUTES.project(r.id);
+    case 'team':
+      return ROUTES.team(r.id);
+    case 'ticket':
+      return ROUTES.ticket(r.id);
+    case 'asset':
+      return r.mine ? ROUTES.myAssets : ROUTES.asset(r.id);
+    case 'policy':
+      return ROUTES.policy(r.id);
+  }
+}
+
 const isMac = () => /Mac|iPhone|iPad/.test(navigator.platform);
 const noSubscribe = () => () => undefined;
 
@@ -80,8 +118,10 @@ export function GlobalSearch({ roles, flags }: GlobalSearchProps) {
   const [raw, setRaw] = useState('');
   const mac = useSyncExternalStore(noSubscribe, isMac, () => true);
   const { mode, text } = parseQuery(raw);
-  const people = usePeopleSearch(text, open && mode !== 'actions');
+  const people = usePeopleSearch(text, open && (mode === 'all' || mode === 'people'));
+  const records = useRecordSearch(text, open && (mode === 'all' || mode === 'records'));
   const recent = useRecent(open);
+  const suggestions = useSuggestions(open);
   const addRecent = useAddRecent();
   const { preferences, change } = useChangePreferences();
 
@@ -165,6 +205,35 @@ export function GlobalSearch({ roles, flags }: GlobalSearchProps) {
     };
   };
 
+  const recordItem = (r: RecordHit, group: string): CommandItem => {
+    const href = recordHref(r);
+    // A team's "status" is its department, a name; the rest are states to translate.
+    const statusKey = `status.${r.kind}.${r.status}` as Parameters<typeof t>[0];
+    const status = r.kind !== 'team' && t.has(statusKey) ? t(statusKey) : r.status;
+    // Your own ticket or asset doesn't need your name on it.
+    const person = r.mine && (r.kind === 'ticket' || r.kind === 'asset') ? null : r.person;
+    const parts =
+      r.kind === 'asset'
+        ? [person ? t('withPerson', { name: person }) : null, status]
+        : r.kind === 'project' || r.kind === 'team'
+          ? [r.person ? t('lead', { name: r.person }) : null, status]
+          : [person, status];
+    const detail = parts.filter(Boolean).join(' · ');
+    const label = r.code ? `${r.code} · ${r.title}` : r.title;
+    return {
+      id: `record:${r.kind}:${r.id}`,
+      group,
+      label,
+      description: detail,
+      icon: icon(RECORD_ICONS[r.kind]),
+      shortcut: r.mine ? t(`mine.${r.kind}`) : t(`kinds.${r.kind}`),
+      onSelect: () => {
+        remember('record', `${r.kind}:${r.id}`, { label, detail, href });
+        router.push(href);
+      },
+    };
+  };
+
   // ---- What to show ----
 
   const items: CommandItem[] = [];
@@ -186,6 +255,22 @@ export function GlobalSearch({ roles, flags }: GlobalSearchProps) {
           },
         });
       }
+      if (r.kind === 'record' && r.label && r.href) {
+        const href = r.href;
+        const kind = r.ref.split(':')[0] as RecordKind;
+        items.push({
+          id: `recent:record:${r.ref}`,
+          group: g,
+          label: r.label,
+          description: r.detail ?? undefined,
+          icon: icon(RECORD_ICONS[kind] ?? BoltIcon),
+          shortcut: t.has(`kinds.${kind}`) ? t(`kinds.${kind}`) : undefined,
+          onSelect: () => {
+            remember('record', r.ref, { label: r.label ?? '', detail: r.detail ?? '', href });
+            router.push(href);
+          },
+        });
+      }
       const page = r.kind === 'page' ? pages.find((p) => p.key === r.ref) : undefined;
       if (page) items.push({ ...pageItem(page, g), id: `recent:page:${page.key}` });
       const action = r.kind === 'action' ? actions.find((a) => a.key === r.ref) : undefined;
@@ -193,12 +278,28 @@ export function GlobalSearch({ roles, flags }: GlobalSearchProps) {
       const setting = r.kind === 'setting' ? SEARCH_SETTINGS.find((s) => s === r.ref) : undefined;
       if (setting) items.push({ ...settingItem(setting, g), id: `recent:setting:${setting}` });
     }
-    for (const a of actions.filter((x) => x.quick)) items.push(actionItem(a, t('groups.quick')));
+    for (const sug of suggestions.data?.suggestions ?? []) {
+      items.push({
+        id: `suggestion:${sug.key}`,
+        group: t('groups.suggested'),
+        label: t(`suggestions.${sug.key}`, { count: sug.count }),
+        icon: icon(BellClockIcon),
+        shortcut: t('waiting'),
+        onSelect: () => router.push(SUGGESTION_HREF[sug.key]),
+      });
+    }
+    // Things to do fill in for someone with nothing recent yet.
+    if ((recent.data?.recent.length ?? 0) === 0) {
+      for (const a of actions.filter((x) => x.quick)) items.push(actionItem(a, t('groups.quick')));
+    }
   } else {
-    if (mode !== 'actions') {
+    if (mode === 'all' || mode === 'people') {
       for (const p of people.data?.people ?? []) items.push(personItem(p, t('groups.people')));
     }
-    if (mode !== 'people') {
+    if (mode === 'all' || mode === 'records') {
+      for (const r of records.data?.records ?? []) items.push(recordItem(r, t(`groups.${r.kind}`)));
+    }
+    if (mode === 'all' || mode === 'actions') {
       rank(pages, text, (p) => [tn(p.key), []])
         .slice(0, SHOWN)
         .forEach((p) => items.push(pageItem(p, t('groups.pages'))));
@@ -217,7 +318,7 @@ export function GlobalSearch({ roles, flags }: GlobalSearchProps) {
     }
   }
 
-  const waiting = people.isFetching && items.length === 0;
+  const waiting = (people.isFetching || records.isFetching) && items.length === 0;
 
   return (
     <>

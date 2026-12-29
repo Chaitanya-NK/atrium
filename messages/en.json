@@ -4516,9 +4516,9 @@
   },
   "search": {
     "button": "Search…",
-    "placeholder": "Search people, pages, settings…   @ people · > things to do",
+    "placeholder": "Search…   @ people · > things to do · # records",
     "searching": "Searching…",
-    "nothing": "Nothing matches “{query}”. Try a name, a page, or > for things to do.",
+    "nothing": "Nothing matches “{query}”. Try a name, a code like IT-213 or LT-031, or > for things to do.",
     "on": "On",
     "left": "Left",
     "yourTeam": "Your team",
@@ -4526,7 +4526,12 @@
       "person": "Person",
       "page": "Page",
       "action": "Action",
-      "setting": "Setting"
+      "setting": "Setting",
+      "project": "Project",
+      "team": "Team",
+      "ticket": "Ticket",
+      "asset": "Asset",
+      "policy": "Policy"
     },
     "groups": {
       "recent": "Recent",
@@ -4534,7 +4539,13 @@
       "people": "People",
       "pages": "Pages",
       "actions": "Things to do",
-      "settings": "Settings"
+      "settings": "Settings",
+      "suggested": "Waiting on you",
+      "project": "Projects",
+      "team": "Teams",
+      "ticket": "Tickets",
+      "asset": "Assets",
+      "policy": "Policies"
     },
     "actions": {
       "applyLeave": {
@@ -4649,6 +4660,52 @@
         "hint": "Sign-in",
         "keywords": "sessions,devices,sign out,logged in,security"
       }
+    },
+    "mine": {
+      "project": "Your project",
+      "team": "Your team",
+      "ticket": "You raised",
+      "asset": "Yours",
+      "policy": "Policy"
+    },
+    "waiting": "Waiting",
+    "withPerson": "With {name}",
+    "lead": "Lead {name}",
+    "status": {
+      "project": {
+        "planning": "Planning",
+        "active": "Active",
+        "on_hold": "On hold",
+        "completed": "Completed"
+      },
+      "ticket": {
+        "open": "Open",
+        "in_progress": "In progress",
+        "waiting": "Waiting on the requester",
+        "resolved": "Resolved",
+        "closed": "Closed"
+      },
+      "asset": {
+        "in_stock": "In stock",
+        "in_use": "In use",
+        "in_repair": "In repair",
+        "retired": "Retired",
+        "lost": "Lost"
+      },
+      "policy": {
+        "current": "Current",
+        "due": "To read and confirm",
+        "retired": "Retired"
+      }
+    },
+    "suggestions": {
+      "leave_approvals": "{count, plural, one {Review # leave request} other {Review # leave requests}}",
+      "fix_approvals": "{count, plural, one {Review # attendance fix} other {Review # attendance fixes}}",
+      "timesheet_approvals": "{count, plural, one {Approve # timesheet} other {Approve # timesheets}}",
+      "missing_clock_out": "{count, plural, one {Fix # day with no clock-out} other {Fix # days with no clock-out}}",
+      "policies_due": "{count, plural, one {Read and confirm # policy} other {Read and confirm # policies}}",
+      "tickets_waiting": "{count, plural, one {Reply to # ticket waiting on you} other {Reply to # tickets waiting on you}}",
+      "onboarding_tasks": "{count, plural, one {Finish # onboarding task} other {Finish # onboarding tasks}}"
     }
   }
 }

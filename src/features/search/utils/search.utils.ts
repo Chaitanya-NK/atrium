@@ -1,12 +1,13 @@
 import { PREFIX } from '../constants/search.constants';
 
-export type SearchMode = 'all' | 'people' | 'actions';
+export type SearchMode = 'all' | 'people' | 'actions' | 'records';
 
 /** "@ne" → people only, "ne"; "> leave" → actions only, "leave". */
 export function parseQuery(raw: string): { mode: SearchMode; text: string } {
   const trimmed = raw.trimStart();
   if (trimmed.startsWith(PREFIX.people)) return { mode: 'people', text: trimmed.slice(1).trim() };
   if (trimmed.startsWith(PREFIX.actions)) return { mode: 'actions', text: trimmed.slice(1).trim() };
+  if (trimmed.startsWith(PREFIX.records)) return { mode: 'records', text: trimmed.slice(1).trim() };
   return { mode: 'all', text: raw.trim() };
 }
 
