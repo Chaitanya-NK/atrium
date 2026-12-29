@@ -22,6 +22,7 @@ export type NavKey =
   | 'onboarding'
   | 'allocation'
   | 'moments'
+  | 'announcements'
   | 'policies'
   | 'profile'
   | 'notifications'
@@ -59,6 +60,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'teams', href: ROUTES.teams, section: 'workspace', roles: [] },
   { key: 'projects', href: ROUTES.projects, section: 'workspace', roles: [] },
   { key: 'moments', href: ROUTES.moments, section: 'workspace', roles: [] },
+  { key: 'announcements', href: ROUTES.announcements, section: 'workspace', roles: [] },
   { key: 'policies', href: ROUTES.policies, section: 'workspace', roles: [] },
   { key: 'profile', href: ROUTES.editProfile, section: 'me', roles: [] },
   { key: 'notifications', href: ROUTES.notifications, section: 'me', roles: [] },

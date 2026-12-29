@@ -26,7 +26,7 @@ describe('the app login', () => {
   });
 });
 
-describe('announcements', () => {
+describe('announcements in Moments', () => {
   const post = (actor: string) =>
     inRollback(
       app,
@@ -38,9 +38,9 @@ describe('announcements', () => {
     await expect(post(employee)).rejects.toMatchObject(FORBIDDEN);
   });
 
-  it('are allowed for HR', async () => {
-    const rows = await post(hr);
-    expect(rows).toHaveLength(1);
+  // They have their own page now: Moments takes them from nobody.
+  it('are refused for HR too', async () => {
+    await expect(post(hr)).rejects.toMatchObject(FORBIDDEN);
   });
 });
 

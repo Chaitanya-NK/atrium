@@ -12,7 +12,7 @@ as $$
     when p_kind = 'security' then true
     else coalesce((select p.email from notification_prefs p
                    where p.user_id = p_user_id and p.kind = p_kind),
-                  p_kind <> 'people')
+                  p_kind not in ('people', 'company'))
   end;
 $$;
 revoke execute on function notifications_wants_email(uuid, notification_kind) from public, app_exec;

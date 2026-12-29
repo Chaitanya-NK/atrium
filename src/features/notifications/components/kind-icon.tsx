@@ -5,6 +5,7 @@ import {
   DoorOpenIcon,
   HeadsetIcon,
   InboxIcon,
+  MegaphoneIcon,
   ShieldCheckIcon,
   SparkleIcon,
   UserPlusIcon,
@@ -21,6 +22,7 @@ const ICONS: Record<NotificationKind, IconComponent> = {
   [NotificationKind.People]: SparkleIcon,
   [NotificationKind.Onboarding]: UserPlusIcon,
   [NotificationKind.Leaving]: DoorOpenIcon,
+  [NotificationKind.Company]: MegaphoneIcon,
   [NotificationKind.Security]: ShieldCheckIcon,
 };
 
@@ -32,6 +34,7 @@ const TONES: Record<NotificationKind, string> = {
   [NotificationKind.People]: 'bg-success/15 text-success',
   [NotificationKind.Onboarding]: 'bg-success/15 text-success',
   [NotificationKind.Leaving]: 'bg-surface-overlay text-muted',
+  [NotificationKind.Company]: 'bg-accent-soft text-accent',
   [NotificationKind.Security]: 'bg-danger/15 text-danger',
 };
 

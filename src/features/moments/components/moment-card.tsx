@@ -60,6 +60,12 @@ export function MomentCard({
       {isAnnouncement ? (
         <p className="flex items-center gap-2 text-xs font-semibold tracking-wide text-amber-300 uppercase">
           <MegaphoneIcon size={14} /> {t('announcement')}
+          <Link
+            href={ROUTES.announcements}
+            className="text-muted ms-auto font-normal tracking-normal normal-case hover:underline"
+          >
+            {t('openAnnouncements')}
+          </Link>
         </p>
       ) : null}
 

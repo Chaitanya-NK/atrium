@@ -20,6 +20,7 @@ const LABEL: Record<NotificationKindName, string> = {
   people: 'People and moments',
   onboarding: 'Onboarding',
   leaving: 'Leaving',
+  company: 'Announcements and events',
   security: 'Sign-in and security',
 };
 
@@ -35,6 +36,7 @@ const ClaimRow = z.object({
     'people',
     'onboarding',
     'leaving',
+    'company',
     'security',
   ]),
   lead: z.string(),

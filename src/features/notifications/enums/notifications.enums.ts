@@ -7,6 +7,7 @@ export enum NotificationKind {
   People = 'people',
   Onboarding = 'onboarding',
   Leaving = 'leaving',
+  Company = 'company',
   Security = 'security',
 }
 

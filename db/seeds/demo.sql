@@ -10,6 +10,7 @@ values ('chaitanya.nk2002@gmail.com', 'Chaitanya', 'active')
 on conflict (email) do nothing;
 
 delete from notifications;
+delete from announcements;
 
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
@@ -1248,6 +1249,62 @@ insert into exit_hr_notes (employee_id, notes, regretted, updated_by)
 select e.id, l.notes, l.regretted, (select id from employees where emp_code = 'LUM005')
 from demo_leavers l join employees e on e.emp_code = l.code
 where l.notes is not null or l.regretted;
+
+-- 30b. Announcements: a pinned policy change everyone must confirm, an office notice, the
+-- year-end party (moved from Moments), the CEO's all-hands note, and one waiting to go out.
+do $$
+declare
+  v_hr  uuid := (select id from employees where emp_code = 'LUM005');
+  v_ceo uuid := (select id from employees where emp_code = 'LUM001');
+  v_blr uuid := (select id from locations where name = 'Bengaluru');
+  v_eng uuid := (select id from departments where name = 'Engineering');
+  v_id  uuid;
+begin
+  insert into announcements (title, body, created_by, publish_at, audience_all, sent_at, moment_id, created_at)
+  select left(split_part(btrim(m.body), E'\n', 1), 120), m.body, m.author_id, m.created_at, true,
+         m.created_at, m.id, m.created_at
+  from moments m where m.kind = 'announcement';
+
+  insert into announcements (title, body, created_by, publish_at, audience_all, created_at)
+  values ('Q4 all-hands: thank you, and what''s next',
+          E'Thank you for a strong quarter. Highlights:\n\n• Nova went live for two clients.\n• Three new clients signed.\n• We are hiring 6 engineers and 2 designers in Q1.',
+          v_ceo, now() - interval '5 days', true, now() - interval '5 days');
+
+  insert into announcements (title, body, created_by, publish_at, ends_on, audience_all, created_at)
+  values ('Bengaluru office closed on Friday 8 January for deep cleaning',
+          E'The Bengaluru office is closed on Friday 8 January for a deep clean. Please work from home that day.',
+          v_hr, now() - interval '2 days', att_local_today() + 10, false, now() - interval '2 days')
+  returning id into v_id;
+  insert into announcement_audience values (v_id, 'location', v_blr);
+
+  insert into announcements (title, body, created_by, publish_at, ends_on, audience_all, pinned,
+                             needs_ack, created_at)
+  values ('New leave policy from 1 January',
+          E'From 1 January 2027:\n\n• Earned leave goes from 18 to 21 days a year.\n• Up to 10 unused days carry over to the next year.\n• Sick leave no longer needs a certificate for 1–2 days.\n\nThe full policy is in Policies. If anything is unclear, raise an HR ticket.',
+          v_hr, now() - interval '1 day', att_local_today() + 33, true, true, true, now() - interval '1 day')
+  returning id into v_id;
+
+  insert into announcements (title, body, created_by, publish_at, audience_all, needs_ack, created_at)
+  values ('Engineering: on-call rota changes',
+          E'From January the on-call rota is weekly, Monday to Monday, with a 15-minute handover call at 11 am.',
+          v_hr, now() + interval '6 days', false, true, now());
+  insert into announcement_audience
+  select a.id, 'department', v_eng from announcements a where a.title like 'Engineering: on-call%';
+
+  perform job_announcements_send();
+
+  -- Most people have read the policy change and confirmed it; Rahul hasn't yet.
+  insert into announcement_reads (announcement_id, employee_id, opened_at, confirmed_at)
+  select v_id, r.employee_id, now() - interval '20 hours',
+         case when e.emp_code not in ('LUM014', 'LUM021', 'LUM024') then now() - interval '19 hours' end
+  from ann_recipients(v_id) r join employees e on e.id = r.employee_id
+  where e.emp_code not in ('LUM014', 'LUM027', 'LUM029');
+  update notifications n set done_at = now(), read_at = now()
+  from announcement_reads r join employees e on e.id = r.employee_id
+  where r.announcement_id = v_id and r.confirmed_at is not null
+    and n.ref = 'announcement:' || v_id || ':' || e.user_id;
+end;
+$$;
 
 -- 31. Notifications. Building the demo set off every trigger at once (hundreds of tickets and
 -- policy notices, all "just now"); keep the ones that read like a real inbox, add a few, and

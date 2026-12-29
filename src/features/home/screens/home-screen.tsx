@@ -12,6 +12,7 @@ import {
   UserPlusIcon,
 } from '@kineticui/icons';
 import { ROUTES } from '@/shared/constants/routes';
+import { AnnouncementBanner } from '@/features/announcements';
 import { TodayCard } from '@/features/attendance';
 import { useOnboardingViewer } from '@/features/onboarding';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
@@ -63,6 +64,7 @@ export function HomeScreen({ today }: HomeScreenProps) {
 
   return (
     <div className="flex flex-col gap-8 p-8">
+      <AnnouncementBanner />
       <header>
         <h1 className="font-display text-4xl font-semibold tracking-tight">
           {t('greeting', { name: data.firstName })}

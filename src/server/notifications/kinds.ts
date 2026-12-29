@@ -7,4 +7,5 @@ export type NotificationKindName =
   | 'people'
   | 'onboarding'
   | 'leaving'
+  | 'company'
   | 'security';

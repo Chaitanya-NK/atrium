@@ -5,6 +5,7 @@ import { runUploadsCleanup } from '@/server/jobs/cleanup-uploads';
 import { runCloseResolvedTickets } from '@/server/jobs/helpdesk-close';
 import { runLeaveAccrual } from '@/server/jobs/leave-accrual';
 import { runExitLetterReminders, runExitLetters } from '@/server/jobs/exit-letters';
+import { sendDueAnnouncements } from '@/server/announcements/send-due';
 import { runNotificationEmails, runNotificationsPurge } from '@/server/jobs/notifications';
 import { runOffboarding } from '@/server/jobs/offboarding';
 import { runJoinerNudges, runOnboardingDigest } from '@/server/jobs/onboarding-emails';
@@ -26,6 +27,7 @@ const JOBS = {
   onboardingDigest: () => runOnboardingDigest(),
   joinerNudges: () => runJoinerNudges(),
   exitLetterReminders: () => runExitLetterReminders(),
+  announcements: () => sendDueAnnouncements(),
   // Last: whatever the jobs above queued.
   notificationEmails: () => runNotificationEmails(),
   notificationsPurge: () => runNotificationsPurge(),

@@ -12,6 +12,11 @@ export const ROUTES = {
   holidays: '/holidays',
   people: '/people',
   moments: '/moments',
+  announcements: '/announcements',
+  /** One announcement, open in the reading panel. */
+  announcement: (id: string) => `/announcements?id=${id}`,
+  newAnnouncement: '/announcements/new',
+  editAnnouncement: (id: string) => `/announcements/${id}/edit`,
   roles: '/admin/roles',
   employees: '/employees',
   addEmployee: '/employees/new',
