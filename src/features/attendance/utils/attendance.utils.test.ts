@@ -62,6 +62,8 @@ describe('monthWeeks', () => {
   it('needs no padding before a month that starts on Monday', () => {
     const february = [day('2027-02-01', DayKind.Upcoming)];
     expect(monthWeeks(february)[0]![0]?.day).toBe('2027-02-01');
+    // Sunday first: Monday 1 Feb is the second cell.
+    expect(monthWeeks(february, 0)[0]![1]?.day).toBe('2027-02-01');
   });
 });
 

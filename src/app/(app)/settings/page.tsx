@@ -1,24 +1,27 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
-import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
-import { SettingsScreen } from '@/features/notifications';
+import { SETTINGS_TABS, SettingsScreen, type SettingsTab } from '@/features/settings';
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('settings');
   return { title: t('title') };
 }
 
-/** Times are relative to now, so this renders on each visit. */
-async function OnEachVisit() {
-  await connection();
-  return <SettingsScreen />;
+interface SettingsPageProps {
+  searchParams: Promise<{ tab?: string; google?: string }>;
 }
 
-export default function Page() {
+async function WithTab({ searchParams }: SettingsPageProps) {
+  const { tab, google } = await searchParams;
+  const picked = SETTINGS_TABS.find((t) => t === tab) ?? ('notifications' satisfies SettingsTab);
+  return <SettingsScreen tab={picked} google={google?.slice(0, 40) ?? null} />;
+}
+
+export default function SettingsPage(props: SettingsPageProps) {
   return (
     <Suspense fallback={null}>
-      <OnEachVisit />
+      <WithTab {...props} />
     </Suspense>
   );
 }

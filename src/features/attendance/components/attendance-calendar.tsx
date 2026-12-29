@@ -4,7 +4,9 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { cn } from '@kineticui/core';
 import { Button } from '@kineticui/ui';
 import { ChevronLeftIcon, ChevronRightIcon } from '@kineticui/icons';
+import { usePreferences } from '@/shared/components/preferences/user-preferences';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly } from '@/shared/utils/date.utils';
+import { weekdayOrder } from '@/shared/utils/preferences.utils';
 import { DAY_KIND_CLASS, FIXABLE_KINDS, REMOTE_CLASS } from '../constants/attendance.constants';
 import { DayKind, FixStatus, WorkMode } from '../enums/attendance.enums';
 import type { MonthDay } from '../schemas/attendance.schema';
@@ -18,6 +20,8 @@ interface AttendanceCalendarProps {
   /** Past days with something to fix open the fix form. */
   onFix: (day: MonthDay) => void;
 }
+
+const WEEKDAYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
 
 const LEGEND = [
   { key: 'office', dot: DAY_KIND_CLASS[DayKind.Worked]!.dot },
@@ -37,7 +41,8 @@ export function AttendanceCalendar({
 }: AttendanceCalendarProps) {
   const t = useTranslations('attendance.calendar');
   const format = useFormatter();
-  const weeks = monthWeeks(days);
+  const { weekStart } = usePreferences().preferences;
+  const weeks = monthWeeks(days, weekStart);
   const title = format.dateTime(parseDateOnly(`${month}-01`), {
     month: 'long',
     year: 'numeric',
@@ -61,7 +66,7 @@ export function AttendanceCalendar({
 
       <div role="grid" aria-label={title} className="flex flex-col gap-1.5">
         <div role="row" className="grid grid-cols-7 gap-1.5">
-          {(['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const).map((d) => (
+          {weekdayOrder(WEEKDAYS, weekStart).map((d) => (
             <span key={d} role="columnheader" className="text-subtle px-1 text-xs">
               {t(`weekdays.${d}`)}
             </span>

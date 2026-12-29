@@ -16,6 +16,8 @@ const SessionRowSchema = z
     roles: z.array(z.enum(RoleKey)),
   })
   .transform((row) => ({
+    /** The stored id (a hash of the cookie): which of the person's sessions this is. */
+    sessionId: row.session_id,
     userId: row.user_id,
     email: row.email,
     name: row.name,

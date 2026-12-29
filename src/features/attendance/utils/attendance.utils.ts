@@ -30,11 +30,11 @@ export function clockTime(moment: string, timeZone: string): string {
  * The month laid out in weeks, Monday first: null pads the days before the 1st and after the
  * last, so every row has seven cells.
  */
-export function monthWeeks(days: readonly MonthDay[]): (MonthDay | null)[][] {
+export function monthWeeks(days: readonly MonthDay[], weekStart: 0 | 1 = 1): (MonthDay | null)[][] {
   if (days.length === 0) return [];
   // 'YYYY-MM-DD' as UTC midnight: getUTCDay is the weekday whatever the browser's zone.
   const first = new Date(`${days[0]!.day}T00:00:00Z`).getUTCDay(); // 0 Sunday … 6 Saturday
-  const lead = (first + 6) % 7; // days before the 1st in a Monday-first week
+  const lead = (first - weekStart + 7) % 7; // days before the 1st in the person's week
   const cells: (MonthDay | null)[] = [...Array<null>(lead).fill(null), ...days];
   while (cells.length % 7 !== 0) cells.push(null);
   const weeks: (MonthDay | null)[][] = [];

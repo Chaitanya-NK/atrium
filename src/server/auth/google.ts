@@ -2,9 +2,10 @@ import 'server-only';
 import { z } from 'zod';
 import { env } from '@/config/env';
 import { getSecrets } from '@/config/secrets';
-import { callFn } from '@/server/db/call';
+import { callFn, execFn } from '@/server/db/call';
 import { DbErrorCode, dbError } from '@/server/db/pg-errors';
 import { GoogleInviteFailure } from '@/shared/enums/google-invite-failure.enum';
+import { GoogleLinkFailure } from '@/shared/enums/google-link-failure.enum';
 import { GoogleLoginFailure } from '@/shared/enums/google-login-failure.enum';
 import { UserStatus } from '@/shared/enums/user-status.enum';
 import { GOOGLE_CALLBACK_PATH, GOOGLE_SCOPES } from './auth.constants';
@@ -99,6 +100,9 @@ export async function finishGoogleSignIn(
     if (known?.code === DbErrorCode.RuleViolation && known.message === 'google_account_mismatch') {
       return fail(GoogleLoginFailure.Mismatch);
     }
+    if (known?.code === DbErrorCode.RuleViolation && known.message === 'google_off') {
+      return fail(GoogleLoginFailure.Off);
+    }
     throw error;
   }
 
@@ -151,4 +155,33 @@ export async function finishGoogleInvite(
     throw error;
   }
   return { ok: true, ...(await createSession(userId, meta)) };
+}
+
+const LINK_RULES: Partial<Record<string, GoogleLinkFailure>> = {
+  google_email_mismatch: GoogleLinkFailure.EmailMismatch,
+  google_account_taken: GoogleLinkFailure.AccountTaken,
+};
+
+/** Links Google to the signed-in account (My settings): it must be their work email. */
+export async function finishGoogleLink(
+  code: string,
+  codeVerifier: string,
+  userId: string,
+): Promise<{ ok: true } | { ok: false; reason: GoogleLinkFailure }> {
+  const config = await googleConfig();
+  if (!config) return { ok: false, reason: GoogleLinkFailure.Unavailable };
+
+  const claims = await claimsFor(config, code, codeVerifier);
+  if (!claims) return { ok: false, reason: GoogleLinkFailure.Failed };
+  if (!claims.email_verified) return { ok: false, reason: GoogleLinkFailure.Unverified };
+
+  try {
+    await execFn('my_google_link', [userId, claims.sub, claims.email]);
+    return { ok: true };
+  } catch (error) {
+    const known = dbError(error);
+    const reason = known?.code === DbErrorCode.RuleViolation ? LINK_RULES[known.message] : null;
+    if (reason) return { ok: false, reason };
+    throw error;
+  }
 }

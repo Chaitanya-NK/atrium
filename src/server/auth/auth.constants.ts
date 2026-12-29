@@ -28,6 +28,8 @@ export const GOOGLE_CALLBACK_PATH = '/api/auth/google/callback';
 export const GOOGLE_SCOPES = ['openid', 'email', 'profile'];
 /** The round trip to Google must finish within this, or it starts over. */
 export const GOOGLE_FLOW_MAX_AGE_SECONDS = 10 * 60;
+/** Set when the round trip links Google to the signed-in account (My settings). */
+export const GOOGLE_LINK_COOKIE = 'atrium_google_link';
 export const GOOGLE_STATE_COOKIE = 'atrium_google_state';
 export const GOOGLE_VERIFIER_COOKIE = 'atrium_google_verifier';
 /** The invite being accepted, kept across the round trip to Google. Same lifetime as the two above. */

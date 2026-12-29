@@ -6,26 +6,35 @@ import { getSession } from '@/server/auth/get-session';
 import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
 import { leavingState } from '@/server/exits/leaving';
 import { policiesDueCount } from '@/server/policies/due-count';
+import { preferencesFor } from '@/server/settings/preferences';
 import { AppSidebar } from '@/shared/components/layout/app-sidebar';
+import { UserPreferences } from '@/shared/components/preferences/user-preferences';
 import { ROUTES } from '@/shared/constants/routes';
 
-async function ShellSidebar() {
+/** Signed in, their settings applied, the sidebar beside the page. */
+async function Shell({ children }: { children: ReactNode }) {
   const session = await getSession();
   if (!session) redirect(ROUTES.login);
   // Until their start date, a joiner has only the welcome page.
   if (await isWelcomeOnly(session.userId)) redirect(ROUTES.welcome);
-  const [policies, leaving] = await Promise.all([
+  const [policies, leaving, preferences] = await Promise.all([
     policiesDueCount(session.userId),
     leavingState(session.userId),
+    preferencesFor(session.userId),
   ]);
   return (
-    <AppSidebar
-      roles={session.roles}
-      badges={{ policies, leaving: leaving.todo }}
-      flags={{ leaving: leaving.leaving }}
-      headerAction={<NotificationBell />}
-      footer={<UserCard name={session.name} email={session.email} />}
-    />
+    <UserPreferences initial={preferences}>
+      <div className="flex min-h-dvh">
+        <AppSidebar
+          roles={session.roles}
+          badges={{ policies, leaving: leaving.todo }}
+          flags={{ leaving: leaving.leaving }}
+          headerAction={<NotificationBell />}
+          footer={<UserCard name={session.name} email={session.email} />}
+        />
+        <div className="min-w-0 flex-1">{children}</div>
+      </div>
+    </UserPreferences>
   );
 }
 
@@ -35,11 +44,14 @@ interface AppLayoutProps {
 
 export default function AppLayout({ children }: Readonly<AppLayoutProps>) {
   return (
-    <div className="flex min-h-dvh">
-      <Suspense fallback={<div className="border-border bg-surface w-64 border-r" />}>
-        <ShellSidebar />
-      </Suspense>
-      <div className="min-w-0 flex-1">{children}</div>
-    </div>
+    <Suspense
+      fallback={
+        <div className="flex min-h-dvh">
+          <div className="border-border bg-surface w-64 border-r" />
+        </div>
+      }
+    >
+      <Shell>{children}</Shell>
+    </Suspense>
   );
 }

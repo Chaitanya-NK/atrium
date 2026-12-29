@@ -37,6 +37,11 @@ begin
     raise exception 'google_account_mismatch' using errcode = 'AT422';
   end if;
 
+  -- They turned Google sign-in off in My settings: only linking it there turns it back on.
+  if exists (select 1 from user_settings s where s.user_id = v_user.id and s.google_off) then
+    raise exception 'google_off' using errcode = 'AT422';
+  end if;
+
   -- Only active accounts get linked; the caller turns any other status into "disabled".
   if v_user.status = 'active' then
     insert into oauth_accounts (provider, provider_user_id, user_id)

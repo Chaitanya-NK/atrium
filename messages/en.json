@@ -48,7 +48,8 @@
       "google_unverified": "Google hasn't verified that email address, so we can't use it to sign you in.",
       "google_mismatch": "Your Atrium account is linked to a different Google account. Sign in with that one, or use your password.",
       "google_unavailable": "Google sign-in isn't set up here yet. Use your email and password.",
-      "google_failed": "Google sign-in didn't finish. Please try again."
+      "google_failed": "Google sign-in didn't finish. Please try again.",
+      "google_off": "Google sign-in is off for this account. Sign in with your password, then link Google again in My settings."
     }
   },
   "forgotPassword": {
@@ -4418,8 +4419,99 @@
     "title": "My settings",
     "subtitle": "How Atrium reaches you, how you sign in, and how it looks.",
     "tabs": {
-      "notifications": "Notifications"
+      "notifications": "Notifications",
+      "sign-in": "Sign-in",
+      "look": "Look",
+      "date-time": "Date and time"
     },
-    "notificationsIntro": "Everything shows in the bell. Pick what's also sent to your work email. Sign-in and security emails always go, to keep your account safe."
+    "notificationsIntro": "Everything shows in the bell. Pick what's also sent to your work email. Sign-in and security emails always go, to keep your account safe.",
+    "saved": "Saved.",
+    "saveFailed": "Couldn't save that. Try again.",
+    "password": {
+      "title": "Password",
+      "setTitle": "Set a password",
+      "none": "You sign in with Google. A password lets you sign in without it too.",
+      "changed": "Last changed {on}.",
+      "neverChanged": "You haven't changed it here yet.",
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "New password again",
+      "hint": "At least {min} characters. A short sentence works well.",
+      "signOutOthers": "Sign out my other sessions",
+      "submit": "Change password",
+      "setSubmit": "Set password",
+      "saving": "Saving…",
+      "saved": "Saved",
+      "done": "Password changed.",
+      "doneSignedOut": "Password changed. Your other sessions are signed out.",
+      "errors": {
+        "currentRequired": "Enter your current password.",
+        "tooShort": "Use at least {min} characters.",
+        "tooLong": "That's too long.",
+        "mismatch": "The two passwords don't match.",
+        "wrong_password": "That isn't your current password.",
+        "locked": "Too many wrong tries. Wait 15 minutes, then try again.",
+        "same_password": "That's your current password. Pick a new one.",
+        "failed": "Couldn't change your password. Try again."
+      }
+    },
+    "google": {
+      "title": "Google",
+      "linked": "Linked",
+      "notLinked": "Not linked",
+      "linkedAs": "Signs you in as {email}",
+      "linkHint": "Link the Google account for {email} to sign in with one click.",
+      "link": "Link Google",
+      "unlink": "Unlink",
+      "unlinkTitle": "Unlink Google?",
+      "unlinkBody": "You'll sign in with your password. Google sign-in stays off until you link it again here.",
+      "unlinked": "Google unlinked.",
+      "needsPassword": "Set a password first, to have another way in.",
+      "linkedToast": "Google linked. You can sign in with it now.",
+      "failed": "Couldn't change that. Try again.",
+      "errors": {
+        "google_unavailable": "Google sign-in isn't set up here yet.",
+        "google_failed": "Linking Google didn't finish. Please try again.",
+        "google_unverified": "Google hasn't verified that email address, so we can't use it.",
+        "google_email_mismatch": "That Google account isn't your work email. Pick the Google account for your work email.",
+        "google_account_taken": "That Google account already signs someone else in."
+      }
+    },
+    "sessions": {
+      "title": "Where you're signed in",
+      "signOutOthers": "Sign out everywhere else",
+      "signOut": "Sign out",
+      "thisDevice": "This device",
+      "activeNow": "active now",
+      "unknownDevice": "A browser",
+      "signedOutOne": "Signed out.",
+      "signedOutAll": "Signed out everywhere else.",
+      "failed": "Couldn't sign that out. Try again."
+    },
+    "look": {
+      "title": "Theme",
+      "subtitle": "Only for you, on every device you sign in on.",
+      "themes": {
+        "dark": "Dark",
+        "light": "Light",
+        "system": "Match my device"
+      },
+      "hints": {
+        "dark": "Easy on the eyes",
+        "light": "Bright rooms and daylight",
+        "system": "Follows your computer or phone"
+      }
+    },
+    "dateTime": {
+      "title": "Date and time",
+      "clock": "Clock",
+      "h12": "12-hour",
+      "h24": "24-hour",
+      "weekStart": "Week starts on",
+      "monday": "Monday",
+      "sunday": "Sunday",
+      "looksLike": "Looks like",
+      "note": "Calendars and date pickers start on {day}. Dates are always written day first."
+    }
   }
 }
