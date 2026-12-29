@@ -5,6 +5,7 @@ import { runUploadsCleanup } from '@/server/jobs/cleanup-uploads';
 import { runCloseResolvedTickets } from '@/server/jobs/helpdesk-close';
 import { runLeaveAccrual } from '@/server/jobs/leave-accrual';
 import { runExitLetterReminders, runExitLetters } from '@/server/jobs/exit-letters';
+import { runNotificationEmails, runNotificationsPurge } from '@/server/jobs/notifications';
 import { runOffboarding } from '@/server/jobs/offboarding';
 import { runJoinerNudges, runOnboardingDigest } from '@/server/jobs/onboarding-emails';
 import { runTimesheetReminders } from '@/server/jobs/timesheet-reminders';
@@ -25,6 +26,9 @@ const JOBS = {
   onboardingDigest: () => runOnboardingDigest(),
   joinerNudges: () => runJoinerNudges(),
   exitLetterReminders: () => runExitLetterReminders(),
+  // Last: whatever the jobs above queued.
+  notificationEmails: () => runNotificationEmails(),
+  notificationsPurge: () => runNotificationsPurge(),
 } as const;
 
 /** Vercel sends "Bearer <CRON_SECRET>". Constant-time compare, so the check leaks nothing. */

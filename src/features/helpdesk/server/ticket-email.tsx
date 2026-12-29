@@ -47,6 +47,7 @@ export async function sendTicketEmails(input: TicketEmailInput): Promise<void> {
     input.notify.map(async (person) => {
       try {
         await sendEmail({
+          kind: 'helpdesk',
           to: person.email,
           subject: subjectLine[input.kind],
           body: (

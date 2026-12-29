@@ -59,6 +59,7 @@ export async function runOnboardingDigest(today = todayIn(APP_TIME_ZONE)): Promi
     const total = person.items.length;
     try {
       await sendEmail({
+        kind: 'onboarding',
         to: person.email,
         subject: digestSubject(total, late),
         body: (
@@ -88,6 +89,7 @@ export async function runJoinerNudges(today = todayIn(APP_TIME_ZONE)): Promise<n
   for (const joiner of due) {
     try {
       await sendEmail({
+        kind: 'onboarding',
         to: joiner.email,
         subject: `A few things to finish before ${emailDayLong(joiner.start_date)}`,
         body: (

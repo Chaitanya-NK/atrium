@@ -1,9 +1,20 @@
 import 'server-only';
 import { render } from 'react-email';
+import { z } from 'zod';
+import { callFn } from '@/server/db/call';
+import type { NotificationKindName } from '@/server/notifications/kinds';
 import { env } from '@/config/env';
 import { EMAIL_FROM } from './email.constants';
 import type { EmailRequest, OutgoingEmail } from './email.types';
 import { sendViaSes } from './ses';
+
+const AllowedRow = z.object({ allowed: z.boolean() });
+
+/** The recipient's choice for this kind. Not a user's address: allowed. */
+async function emailAllowed(to: string, kind: NotificationKindName): Promise<boolean> {
+  const [row] = await callFn('notifications_email_allowed', [to, kind], AllowedRow);
+  return row?.allowed ?? true;
+}
 
 /**
  * Renders a React Email template (HTML plus a plain-text copy, which spam filters expect)
@@ -14,7 +25,11 @@ export async function sendEmail({
   subject,
   body,
   attachments = [],
+  kind,
 }: EmailRequest): Promise<{ messageId: string }> {
+  if (kind && !(await emailAllowed(to, kind))) {
+    return { messageId: 'skipped' };
+  }
   const [html, text] = await Promise.all([render(body), render(body, { plainText: true })]);
   const email: OutgoingEmail = {
     from: EMAIL_FROM,

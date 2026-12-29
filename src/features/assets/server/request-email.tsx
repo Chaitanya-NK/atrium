@@ -29,6 +29,7 @@ export async function emailItAboutRequest(input: RequestEmailInput): Promise<voi
     input.notify.map(async (person) => {
       try {
         await sendEmail({
+          kind: 'approval',
           to: person.email,
           subject: title,
           body: (

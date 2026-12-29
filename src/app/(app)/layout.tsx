@@ -1,6 +1,7 @@
 import { Suspense, type ReactNode } from 'react';
 import { redirect } from 'next/navigation';
 import { UserCard } from '@/features/auth';
+import { NotificationBell } from '@/features/notifications';
 import { getSession } from '@/server/auth/get-session';
 import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
 import { leavingState } from '@/server/exits/leaving';
@@ -22,6 +23,7 @@ async function ShellSidebar() {
       roles={session.roles}
       badges={{ policies, leaving: leaving.todo }}
       flags={{ leaving: leaving.leaving }}
+      headerAction={<NotificationBell />}
       footer={<UserCard name={session.name} email={session.email} />}
     />
   );

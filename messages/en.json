@@ -161,7 +161,9 @@
     "onboarding": "Onboarding",
     "myDocuments": "My documents",
     "leaving": "Before you go",
-    "badge": "{count, plural, one {# to do} other {# to do}}"
+    "badge": "{count, plural, one {# to do} other {# to do}}",
+    "notifications": "Notifications",
+    "settings": "My settings"
   },
   "auth": {
     "signOut": "Sign out"
@@ -4354,5 +4356,70 @@
       "quarterCount": "{left} · {regretted} regretted",
       "quarterKey": "Lime: regretted · grey: not regretted"
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Everything Atrium told you about in the last 90 days.",
+    "kinds": {
+      "approval": "Needs your approval",
+      "request": "Your requests",
+      "helpdesk": "Helpdesk",
+      "reminder": "Reminders",
+      "people": "People and moments",
+      "onboarding": "Onboarding",
+      "leaving": "Leaving",
+      "security": "Sign-in and security"
+    },
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "needs": "Needs you",
+      "unreadCount": "Unread · {count}",
+      "needsCount": "Needs you · {count}"
+    },
+    "filterLabel": "Show",
+    "needsYou": "Needs you",
+    "review": "Review",
+    "markAllRead": "Mark all read",
+    "markRead": "Mark read",
+    "unread": "Unread",
+    "dismiss": "Dismiss",
+    "choose": "Choose what's emailed",
+    "loadMore": "Show older",
+    "today": "Today",
+    "yesterday": "Yesterday",
+    "emptyTitle": "Nothing here",
+    "emptyAll": "When something needs you or changes for you, it shows up here.",
+    "emptyFilter": "Nothing matches this filter.",
+    "finishFirst": "Things waiting on you stay until they're done.",
+    "prefs": {
+      "what": "What",
+      "bell": "In the bell",
+      "email": "Email",
+      "on": "On",
+      "always": "Always",
+      "emailFor": "Email me about {kind}",
+      "emailOn": "You'll get these by email too.",
+      "emailOff": "These will only show in the bell.",
+      "failed": "Couldn't save that. Try again.",
+      "about": {
+        "approval": "Leave, attendance fixes and timesheets waiting for you",
+        "request": "Decisions on your leave, fixes, timesheets and asset requests",
+        "helpdesk": "Replies and changes on tickets you raised or look after",
+        "reminder": "Timesheets, documents and policies to finish",
+        "people": "Kudos, comments and wishes",
+        "onboarding": "Tasks for joiners you look after",
+        "leaving": "Letters and exit interviews",
+        "security": "Password changes and new sign-ins"
+      }
+    }
+  },
+  "settings": {
+    "title": "My settings",
+    "subtitle": "How Atrium reaches you, how you sign in, and how it looks.",
+    "tabs": {
+      "notifications": "Notifications"
+    },
+    "notificationsIntro": "Everything shows in the bell. Pick what's also sent to your work email. Sign-in and security emails always go, to keep your account safe."
   }
 }

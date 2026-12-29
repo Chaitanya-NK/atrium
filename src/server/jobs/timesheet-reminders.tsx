@@ -34,6 +34,7 @@ export async function runTimesheetReminders(today = todayIn(APP_TIME_ZONE)): Pro
     const week = `${shortDay(person.week_start)} – ${shortDay(addDaysToDateOnly(person.week_start, 6))}`;
     try {
       await sendEmail({
+        kind: 'reminder',
         to: person.email,
         subject: `Your timesheet for ${week} isn't submitted yet`,
         body: (

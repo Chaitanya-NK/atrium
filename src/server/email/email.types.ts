@@ -1,4 +1,5 @@
 import type { ReactElement } from 'react';
+import type { NotificationKindName } from '@/server/notifications/kinds';
 
 /** A file sent with an email, such as a letter as a PDF. */
 export interface EmailAttachment {
@@ -13,6 +14,11 @@ export interface EmailRequest {
   subject: string;
   body: ReactElement;
   attachments?: readonly EmailAttachment[];
+  /**
+   * The notification kind it belongs to: the recipient's email choices for it apply, and it's
+   * skipped if they turned it off. Leave out for emails that must always go (sign-in, invites).
+   */
+  kind?: NotificationKindName;
 }
 
 /** A rendered message, ready for a transport. */

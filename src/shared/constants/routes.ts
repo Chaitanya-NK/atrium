@@ -62,4 +62,6 @@ export const ROUTES = {
   /** Opens the Moments composer in kudos mode for this person. Keep in step with MOMENT_PARAMS. */
   giveKudos: (employeeId: string) => `/moments?compose=kudos&to=${employeeId}`,
   editProfile: '/me/profile',
+  notifications: '/notifications',
+  settings: '/settings',
 } as const;

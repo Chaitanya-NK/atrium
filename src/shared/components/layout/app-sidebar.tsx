@@ -6,6 +6,7 @@ import { useTranslations } from 'next-intl';
 import { Badge, Sidebar, SidebarItem, SidebarSection } from '@kineticui/ui';
 import {
   BarChartIcon,
+  BellIcon,
   BookCheckIcon,
   CalendarIcon,
   CalendarStarIcon,
@@ -27,6 +28,7 @@ import {
   LaptopIcon,
   LayersIcon,
   MonitorIcon,
+  SettingsIcon,
   SitemapIcon,
   SparkleIcon,
   TableClockIcon,
@@ -74,6 +76,8 @@ const NAV_ICONS: Record<NavKey, IconComponent> = {
   employees: IdCardIcon,
   teamCalendar: CalendarWeekIcon,
   profile: UserIcon,
+  notifications: BellIcon,
+  settings: SettingsIcon,
 };
 
 interface AppSidebarProps {
@@ -83,9 +87,17 @@ interface AppSidebarProps {
   badges?: Partial<Record<NavKey, number>>;
   /** Which conditional items apply to this user. */
   flags?: Partial<Record<NavFlag, boolean>>;
+  /** Beside the name at the top (the notification bell). */
+  headerAction?: ReactNode;
 }
 
-export function AppSidebar({ roles, footer, badges = {}, flags = {} }: AppSidebarProps) {
+export function AppSidebar({
+  roles,
+  footer,
+  badges = {},
+  flags = {},
+  headerAction,
+}: AppSidebarProps) {
   const t = useTranslations();
   const pathname = usePathname();
 
@@ -105,7 +117,8 @@ export function AppSidebar({ roles, footer, badges = {}, flags = {} }: AppSideba
       header={
         <div className="flex items-center gap-2.5 px-2 py-1">
           <AtriumMark size={32} />
-          <span className="font-display text-base font-semibold">{t('app.name')}</span>
+          <span className="font-display flex-1 text-base font-semibold">{t('app.name')}</span>
+          {headerAction}
         </div>
       }
       footer={footer}

@@ -13,6 +13,7 @@ export async function emailMissingDocuments(row: {
 }): Promise<void> {
   try {
     await sendEmail({
+      kind: 'reminder',
       to: row.email,
       subject:
         row.missing.length === 1

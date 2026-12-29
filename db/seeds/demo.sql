@@ -9,6 +9,8 @@ insert into users (email, name, status)
 values ('chaitanya.nk2002@gmail.com', 'Chaitanya', 'active')
 on conflict (email) do nothing;
 
+delete from notifications;
+
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
 update departments set head_id = null;
@@ -1246,5 +1248,40 @@ insert into exit_hr_notes (employee_id, notes, regretted, updated_by)
 select e.id, l.notes, l.regretted, (select id from employees where emp_code = 'LUM005')
 from demo_leavers l join employees e on e.emp_code = l.code
 where l.notes is not null or l.regretted;
+
+-- 31. Notifications. Building the demo set off every trigger at once (hundreds of tickets and
+-- policy notices, all "just now"); keep the ones that read like a real inbox, add a few, and
+-- never email any of them.
+delete from notifications
+where type in ('ticket.new', 'ticket.requester_reply', 'ticket.reply', 'policy.published',
+               'exit.interview');
+update notifications set email_state = 'none';
+update notifications set created_at = now() - (random() * interval '3 days');
+
+do $$
+begin
+perform notify(u.id, 'reminder', 'policy.published', 'Please read and confirm ', p.title,
+              ' by ' || notify_day(v.confirm_by), '/policies/' || p.id, 'policy:' || p.id, false, false)
+from users u
+cross join policies p
+join policy_versions v on v.policy_id = p.id and v.version = policies_required_version(p.id)
+where u.email = 'rahul.verma@lumen.example' and p.needs_ack and v.confirm_by is not null
+  and not policies_confirmed(p.id, (select e.id from employees e where e.user_id = u.id));
+
+perform notify(u.id, 'helpdesk', 'ticket.assigned', 'Ticket ', helpdesk_ref(t.team, t.number),
+              ' "' || t.subject || '" was assigned to you', '/help/' || t.id, 'ticket:' || t.id, false, false)
+from tickets t
+join employees e on e.id = t.assignee_id
+join users u on u.id = e.user_id
+where t.status in ('open', 'in_progress');
+end;
+$$;
+
+update notifications set email_state = 'none';
+update notifications set created_at = now() - (random() * interval '30 hours')
+where created_at > now() - interval '1 minute';
+-- Older ones were seen, except what still waits on someone.
+update notifications set read_at = created_at + interval '1 hour'
+where created_at < now() - interval '1 day' and not needs_action;
 
 commit;

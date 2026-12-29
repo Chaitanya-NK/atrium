@@ -19,6 +19,7 @@ export async function emailPolicyReminders(rows: readonly ReminderRow[], policyI
   for (const row of rows) {
     try {
       await sendEmail({
+        kind: 'reminder',
         to: row.email,
         subject: `Please read and confirm: ${row.title}`,
         body: (

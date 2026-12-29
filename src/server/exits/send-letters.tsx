@@ -164,6 +164,7 @@ export async function remindLettersToApprove(): Promise<number> {
   for (const person of hr) {
     try {
       await sendEmail({
+        kind: 'leaving',
         to: person.email,
         subject:
           people.length === 1

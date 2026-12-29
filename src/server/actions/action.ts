@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import { getSession } from '@/server/auth/get-session';
 import type { Session } from '@/server/auth/session';
 import { DbErrorCode, dbError } from '@/server/db/pg-errors';
+import { flushAfterResponse } from '@/server/notifications/flush';
 import type { ActionResult, CommonActionCode } from '@/shared/types/api.types';
 
 interface ActionOptions<TInputSchema extends z.ZodType, TData, TRule extends string> {
@@ -27,6 +28,8 @@ export function createAction<TInputSchema extends z.ZodType, TData, TRule extend
 
     try {
       const data = await options.run({ session, input: parsed.data });
+      // A change may have queued notification emails: send them once the answer is out.
+      await flushAfterResponse();
       return { ok: true, data };
     } catch (error) {
       const known = dbError(error);

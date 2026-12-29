@@ -14,6 +14,7 @@ const onboardingUrl = () => `${env.ATRIUM_APP_URL}${ROUTES.onboarding}`;
 export async function emailBuddy(row: BuddyEmailRow): Promise<void> {
   try {
     await sendEmail({
+      kind: 'onboarding',
       to: row.email,
       subject: `You're ${row.joiner}'s buddy: they start on ${emailDay(row.start_date)}`,
       body: (
@@ -39,6 +40,7 @@ export async function emailBuddy(row: BuddyEmailRow): Promise<void> {
 export async function emailManagerReady(row: ReadyEmailRow): Promise<void> {
   try {
     await sendEmail({
+      kind: 'onboarding',
       to: row.email,
       subject: `${row.joiner} has done everything before day 1`,
       body: (

@@ -24,6 +24,8 @@ export type NavKey =
   | 'moments'
   | 'policies'
   | 'profile'
+  | 'notifications'
+  | 'settings'
   | 'attendance'
   | 'leaves'
   | 'teamCalendar'
@@ -59,6 +61,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'moments', href: ROUTES.moments, section: 'workspace', roles: [] },
   { key: 'policies', href: ROUTES.policies, section: 'workspace', roles: [] },
   { key: 'profile', href: ROUTES.editProfile, section: 'me', roles: [] },
+  { key: 'notifications', href: ROUTES.notifications, section: 'me', roles: [] },
   { key: 'attendance', href: ROUTES.attendance, section: 'me', roles: [] },
   { key: 'myProjects', href: ROUTES.myProjects, section: 'me', roles: [] },
   { key: 'timesheet', href: ROUTES.timesheet, section: 'me', roles: [] },
@@ -69,6 +72,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { key: 'leaves', href: ROUTES.leaves, section: 'me', roles: [] },
   { key: 'teamCalendar', href: ROUTES.teamCalendar, section: 'me', roles: [] },
   { key: 'holidays', href: ROUTES.holidays, section: 'me', roles: [] },
+  { key: 'settings', href: ROUTES.settings, section: 'me', roles: [] },
   { key: 'myTeam', href: ROUTES.myTeam, section: 'manage', roles: [RoleKey.Manager] },
   {
     key: 'teamAttendance',

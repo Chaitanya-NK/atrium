@@ -1,4 +1,5 @@
 import 'server-only';
+import { flushAfterResponse } from '@/server/notifications/flush';
 import { z } from 'zod';
 import { callFn, execFn } from '@/server/db/call';
 import { SESSION_TTL_MS } from './auth.constants';
@@ -43,6 +44,8 @@ export async function createSession(
     meta.ip,
     meta.userAgent,
   ]);
+  // A sign-in from a new device queues a security email.
+  await flushAfterResponse();
   return { token, expiresAt };
 }
 
