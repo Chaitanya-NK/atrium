@@ -95,6 +95,66 @@ export const BookResultSchema = z.object({
 });
 export type BookResult = z.infer<typeof BookResultSchema>;
 
+export const RoomBookingSchema = z.object({
+  /** Only for one's own bookings. */
+  id: z.uuid().nullable(),
+  from: z.number().int(),
+  to: z.number().int(),
+  mine: z.boolean(),
+  checkedIn: z.boolean(),
+  title: z.string().nullable(),
+  name: z.string().nullable(),
+});
+export type RoomBooking = z.infer<typeof RoomBookingSchema>;
+export const RoomSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  floor: z.string(),
+  area: z.string(),
+  capacity: z.number().int().nullable(),
+  features: z.array(z.string()),
+  team: z.string().nullable(),
+  reason: z.string().nullable(),
+  bookings: z.array(RoomBookingSchema),
+});
+export type Room = z.infer<typeof RoomSchema>;
+export const RoomsSchema = z.object({ rooms: z.array(RoomSchema) });
+
+export const SetupOfficeSchema = OfficeSchema.pick({ locationId: true, name: true, floors: true });
+export type SetupOffice = z.infer<typeof SetupOfficeSchema>;
+export const SetupOfficesSchema = z.object({ offices: z.array(SetupOfficeSchema) });
+
+export const BlockSchema = z.object({
+  id: z.uuid(),
+  from: z.iso.date(),
+  to: z.iso.date(),
+  reason: z.string(),
+});
+export type Block = z.infer<typeof BlockSchema>;
+export const SetupSpaceSchema = z.object({
+  id: z.uuid(),
+  kind: Kind,
+  name: z.string(),
+  area: z.string(),
+  x: z.number().int(),
+  y: z.number().int(),
+  w: z.number().int(),
+  h: z.number().int(),
+  capacity: z.number().int().nullable(),
+  features: z.array(z.string()),
+  teamId: z.uuid().nullable(),
+  blocks: z.array(BlockSchema),
+  /** Live bookings from today on. */
+  upcoming: z.number().int(),
+});
+export type SetupSpace = z.infer<typeof SetupSpaceSchema>;
+export const TeamOptionSchema = z.object({ id: z.uuid(), name: z.string() });
+export const SetupFloorSchema = z.object({
+  spaces: z.array(SetupSpaceSchema),
+  teams: z.array(TeamOptionSchema),
+});
+export const BlockPreviewSchema = z.object({ affected: z.number().int() });
+
 // ---- What the browser sends ----
 
 export const IdParamsSchema = z.object({ id: z.uuid() });
@@ -112,6 +172,48 @@ export const BookDeskSchema = z
   })
   .refine((v) => !v.weekdays?.length || v.until !== null, { path: ['until'] });
 export type BookDeskInput = z.infer<typeof BookDeskSchema>;
+export const BookRoomSchema = z.object({
+  spaceId: z.uuid(),
+  day: z.iso.date(),
+  from: z.number().int().min(0).max(1440),
+  to: z.number().int().min(0).max(1440),
+  title: z.string().trim().min(1).max(120),
+  until: z.iso.date().nullable(),
+});
+export type BookRoomInput = z.infer<typeof BookRoomSchema>;
+export const FloorSaveSchema = z.object({
+  id: z.uuid().nullable(),
+  locationId: z.uuid(),
+  name: z.string().trim().min(1).max(60),
+  width: z.number().int().min(10).max(200),
+  height: z.number().int().min(10).max(200),
+});
+export type FloorSaveInput = z.infer<typeof FloorSaveSchema>;
+export const SpaceSaveSchema = z.object({
+  id: z.uuid().nullable(),
+  floorId: z.uuid(),
+  kind: Kind,
+  name: z.string().trim().min(1).max(40),
+  area: z.string().trim().max(60),
+  x: z.number().int().min(0),
+  y: z.number().int().min(0),
+  w: z.number().int().min(1).max(60),
+  h: z.number().int().min(1).max(60),
+  capacity: z.number().int().min(1).max(200).nullable(),
+  features: z.array(z.string().max(40)).max(12),
+  teamId: z.uuid().nullable(),
+});
+export type SpaceSaveInput = z.infer<typeof SpaceSaveSchema>;
+export const BlockAddSchema = z
+  .object({
+    spaceId: z.uuid(),
+    from: z.iso.date(),
+    to: z.iso.date(),
+    reason: z.string().trim().max(200),
+  })
+  .refine((v) => v.to >= v.from, { path: ['to'] });
+export type BlockAddInput = z.infer<typeof BlockAddSchema>;
+export const RangeQuerySchema = z.object({ from: z.iso.date(), to: z.iso.date() });
 export const IdSchema = z.object({ id: z.uuid() });
 export const CancelSchema = z.object({ id: z.uuid(), series: z.boolean() });
 
@@ -214,4 +316,52 @@ export const MyBookingRowSchema = z
     weekdays: r.weekdays,
     deadline: r.deadline,
     canCheckIn: r.can_check_in,
+  }));
+
+export const RoomRowSchema = z.object({
+  id: z.uuid(),
+  name: z.string(),
+  floor: z.string(),
+  area: z.string(),
+  capacity: z.number().int().nullable(),
+  features: z.array(z.string()),
+  team: z.string().nullable(),
+  reason: z.string().nullable(),
+  bookings: z.array(RoomBookingSchema),
+});
+
+export const SetupOfficeRowSchema = z
+  .object({ location_id: z.uuid(), name: z.string(), floors: OfficeSchema.shape.floors })
+  .transform((r): SetupOffice => ({ locationId: r.location_id, name: r.name, floors: r.floors }));
+
+export const SetupSpaceRowSchema = z
+  .object({
+    id: z.uuid(),
+    kind: Kind,
+    name: z.string(),
+    area: z.string(),
+    x: z.number().int(),
+    y: z.number().int(),
+    w: z.number().int(),
+    h: z.number().int(),
+    capacity: z.number().int().nullable(),
+    features: z.array(z.string()),
+    team_id: z.uuid().nullable(),
+    blocks: z.array(BlockSchema),
+    upcoming: z.number().int(),
+  })
+  .transform((r): SetupSpace => ({
+    id: r.id,
+    kind: r.kind,
+    name: r.name,
+    area: r.area,
+    x: r.x,
+    y: r.y,
+    w: r.w,
+    h: r.h,
+    capacity: r.capacity,
+    features: r.features,
+    teamId: r.team_id,
+    blocks: r.blocks,
+    upcoming: r.upcoming,
   }));

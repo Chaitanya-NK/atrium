@@ -181,3 +181,127 @@ describe('who sees whom', () => {
     expect(byDesk['D-11']).toMatchObject({ name: 'Farhan Sheikh', near: true });
   });
 });
+
+const room = async (tx: postgres.TransactionSql, name: string) => {
+  const [row] = await tx<
+    { id: string }[]
+  >`select id from booking_spaces where kind = 'room' and name = ${name}`;
+  return row!.id;
+};
+
+const bookRoom = (
+  tx: postgres.TransactionSql,
+  user: string,
+  space: string,
+  day: string,
+  from: number,
+  to: number,
+  until: string | null = null,
+) =>
+  tx<{ result: { booked: string[]; skipped: { day: string; why: string }[] } }[]>`
+    select * from bk_book_room(${user}, ${space}, ${day}::date, ${from}, ${to}, 'Planning', ${until}::date)`;
+
+describe('booking a room', () => {
+  it('books free times in 15-minute steps, never over another meeting', async () => {
+    await inRollback(owner, async (tx) => {
+      const day = await workday(tx, 2);
+      const neem = await room(tx, 'Neem');
+      await tx`delete from bookings where space_id = ${neem} and day = ${day}::date`;
+      expect(await ruleOf(tx, (sp) => bookRoom(sp, rahulUser, neem, day, 600, 610))).toBe(
+        'invalid_time',
+      );
+      expect(await ruleOf(tx, (sp) => bookRoom(sp, rahulUser, neem, day, 420, 480))).toBe(
+        'invalid_time',
+      );
+      expect(await ruleOf(tx, (sp) => bookRoom(sp, rahulUser, neem, day, 600, 660))).toBe('ok');
+      // Back to back is fine; overlapping isn't.
+      expect(await ruleOf(tx, (sp) => bookRoom(sp, arjunUser, neem, day, 660, 720))).toBe('ok');
+      expect(await ruleOf(tx, (sp) => bookRoom(sp, hrUser, neem, day, 645, 675))).toBe('taken');
+
+      // Others outside the team and department see that it's taken, not what or by whom.
+      const [mine] = await tx<{ bookings: { title: string | null; mine: boolean }[] }[]>`
+        select bookings from bk_rooms(${rahulUser}, (select id from locations where name = 'Hyderabad'), ${day}::date)
+        where name = 'Neem'`;
+      expect(mine!.bookings.find((b) => b.mine)?.title).toBe('Planning');
+    });
+  });
+
+  it('repeats every week on that weekday, skipping weeks that clash', async () => {
+    await inRollback(owner, async (tx) => {
+      const day = await workday(tx, 1);
+      const neem = await room(tx, 'Neem');
+      const [later] = await tx<{ d: string }[]>`select (${day}::date + 7)::text as d`;
+      const [until] = await tx<{ d: string }[]>`select (${day}::date + 14)::text as d`;
+      await tx`delete from bookings where space_id = ${neem} and day >= ${day}::date`;
+      await bookRoom(tx, arjunUser, neem, later!.d, 900, 960);
+      const [row] = await bookRoom(tx, rahulUser, neem, day, 900, 960, until!.d);
+      const result = row!.result;
+      expect(result.booked.length + result.skipped.length).toBe(3);
+      expect(result.skipped).toContainEqual({ day: later!.d, why: 'taken' });
+    });
+  });
+});
+
+describe('setting up floors', () => {
+  it('lets only Facilities and admins lay out desks, inside the floor and apart', async () => {
+    await inRollback(owner, async (tx) => {
+      const facilities = await userIdOf('deepika.krishnan@lumen.example');
+      const [floor] = await tx<{ id: string; width: number }[]>`
+        select id, width from booking_floors where name = 'Floor 2'`;
+      const save = (sp: postgres.TransactionSql, user: string, p: Record<string, unknown>) =>
+        sp`select * from bk_space_save(${user}, ${sp.json({ floorId: floor!.id, kind: 'desk', features: [], ...p })})`;
+      expect(
+        await ruleOf(tx, (sp) => save(sp, rahulUser, { name: 'E-99', x: 30, y: 20, w: 3, h: 3 })),
+      ).toBe('forbidden');
+      expect(
+        await ruleOf(tx, (sp) =>
+          save(sp, facilities, { name: 'E-99', x: floor!.width - 2, y: 20, w: 3, h: 3 }),
+        ),
+      ).toBe('out_of_bounds');
+      // E-01 sits at 16,2.
+      expect(
+        await ruleOf(tx, (sp) => save(sp, facilities, { name: 'E-99', x: 17, y: 3, w: 3, h: 3 })),
+      ).toBe('overlap');
+      expect(
+        await ruleOf(tx, (sp) => save(sp, facilities, { name: 'e-01', x: 30, y: 20, w: 3, h: 3 })),
+      ).toBe('name_taken');
+      expect(
+        await ruleOf(tx, (sp) => save(sp, facilities, { name: 'E-99', x: 30, y: 20, w: 3, h: 3 })),
+      ).toBe('ok');
+      expect(
+        await ruleOf(
+          tx,
+          (sp) =>
+            sp`select * from bk_floor_save(${facilities}, ${floor!.id}, null, 'Floor 2', 20, 28)`,
+        ),
+      ).toBe('too_small');
+    });
+  });
+
+  it('blocking a desk cancels bookings then and tells the people', async () => {
+    await inRollback(owner, async (tx) => {
+      const facilities = await userIdOf('deepika.krishnan@lumen.example');
+      const day = await workday(tx, 1);
+      const d14 = await desk(tx, 'D-14');
+      await tx`delete from bookings where space_id = ${d14} and day = ${day}::date`;
+      await book(tx, rahulUser, d14, day);
+      const [preview] = await tx<{ affected: number }[]>`
+        select * from bk_block_preview(${facilities}, ${d14}, ${day}::date, ${day}::date)`;
+      expect(preview!.affected).toBe(1);
+      const [res] = await tx<{ cancelled: number }[]>`
+        select * from bk_block_add(${facilities}, ${d14}, ${day}::date, ${day}::date, 'Chair repair')`;
+      expect(res!.cancelled).toBe(1);
+      const [n] = await tx<{ c: number }[]>`
+        select count(*)::int as c from notifications
+        where user_id = ${rahulUser} and type = 'booking.cancelled'`;
+      expect(n!.c).toBe(1);
+      expect(await ruleOf(tx, (sp) => book(sp, rahulUser, d14, day))).toBe('blocked');
+
+      // Removing a desk with history keeps it off the plan and frees its name.
+      await tx`select * from bk_space_remove(${facilities}, ${d14})`;
+      const [left] = await tx<{ c: number }[]>`
+        select count(*)::int as c from booking_spaces where name = 'D-14' and active`;
+      expect(left!.c).toBe(0);
+    });
+  });
+});

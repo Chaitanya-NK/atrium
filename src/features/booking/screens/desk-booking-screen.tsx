@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useFormatter, useTranslations } from 'next-intl';
 import { Button, EmptyState, SegmentedControl, Select, Skeleton } from '@kineticui/ui';
-import { ArmchairIcon, CalendarIcon } from '@kineticui/icons';
+import { ArmchairIcon, CalendarIcon, DoorOpenIcon, SettingsIcon } from '@kineticui/icons';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { ROUTES } from '@/shared/constants/routes';
 import { DATE_ONLY_TIME_ZONE, parseDateOnly, todayIn } from '@/shared/utils/date.utils';
@@ -18,7 +18,7 @@ import { workdays } from '../utils/booking.utils';
 
 type View = 'plan' | 'list';
 
-export function DeskBookingScreen() {
+export function DeskBookingScreen({ canManage }: { canManage: boolean }) {
   const t = useTranslations('booking');
   const format = useFormatter();
   const offices = useOffices();
@@ -56,6 +56,18 @@ export function DeskBookingScreen() {
           <h1 className="font-display text-3xl font-semibold tracking-tight">{t('title')}</h1>
           <p className="text-muted mt-1">{t('subtitle')}</p>
         </div>
+        {canManage ? (
+          <Button asChild variant="ghost">
+            <Link href={ROUTES.bookingSetup}>
+              <SettingsIcon size={15} aria-hidden /> {t('setupButton')}
+            </Link>
+          </Button>
+        ) : null}
+        <Button asChild variant="outline">
+          <Link href={ROUTES.rooms}>
+            <DoorOpenIcon size={15} aria-hidden /> {t('roomsButton')}
+          </Link>
+        </Button>
         <Button asChild variant="outline">
           <Link href={ROUTES.myBookings}>
             <CalendarIcon size={15} aria-hidden /> {t('mine')}

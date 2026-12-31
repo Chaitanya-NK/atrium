@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { Badge, Button, ConfirmDialog, EmptyState, Skeleton, toast } from '@kineticui/ui';
-import { ArmchairIcon, CheckIcon, RepeatIcon } from '@kineticui/icons';
+import { ArmchairIcon, CheckIcon, DoorOpenIcon, RepeatIcon } from '@kineticui/icons';
 import Link from 'next/link';
 import { APP_TIME_ZONE } from '@/shared/constants/app.constants';
 import { ROUTES } from '@/shared/constants/routes';
@@ -138,11 +138,21 @@ export function MyBookingsScreen() {
               className="border-accent/40 bg-surface flex flex-wrap items-center gap-4 rounded-2xl border p-5"
             >
               <span className="bg-accent-soft text-accent-soft-foreground flex size-11 items-center justify-center rounded-xl">
-                <ArmchairIcon size={22} aria-hidden />
+                {b.kind === 'desk' ? (
+                  <ArmchairIcon size={22} aria-hidden />
+                ) : (
+                  <DoorOpenIcon size={22} aria-hidden />
+                )}
               </span>
               <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                 <span className="font-display text-lg font-semibold">
-                  {t('today', { name: b.space, floor: b.floor, office: b.office })}
+                  {b.kind === 'desk'
+                    ? t('today', { name: b.space, floor: b.floor, office: b.office })
+                    : t('todayRoom', {
+                        title: b.title ?? '',
+                        name: b.space,
+                        time: minutesToTime(b.startsMin ?? 0),
+                      })}
                 </span>
                 {b.status === 'checked_in' ? (
                   <span className="text-success text-sm">{t('checkedIn')}</span>

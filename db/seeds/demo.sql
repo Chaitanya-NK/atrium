@@ -1649,7 +1649,7 @@ $$;
 
 -- 30f. Desk and room booking: Hyderabad floors 3 and 2, Bengaluru floor 1. Floor 3 is
 -- busy today and tomorrow; Rahul has D-14 today (not checked in yet) and a Tue/Thu series;
--- one desk is blocked and two are kept for Product design.
+-- one desk is blocked and two are kept for Product design. Rooms are busy most mornings.
 do $$
 declare
   v_hyd   uuid := (select id from locations where name = 'Hyderabad');
@@ -1753,6 +1753,43 @@ begin
   insert into bookings (space_id, kind, employee_id, day, slot, status, ended_at)
   select s.id, 'desk', v_rahul, v_today - 3, int4range(0, 2), 'released', (v_today - 3) + time '05:00'
   from booking_spaces s where s.floor_id = v_f3 and s.name = 'D-07';
+
+  -- Meeting rooms over the next two working weeks. Today's that have already started were
+  -- checked in. Rahul has a vendor call tomorrow and sprint planning every Monday.
+  for v_d in select d::date from generate_series(v_today, v_today + 16, interval '1 day') d
+             where extract(isodow from d) <= 5
+               and not exists (select 1 from holidays h where h.date = d::date and not h.is_optional
+                               and (h.location_id is null or h.location_id = v_hyd)) loop
+    insert into bookings (space_id, kind, employee_id, day, slot, title, status, checked_in_at)
+    select s.id, 'room', e.id, v_d, int4range(x.f, x.t), x.title,
+           case when v_d = v_today and bk_local_now() >= v_d + make_interval(mins => x.f)
+                then 'checked_in' else 'booked' end::booking_status,
+           case when v_d = v_today and bk_local_now() >= v_d + make_interval(mins => x.f)
+                then (v_d + make_interval(mins => x.f + 3)) at time zone 'Asia/Kolkata' end
+    from (values ('Banyan', 570, 630, 'Design review', 'LUM022', true),
+                 ('Neem', 660, 720, 'Arjun / Neha 1:1', 'LUM002', true),
+                 ('Neem', 960, 1020, 'Interview', 'LUM006', false),
+                 ('Peepal', 600, 750, 'Q1 kickoff · Engineering', 'LUM006', false),
+                 ('Tulsi', 720, 750, 'Call', 'LUM009', true)) as x(room, f, t, title, code, daily)
+    join employees e on e.emp_code = x.code
+    join booking_spaces s on s.kind = 'room' and s.name = x.room
+    where x.daily or v_d = v_today;
+  end loop;
+  insert into bookings (space_id, kind, employee_id, day, slot, title)
+  select s.id, 'room', v_rahul, d::date, int4range(900, 930), 'Call with the laptop vendor'
+  from booking_spaces s,
+       (select d from generate_series(v_today + 1, v_today + 5, interval '1 day') d
+        where extract(isodow from d) <= 5 order by d limit 1) n(d)
+  where s.name = 'Tulsi';
+  insert into booking_series (employee_id, space_id, weekdays, until)
+  select v_rahul, s.id, array[1], v_today + 42 from booking_spaces s where s.name = 'Banyan'
+  returning id into v_series;
+  insert into bookings (space_id, kind, employee_id, day, slot, title, series_id)
+  select s.id, 'room', v_rahul, d::date, int4range(840, 930), 'Sprint planning', v_series
+  from booking_spaces s, generate_series(v_today + 1, v_today + 42, interval '1 day') d
+  where s.name = 'Banyan' and extract(isodow from d) = 1
+    and not exists (select 1 from holidays h where h.date = d::date and not h.is_optional
+                    and (h.location_id is null or h.location_id = v_hyd));
 end;
 $$;
 

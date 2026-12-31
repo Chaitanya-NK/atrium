@@ -22,6 +22,8 @@ export const ROUTES = {
   knowledge: '/knowledge',
   booking: '/booking',
   myBookings: '/booking/mine',
+  rooms: '/booking/rooms',
+  bookingSetup: '/booking/setup',
   knowledgeSpace: (space: string) => `/knowledge/spaces/${space}`,
   knowledgeEntry: (id: string) => `/knowledge/${id}`,
   newKnowledgeEntry: (space: string, kind: string) => `/knowledge/new?space=${space}&kind=${kind}`,
