@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
   answerRate,
+  enpsBreakdown,
+  exportTable,
+  ratingAverage,
   daysBetween,
   isComplete,
   roundDates,
@@ -58,5 +61,29 @@ describe('questions', () => {
         options: ['A', ' ', 'B'],
       }),
     ).toEqual({ kind: 'multi', text: 'Pick', low: null, high: null, options: ['A', 'B'] });
+  });
+});
+
+describe('results', () => {
+  it('scores eNPS, averages ratings and lays out the CSV', () => {
+    // 2 detractors (0, 6), 1 passive (8), 2 promoters (9, 10)
+    expect(enpsBreakdown([1, 0, 0, 0, 0, 0, 1, 0, 1, 1, 1])).toEqual({
+      score: 0,
+      promoters: 40,
+      passives: 20,
+      detractors: 40,
+    });
+    expect(enpsBreakdown(new Array(11).fill(0)).score).toBe(0);
+    expect(ratingAverage([0, 0, 1, 1, 0])).toBe(3.5);
+    expect(ratingAverage([0, 0, 0, 0, 0])).toBeNull();
+    const qs = [
+      { position: 1, kind: 'single' as const, text: 'Commute', options: ['Metro', 'Car'] },
+      { position: 2, kind: 'multi' as const, text: 'Want', options: ['Desks', 'Lockers'] },
+      { position: 3, kind: 'comment' as const, text: 'Else', options: [] },
+    ];
+    expect(exportTable(qs, [{ '1': 1, '2': [0, 1] }])).toEqual([
+      ['Commute', 'Want', 'Else'],
+      ['Car', 'Desks; Lockers', ''],
+    ]);
   });
 });

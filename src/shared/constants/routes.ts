@@ -18,6 +18,7 @@ export const ROUTES = {
   surveysManage: '/surveys/manage',
   newSurvey: '/surveys/new',
   editSurvey: (id: string) => `/surveys/${id}/edit`,
+  surveyResults: (id: string) => `/surveys/${id}/results`,
   /** One announcement, open in the reading panel. */
   announcement: (id: string) => `/announcements?id=${id}`,
   newAnnouncement: '/announcements/new',

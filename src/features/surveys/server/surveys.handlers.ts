@@ -29,3 +29,18 @@ export const getHandler = createHandler({
   params: IdParamsSchema,
   run: ({ session, params }) => surveysRepository.get(session.userId, params.id),
 });
+
+export const roundsHandler = createHandler({
+  params: IdParamsSchema,
+  run: ({ session, params }) => surveysRepository.rounds(session.userId, params.id),
+});
+
+export const resultsHandler = createHandler({
+  params: IdParamsSchema,
+  run: ({ session, params }) => surveysRepository.results(session.userId, params.id),
+});
+
+export const exportHandler = createHandler({
+  params: IdParamsSchema,
+  run: ({ session, params }) => surveysRepository.exportRows(session.userId, params.id),
+});

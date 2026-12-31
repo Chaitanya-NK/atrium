@@ -96,3 +96,51 @@ export function isComplete(
     return a?.value !== null && a?.value !== undefined;
   });
 }
+
+export interface EnpsBreakdown {
+  /** Promoters minus detractors, in whole percent points (-100 to 100). */
+  score: number;
+  promoters: number;
+  passives: number;
+  detractors: number;
+}
+
+/** eNPS from counts of 0–10 answers: 9–10 promote, 7–8 are passive, 0–6 detract. */
+export function enpsBreakdown(counts: readonly number[]): EnpsBreakdown {
+  const total = counts.reduce((a, b) => a + b, 0);
+  const sum = (from: number, to: number) => counts.slice(from, to + 1).reduce((a, b) => a + b, 0);
+  const pct = (n: number) => (total ? Math.round((100 * n) / total) : 0);
+  const promoters = pct(sum(9, 10));
+  const detractors = pct(sum(0, 6));
+  return {
+    score: total ? Math.round((100 * (sum(9, 10) - sum(0, 6))) / total) : 0,
+    promoters,
+    passives: total ? 100 - promoters - detractors : 0,
+    detractors,
+  };
+}
+
+/** Average of 1–5 answers from their counts, to one decimal (null without answers). */
+export function ratingAverage(counts: readonly number[]): number | null {
+  const total = counts.reduce((a, b) => a + b, 0);
+  if (!total) return null;
+  const sum = counts.reduce((acc, n, i) => acc + n * (i + 1), 0);
+  return Math.round((10 * sum) / total) / 10;
+}
+
+/** The CSV of a round's answers: one row per person, a column per question. */
+export function exportTable(
+  questions: readonly { position: number; kind: QuestionKind; text: string; options: string[] }[],
+  rows: readonly Record<string, number | string | number[]>[],
+): (string | number)[][] {
+  const cell = (q: (typeof questions)[number], v: number | string | number[] | undefined) => {
+    if (v === undefined) return '';
+    if (Array.isArray(v)) return v.map((i) => q.options[i] ?? '').join('; ');
+    if (q.kind === 'single' && typeof v === 'number') return q.options[v] ?? '';
+    return v;
+  };
+  return [
+    questions.map((q) => q.text),
+    ...rows.map((r) => questions.map((q) => cell(q, r[String(q.position)]))),
+  ];
+}

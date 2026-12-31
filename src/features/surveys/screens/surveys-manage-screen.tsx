@@ -36,6 +36,10 @@ const TONE = {
   closed: 'outline',
 } as const satisfies Record<SurveyState, string>;
 
+/** Has a round opened? Then there's a results page (empty until 5 people answer). */
+const hasResults = (s: ManageItem) =>
+  s.state === 'open' || s.state === 'closed' || (s.state === 'scheduled' && s.nextOpensOn !== null);
+
 /** HR's list of surveys: every state, how many have answered, and what can still change. */
 export function SurveysManageScreen() {
   const t = useTranslations('surveys.manage');
@@ -133,7 +137,16 @@ export function SurveysManageScreen() {
                   <TableRow key={s.id} className="border-border border-t">
                     <TableCell className="px-5 py-3.5">
                       <div className="flex flex-col gap-0.5">
-                        <span className="font-medium">{s.title}</span>
+                        {hasResults(s) ? (
+                          <Link
+                            href={ROUTES.surveyResults(s.id)}
+                            className="font-medium hover:underline"
+                          >
+                            {s.title}
+                          </Link>
+                        ) : (
+                          <span className="font-medium">{s.title}</span>
+                        )}
                         <span className="text-subtle text-xs">
                           {t('questions', { count: s.questions })} · {s.author}
                         </span>

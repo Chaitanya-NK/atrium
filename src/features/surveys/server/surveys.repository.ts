@@ -3,9 +3,12 @@ import { z } from 'zod';
 import { callFn, execFn, jsonArg } from '@/server/db/call';
 import {
   DetailRowSchema,
+  ExportRowSchema,
   ManageRowSchema,
   MineRowSchema,
   QuestionRowSchema,
+  ResultRowSchema,
+  RoundRowSchema,
   TemplateRowSchema,
   type AnswerInput,
   type SurveySaveInput,
@@ -28,6 +31,16 @@ export const surveysRepository = {
   async get(actorId: string, id: string) {
     const [survey] = await callFn('sv_get', [actorId, id], DetailRowSchema);
     return { survey: survey ?? null };
+  },
+  async rounds(actorId: string, surveyId: string) {
+    return { rounds: await callFn('sv_rounds', [actorId, surveyId], RoundRowSchema) };
+  },
+  async results(actorId: string, roundId: string) {
+    return { results: await callFn('sv_results', [actorId, roundId], ResultRowSchema) };
+  },
+  async exportRows(actorId: string, roundId: string) {
+    const rows = await callFn('sv_export', [actorId, roundId], ExportRowSchema);
+    return { rows: rows.map((r) => r.answers) };
   },
   answer: (actorId: string, input: AnswerInput) =>
     execFn('sv_answer', [

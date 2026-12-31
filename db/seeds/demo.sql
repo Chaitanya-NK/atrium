@@ -1437,7 +1437,11 @@ begin
       for v_q in select * from survey_questions where survey_id = v_s order by position loop
         if v_q.kind = 'enps' then
           insert into survey_answers (response_id, question_id, value)
-          values (v_resp, v_q.id, (array[10,10,9,9,9,8,8,8,7,7,7,6,5,3,9,10,8,4,9,6])[1 + floor(random() * (16 + v_round))::int]);
+          -- More promoters each round, so the trend climbs.
+          values (v_resp, v_q.id, case
+            when random() < 0.36 + v_round * 0.03 then 9 + floor(random() * 2)::int
+            when random() < 0.6 then 7 + floor(random() * 2)::int
+            else 2 + floor(random() * 5)::int end);
         elsif v_q.kind = 'rating' then
           insert into survey_answers (response_id, question_id, value)
           values (v_resp, v_q.id, (array[5,5,4,4,4,4,3,3,2,1])[1 + floor(random() * 10)::int]);

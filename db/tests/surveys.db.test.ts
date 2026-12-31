@@ -262,3 +262,45 @@ describe('the daily job', () => {
     ]);
   });
 });
+
+describe('results', () => {
+  it('shows a round only from 5 answers, to survey managers, and adds up', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      const [pulse] = await tx<
+        { id: string }[]
+      >`select id from surveys where title = 'Fortnightly pulse'`;
+      const rounds = await tx<
+        { round_id: string; number: number; shown: boolean; answered: number }[]
+      >`
+        select round_id, number, shown, answered from sv_rounds(${hrUser}, ${pulse!.id})`;
+      const open = rounds.find((r) => r.number === 6)!;
+      const closed = rounds.find((r) => r.number === 5)!;
+      const hidden = await ruleOf(
+        tx,
+        (sp) => sp`select * from sv_results(${hrUser}, ${open.round_id})`,
+      );
+      const hiddenCsv = await ruleOf(
+        tx,
+        (sp) => sp`select * from sv_export(${hrUser}, ${open.round_id})`,
+      );
+      const employee = await ruleOf(
+        tx,
+        (sp) => sp`select * from sv_results(${rahulUser}, ${closed.round_id})`,
+      );
+      const rows = await tx<{ kind: string; responses: number; counts: number[] }[]>`
+        select kind, responses, counts from sv_results(${hrUser}, ${closed.round_id})`;
+      const csv = await tx`select * from sv_export(${hrUser}, ${closed.round_id})`;
+      return { open, closed, hidden, hiddenCsv, employee, rows, csv: csv.length };
+    });
+    expect(result.open.shown).toBe(false);
+    expect(result.closed.shown).toBe(true);
+    expect(result.hidden).toBe('hidden');
+    expect(result.hiddenCsv).toBe('hidden');
+    expect(result.employee).toBe('forbidden');
+    for (const row of result.rows.filter((r) => ['enps', 'rating'].includes(r.kind))) {
+      expect(row.counts.reduce((a, b) => a + b, 0)).toBe(row.responses);
+    }
+    expect(result.rows.find((r) => r.kind === 'enps')!.counts).toHaveLength(11);
+    expect(result.csv).toBe(result.closed.answered);
+  });
+});

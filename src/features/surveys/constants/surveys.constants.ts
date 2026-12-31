@@ -61,6 +61,9 @@ export const SURVEYS_ENDPOINTS = {
   manage: '/api/v1/surveys/manage',
   templates: '/api/v1/surveys/templates',
   survey: (id: string) => `/api/v1/surveys/${id}`,
+  rounds: (surveyId: string) => `/api/v1/surveys/${surveyId}/rounds`,
+  results: (roundId: string) => `/api/v1/surveys/rounds/${roundId}/results`,
+  export: (roundId: string) => `/api/v1/surveys/rounds/${roundId}/export`,
 } as const;
 
 export const surveysKeys = {
@@ -70,4 +73,6 @@ export const surveysKeys = {
   manage: () => [...surveysKeys.all, 'manage'] as const,
   templates: () => [...surveysKeys.all, 'templates'] as const,
   survey: (id: string) => [...surveysKeys.all, 'survey', id] as const,
+  rounds: (id: string) => [...surveysKeys.all, 'rounds', id] as const,
+  results: (roundId: string) => [...surveysKeys.all, 'results', roundId] as const,
 };

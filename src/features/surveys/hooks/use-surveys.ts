@@ -29,6 +29,20 @@ export const useSurvey = (id: string | null) =>
     enabled: id !== null,
   });
 
+export const useRounds = (surveyId: string) =>
+  useQuery({ queryKey: surveysKeys.rounds(surveyId), queryFn: () => surveysApi.rounds(surveyId) });
+
+export const useResults = (roundId: string | null) =>
+  useQuery({
+    queryKey: surveysKeys.results(roundId ?? ''),
+    queryFn: () => surveysApi.results(roundId ?? ''),
+    enabled: roundId !== null,
+  });
+
+/** Fetches a round's answers for the CSV, on demand. */
+export const useExportAnswers = () =>
+  useMutation({ mutationFn: (roundId: string) => surveysApi.exportRows(roundId) });
+
 function useRefresh() {
   const queryClient = useQueryClient();
   return () => {

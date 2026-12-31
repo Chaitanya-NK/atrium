@@ -109,6 +109,43 @@ export const SurveyDetailSchema = z.object({
 export type SurveyDetail = z.infer<typeof SurveyDetailSchema>;
 export const SurveyGetSchema = z.object({ survey: SurveyDetailSchema.nullable() });
 
+export const RoundSchema = z.object({
+  roundId: z.uuid(),
+  number: z.number().int(),
+  opensOn: z.iso.date(),
+  closesOn: z.iso.date(),
+  answered: z.number().int(),
+  invited: z.number().int(),
+  open: z.boolean(),
+  shown: z.boolean(),
+  enps: z.number().int().nullable(),
+  /** Rating question id → average, for rounds that are shown. */
+  averages: z.record(z.string(), z.number()),
+});
+export type SurveyRound = z.infer<typeof RoundSchema>;
+export const RoundsSchema = z.object({ rounds: z.array(RoundSchema) });
+
+export const ResultSchema = z.object({
+  questionId: z.uuid(),
+  position: z.number().int(),
+  kind: z.enum(QUESTION_KINDS),
+  text: z.string(),
+  low: z.string().nullable(),
+  high: z.string().nullable(),
+  options: z.array(z.string()),
+  /** How many people answered this question. */
+  responses: z.number().int(),
+  /** eNPS 0–10, rating 1–5, or one per option. */
+  counts: z.array(z.number().int()),
+  comments: z.array(z.string()),
+});
+export type QuestionResult = z.infer<typeof ResultSchema>;
+export const ResultsSchema = z.object({ results: z.array(ResultSchema) });
+
+export const ExportSchema = z.object({
+  rows: z.array(z.record(z.string(), z.union([z.number(), z.string(), z.array(z.number())]))),
+});
+
 // ---- What the browser sends ----
 
 export const IdParamsSchema = z.object({ id: z.uuid() });
@@ -365,3 +402,59 @@ export const DetailRowSchema = z
     draft: r.draft,
     editable: r.editable,
   }));
+
+export const RoundRowSchema = z
+  .object({
+    round_id: z.uuid(),
+    number: z.number().int(),
+    opens_on: Day,
+    closes_on: Day,
+    answered: z.number().int(),
+    invited: z.number().int(),
+    open: z.boolean(),
+    shown: z.boolean(),
+    enps: z.number().int().nullable(),
+    averages: z.record(z.string(), z.coerce.number()),
+  })
+  .transform((r): SurveyRound => ({
+    roundId: r.round_id,
+    number: r.number,
+    opensOn: r.opens_on,
+    closesOn: r.closes_on,
+    answered: r.answered,
+    invited: r.invited,
+    open: r.open,
+    shown: r.shown,
+    enps: r.enps,
+    averages: r.averages,
+  }));
+
+export const ResultRowSchema = z
+  .object({
+    question_id: z.uuid(),
+    pos: z.number().int(),
+    kind: z.enum(QUESTION_KINDS),
+    text: z.string(),
+    low_label: z.string().nullable(),
+    high_label: z.string().nullable(),
+    options: z.array(z.string()),
+    responses: z.number().int(),
+    counts: z.array(z.number().int()),
+    comments: z.array(z.string()),
+  })
+  .transform((r): QuestionResult => ({
+    questionId: r.question_id,
+    position: r.pos,
+    kind: r.kind,
+    text: r.text,
+    low: r.low_label,
+    high: r.high_label,
+    options: r.options,
+    responses: r.responses,
+    counts: r.counts,
+    comments: r.comments,
+  }));
+
+export const ExportRowSchema = z.object({
+  answers: z.record(z.string(), z.union([z.number(), z.string(), z.array(z.number())])),
+});

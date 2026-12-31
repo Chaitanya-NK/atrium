@@ -5160,7 +5160,42 @@
       "too_few_people": "Ask 5 or more people, so answers stay anonymous.",
       "started": "This survey has started, so it can't change.",
       "not_repeating": "This survey doesn't repeat.",
-      "failed": "Couldn't do that. Try again."
+      "failed": "Couldn't do that. Try again.",
+      "hidden": "Results show once 5 people have answered."
+    },
+    "results": {
+      "title": "Survey results",
+      "back": "All surveys",
+      "notFound": "This survey doesn't exist any more.",
+      "notOpenYet": "No round has opened yet.",
+      "summary": "{runs} · {who} · anonymous",
+      "once": "Once",
+      "every": "Every {weeks, plural, one {week} other {# weeks}}",
+      "everyone": "Everyone",
+      "export": "Export CSV",
+      "exportFailed": "Couldn't export the answers. Try again.",
+      "round": "Round",
+      "roundN": "Round {number} · {label}",
+      "roundOpen": "{day} · open",
+      "hiddenTitle": "{count, plural, =0 {Nobody has answered yet} one {# person has answered so far} other {# people have answered so far}}",
+      "hiddenBody": "Results show once {min} people have answered, so nobody can be picked out.{open, select, yes { This round closes {day}.} other {}}",
+      "answered": "Answered",
+      "answeredOf": "{answered} of {invited}",
+      "rate": "{rate}% of people asked",
+      "enps": "eNPS",
+      "sinceLast": "{change} since the last round",
+      "up": "up {size}",
+      "down": "down {size}",
+      "steady": "no change",
+      "enpsTrend": "eNPS by round",
+      "enpsHint": "eNPS 0–10: % promoters (9–10) minus % detractors (0–6)",
+      "promoters": "Promoters {share}%",
+      "passives": "Passives {share}%",
+      "detractors": "Detractors {share}%",
+      "averageOf5": "average out of 5",
+      "multiHint": "People could pick more than one",
+      "commentsHint": "{count, plural, one {# comment} other {# comments}} · no names, random order",
+      "noComments": "No comments this round."
     }
   }
 }
