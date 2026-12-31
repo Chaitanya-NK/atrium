@@ -19,6 +19,7 @@ import {
   EntryRowSchema,
   FeedRowSchema,
   OptionRowSchema,
+  SearchHitRowSchema,
   SpaceRowSchema,
   VersionRowSchema,
   type EntrySaveInput,
@@ -71,6 +72,12 @@ export const knowledgeRepository = {
   },
   async owners(actorId: string, space: KbSpace) {
     return { options: await callFn('kb_owner_options', [actorId, space], OptionRowSchema) };
+  },
+  async search(actorId: string, q: string) {
+    return { hits: await callFn('kb_search', [actorId, q, null, 20], SearchHitRowSchema) };
+  },
+  async suggest(actorId: string, team: KbSpace, text: string) {
+    return { hits: await callFn('kb_suggest', [actorId, team, text], SearchHitRowSchema) };
   },
   async save(actorId: string, { values: v, publish }: EntrySaveInput) {
     // Articles are cleaned here, so only safe HTML is ever stored.

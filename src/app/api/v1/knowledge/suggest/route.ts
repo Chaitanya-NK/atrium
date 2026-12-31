@@ -1,0 +1,1 @@
+export { suggestHandler as GET } from '@/features/knowledge/server/knowledge.handlers';

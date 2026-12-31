@@ -8,6 +8,7 @@ import {
   BellClockIcon,
   BoltIcon,
   BookCheckIcon,
+  BookOpenIcon,
   CalendarWeekIcon,
   ClockIcon,
   HeadsetIcon,
@@ -83,6 +84,7 @@ const RECORD_ICONS: Record<RecordKind, IconComponent> = {
   ticket: HeadsetIcon,
   asset: LaptopIcon,
   policy: BookCheckIcon,
+  article: BookOpenIcon,
 };
 
 /** Where a record opens: the page each kind already has. Your own asset opens on My assets. */
@@ -98,6 +100,8 @@ function recordHref(r: RecordHit): string {
       return r.mine ? ROUTES.myAssets : ROUTES.asset(r.id);
     case 'policy':
       return ROUTES.policy(r.id);
+    case 'article':
+      return ROUTES.knowledgeEntry(r.id);
   }
 }
 

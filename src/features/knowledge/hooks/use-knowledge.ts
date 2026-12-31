@@ -1,8 +1,16 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useDebouncedValue } from '@/shared/hooks/use-debounced-value';
 import { knowledgeApi } from '../api/knowledge.api';
-import { knowledgeKeys, type KbSpace } from '../constants/knowledge.constants';
+import {
+  knowledgeKeys,
+  SEARCH_DEBOUNCE_MS,
+  SEARCH_MAX,
+  SUGGEST_DEBOUNCE_MS,
+  SUGGEST_TEXT_MAX,
+  type KbSpace,
+} from '../constants/knowledge.constants';
 import type { EntrySaveInput, FilesAddInput } from '../schemas/knowledge.schema';
 
 export const useSpaces = () =>
@@ -45,6 +53,33 @@ export const useVersions = (id: string, enabled: boolean) =>
 
 export const usePolicyOptions = () =>
   useQuery({ queryKey: knowledgeKeys.policies(), queryFn: knowledgeApi.policies });
+
+/** Searches as the person types, after a short pause. */
+export function useKbSearch(text: string) {
+  const q = useDebouncedValue(text.trim().slice(0, SEARCH_MAX), SEARCH_DEBOUNCE_MS);
+  return {
+    query: q,
+    ...useQuery({
+      queryKey: knowledgeKeys.search(q),
+      queryFn: () => knowledgeApi.search(q),
+      enabled: q.length > 0,
+      placeholderData: keepPreviousData,
+      staleTime: 30_000,
+    }),
+  };
+}
+
+/** Articles that might answer a ticket, from what's been typed so far. */
+export function useKbSuggestions(team: KbSpace, text: string) {
+  const t = useDebouncedValue(text.trim().slice(0, SUGGEST_TEXT_MAX), SUGGEST_DEBOUNCE_MS);
+  return useQuery({
+    queryKey: knowledgeKeys.suggest(team, t),
+    queryFn: () => knowledgeApi.suggest(team, t),
+    enabled: t.length >= 4,
+    placeholderData: keepPreviousData,
+    staleTime: 60_000,
+  });
+}
 
 function useRefresh() {
   const queryClient = useQueryClient();

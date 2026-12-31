@@ -10,6 +10,8 @@ import {
   KB_STATES,
   NOTE_MAX,
   REVIEW_MONTHS,
+  SEARCH_MAX,
+  SUGGEST_TEXT_MAX,
   TITLE_MAX,
 } from '../constants/knowledge.constants';
 
@@ -129,7 +131,24 @@ export const VersionsSchema = z.object({ versions: z.array(VersionSchema) });
 export const OptionSchema = z.object({ id: z.uuid(), name: z.string() });
 export const OptionsSchema = z.object({ options: z.array(OptionSchema) });
 
+export const SearchHitSchema = z.object({
+  id: z.uuid(),
+  space: z.enum(KB_SPACES),
+  kind: z.enum(KB_KINDS),
+  title: z.string(),
+  /** Text around the match, with « » around the matched words. */
+  snippet: z.string(),
+});
+export type SearchHit = z.infer<typeof SearchHitSchema>;
+export const SearchResultsSchema = z.object({ hits: z.array(SearchHitSchema) });
+
 // ---- What the browser sends ----
+
+export const SearchQuerySchema = z.object({ q: z.string().trim().min(1).max(SEARCH_MAX) });
+export const SuggestQuerySchema = z.object({
+  team: z.enum(KB_SPACES),
+  text: z.string().trim().min(1).max(SUGGEST_TEXT_MAX),
+});
 
 export const SpaceParamsSchema = z.object({ space: z.enum(KB_SPACES) });
 export const IdParamsSchema = z.object({ id: z.uuid() });
@@ -403,3 +422,19 @@ export const VersionRowSchema = z
 export const OptionRowSchema = z
   .object({ id: z.uuid(), title: z.string().optional(), name: z.string().optional() })
   .transform((r) => ({ id: r.id, name: r.name ?? r.title ?? '' }));
+
+export const SearchHitRowSchema = z
+  .object({
+    id: z.uuid(),
+    space: z.enum(KB_SPACES),
+    kind: z.enum(KB_KINDS),
+    title: z.string(),
+    snippet: z.string().nullable(),
+  })
+  .transform((r): SearchHit => ({
+    id: r.id,
+    space: r.space,
+    kind: r.kind,
+    title: r.title,
+    snippet: (r.snippet ?? '').trim(),
+  }));

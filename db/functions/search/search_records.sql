@@ -1,7 +1,7 @@
--- Records for ⌘K: projects, teams, tickets, assets and policies. Each kind keeps the rule of
+-- Records for ⌘K: projects, teams, tickets, assets, policies and knowledge base entries. Each kind keeps the rule of
 -- its own pages: projects and teams for everyone; tickets for the person who raised them and
 -- the team that answers; assets for asset.read (a manager: their team's); retired policies for
--- those who manage policies.
+-- those who manage policies; knowledge base entries that are published and meant for them.
 create or replace function search_records(p_actor_id uuid, p_query text, p_per_kind integer)
 returns table (
   kind text, id uuid, code text, title text, person text, status text, mine boolean,
@@ -106,6 +106,21 @@ begin
     where (p.retired_at is null or v_hr_policies)
       and (' ' || lower(p.title) like '% ' || v_like || '%'
            or (v_long and lower(p.title) like '%' || v_like || '%'))
+
+    union all
+    -- Knowledge base: title words, or (from three letters) the text too. person = the space.
+    select 'article', k.id, null, k.title,
+           case k.space when 'it' then 'IT' when 'hr' then 'HR' when 'finance' then 'Finance'
+                        else 'Facilities' end,
+           k.kind::text, false,
+           case when lower(k.title) like v_like || '%' then 1
+                when ' ' || lower(k.title) like '% ' || v_like || '%' then 2
+                else 3 end
+    from kb_entries k
+    where k.published_at is not null
+      and (' ' || lower(k.title) like '% ' || v_like || '%'
+           or (v_long and k.search @@ websearch_to_tsquery('english', v_q)))
+      and kb_for(k.id, v_me)
   ),
   numbered as (
     select h.*, row_number() over (partition by h.kind order by h.rank, h.title) as n
@@ -114,7 +129,7 @@ begin
   select n.kind, n.id, n.code, n.title, n.person, n.status, n.mine, n.rank
   from numbered n
   where n.n <= v_per
-  order by n.rank, array_position(array['ticket', 'asset', 'project', 'team', 'policy'], n.kind), n.title;
+  order by n.rank, array_position(array['ticket', 'asset', 'project', 'team', 'policy', 'article'], n.kind), n.title;
 end;
 $$;
 

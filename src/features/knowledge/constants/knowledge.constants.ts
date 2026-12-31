@@ -13,6 +13,11 @@ export const NOTE_MAX = 200;
 /** Words read per minute, for "4 min read". */
 export const WORDS_PER_MINUTE = 200;
 export const FILES_MAX = 10;
+export const SEARCH_MAX = 100;
+/** How much of a ticket's text is used to find articles. */
+export const SUGGEST_TEXT_MAX = 500;
+export const SEARCH_DEBOUNCE_MS = 250;
+export const SUGGEST_DEBOUNCE_MS = 600;
 
 export const FILE_TYPES = [
   'application/pdf',
@@ -81,6 +86,8 @@ export const KNOWLEDGE_ENDPOINTS = {
   edit: (id: string) => `/api/v1/knowledge/entries/${id}/edit`,
   versions: (id: string) => `/api/v1/knowledge/entries/${id}/versions`,
   policies: '/api/v1/knowledge/policies',
+  search: '/api/v1/knowledge/search',
+  suggest: '/api/v1/knowledge/suggest',
   /** A download, not JSON. */
   file: (id: string) => `/api/v1/knowledge/files/${id}`,
 } as const;
@@ -95,4 +102,6 @@ export const knowledgeKeys = {
   edit: (id: string) => [...knowledgeKeys.all, 'edit', id] as const,
   versions: (id: string) => [...knowledgeKeys.all, 'versions', id] as const,
   policies: () => [...knowledgeKeys.all, 'policies'] as const,
+  search: (q: string) => [...knowledgeKeys.all, 'search', q] as const,
+  suggest: (team: string, text: string) => [...knowledgeKeys.all, 'suggest', team, text] as const,
 };

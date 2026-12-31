@@ -6,6 +6,7 @@ import {
   EntryGetSchema,
   FeedSchema,
   OptionsSchema,
+  SearchResultsSchema,
   SpacesSchema,
   VersionsSchema,
 } from '../schemas/knowledge.schema';
@@ -34,6 +35,9 @@ export const knowledgeApi = {
   edit: (id: string) => httpClient.get(KNOWLEDGE_ENDPOINTS.edit(id), {}, EditGetSchema),
   versions: (id: string) => httpClient.get(KNOWLEDGE_ENDPOINTS.versions(id), {}, VersionsSchema),
   policies: () => httpClient.get(KNOWLEDGE_ENDPOINTS.policies, {}, OptionsSchema),
+  search: (q: string) => httpClient.get(KNOWLEDGE_ENDPOINTS.search, { q }, SearchResultsSchema),
+  suggest: (team: KbSpace, text: string) =>
+    httpClient.get(KNOWLEDGE_ENDPOINTS.suggest, { team, text }, SearchResultsSchema),
   save: saveEntryAction,
   restore: restoreVersionAction,
   discardDraft: discardDraftAction,

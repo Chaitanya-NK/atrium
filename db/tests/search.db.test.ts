@@ -90,7 +90,8 @@ describe('record search', () => {
     expect(result.itTicket.map((r) => r.code)).toContain(result.ref);
     expect(result.rahulAssets.every((r) => r.mine)).toBe(true);
     expect(result.hrAssets.length).toBeGreaterThan(result.rahulAssets.length);
-    expect(result.policy.map((r) => r.kind)).toEqual(['policy']);
+    // "travel" also finds the knowledge base article on travel expenses, after the policy.
+    expect(result.policy.map((r) => r.kind)).toEqual(['policy', 'article']);
   });
 
   it('suggests only what is waiting', async () => {

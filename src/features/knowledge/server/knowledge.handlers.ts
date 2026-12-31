@@ -2,7 +2,13 @@ import 'server-only';
 import { NextResponse } from 'next/server';
 import { getSession } from '@/server/auth/get-session';
 import { createHandler } from '@/server/http/handler';
-import { FeedQuerySchema, IdParamsSchema, SpaceParamsSchema } from '../schemas/knowledge.schema';
+import {
+  FeedQuerySchema,
+  IdParamsSchema,
+  SearchQuerySchema,
+  SpaceParamsSchema,
+  SuggestQuerySchema,
+} from '../schemas/knowledge.schema';
 import { knowledgeRepository } from './knowledge.repository';
 
 export const spacesHandler = createHandler({
@@ -41,6 +47,16 @@ export const versionsHandler = createHandler({
 
 export const policiesHandler = createHandler({
   run: ({ session }) => knowledgeRepository.policies(session.userId),
+});
+
+export const searchHandler = createHandler({
+  query: SearchQuerySchema,
+  run: ({ session, query }) => knowledgeRepository.search(session.userId, query.q),
+});
+
+export const suggestHandler = createHandler({
+  query: SuggestQuerySchema,
+  run: ({ session, query }) => knowledgeRepository.suggest(session.userId, query.team, query.text),
 });
 
 type RouteContext = { params: Promise<Record<string, string | string[]>> };

@@ -92,7 +92,7 @@ export const SEARCH_SETTINGS: readonly SearchSettingKey[] = [
 export const RECENT_KINDS = ['person', 'page', 'action', 'setting', 'record'] as const;
 export type RecentKind = (typeof RECENT_KINDS)[number];
 
-export const RECORD_KINDS = ['project', 'team', 'ticket', 'asset', 'policy'] as const;
+export const RECORD_KINDS = ['project', 'team', 'ticket', 'asset', 'policy', 'article'] as const;
 export type RecordKind = (typeof RECORD_KINDS)[number];
 
 export const SUGGESTION_KEYS = [

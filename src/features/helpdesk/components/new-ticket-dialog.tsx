@@ -21,6 +21,7 @@ import {
 } from '@kineticui/ui';
 import { Form, FormField, FormSubmit } from '@kineticui/ui/form';
 import { useMyAssets } from '@/features/assets';
+import { KnowledgeSuggestions } from '@/features/knowledge';
 import { ROUTES } from '@/shared/constants/routes';
 import { BODY_MAX, PRIORITY_ORDER, SUBJECT_MAX, TEAM_ORDER } from '../constants/helpdesk.constants';
 import { TicketPriority, TicketTeam } from '../enums/helpdesk.enums';
@@ -89,6 +90,8 @@ export function NewTicketDialog({ open, team, categories, onOpenChange }: NewTic
     },
   });
   const chosen = useWatch({ control: form.control, name: 'team' });
+  const subject = useWatch({ control: form.control, name: 'subject' });
+  const body = useWatch({ control: form.control, name: 'body' });
   const options = categories
     .filter((c) => c.team === chosen)
     .map((c) => ({ value: c.id, label: tc(`${c.team}.${c.key}` as Parameters<typeof tc>[0]) }));
@@ -200,6 +203,7 @@ export function NewTicketDialog({ open, team, categories, onOpenChange }: NewTic
               />
             )}
           </FormField>
+          <KnowledgeSuggestions team={chosen} text={`${subject} ${body}`} />
           {chosen === TicketTeam.It && myAssets.length > 0 ? (
             <FormField name="assetId" label={t('asset')} description={t('assetHint')}>
               {(field) => (

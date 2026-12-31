@@ -178,3 +178,50 @@ describe('audience picker', () => {
     expect(result).toEqual({ it: 'ok', employee: 'forbidden' });
   });
 });
+
+describe('search', () => {
+  it('finds by words, prefixes and typos, only what the person may read', async () => {
+    const result = await inRollback(owner, async (tx) => {
+      const titles = async (user: string, q: string) =>
+        (await tx<{ title: string }[]>`select title from kb_search(${user}, ${q}, null, 5)`).map(
+          (r) => r.title,
+        );
+      // Something for Engineering only, published.
+      const [eng] = await tx<
+        { id: string }[]
+      >`select id from departments where name = 'Engineering'`;
+      await save(tx, itUser, {
+        title: 'Staging database passwords',
+        body: 'Ask the platform lead',
+        publish: true,
+        all: false,
+        audience: [{ kind: 'department', id: eng!.id }],
+      });
+      const [rahulDept] = await tx<{ name: string }[]>`
+        select d.name from employees e join departments d on d.id = e.department_id
+        join users u on u.id = e.user_id where u.id = ${rahulUser}`;
+      return {
+        word: await titles(rahulUser, 'vpn'),
+        prefix: await titles(rahulUser, 'carry forw'),
+        typo: await titles(rahulUser, 'vpm'),
+        engineering: await titles(rahulUser, 'staging database'),
+        hr: await titles(hrUser, 'staging database'),
+        rahulInEngineering: rahulDept?.name === 'Engineering',
+        suggest: (
+          await tx<{ title: string }[]>`
+            select title from kb_suggest(${rahulUser}, 'it', 'VPN keeps disconnecting at home')`
+        ).map((r) => r.title),
+        cmdK: await tx<{ kind: string; title: string }[]>`
+          select kind, title from search_records(${rahulUser}, 'vpn', 4) where kind = 'article'`,
+      };
+    });
+    expect(result.word[0]).toBe('Connecting to the VPN from home');
+    expect(result.prefix[0]).toBe('How leave carry-forward works');
+    expect(result.typo).toContain('Connecting to the VPN from home');
+    expect(result.rahulInEngineering).toBe(true);
+    expect(result.engineering[0]).toBe('Staging database passwords');
+    expect(result.hr).not.toContain('Staging database passwords');
+    expect(result.suggest[0]).toBe('Connecting to the VPN from home');
+    expect(result.cmdK).toEqual([{ kind: 'article', title: 'Connecting to the VPN from home' }]);
+  });
+});

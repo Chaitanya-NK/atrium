@@ -4538,7 +4538,8 @@
       "team": "Team",
       "ticket": "Ticket",
       "asset": "Asset",
-      "policy": "Policy"
+      "policy": "Policy",
+      "article": "Knowledge"
     },
     "groups": {
       "recent": "Recent",
@@ -4552,7 +4553,8 @@
       "team": "Teams",
       "ticket": "Tickets",
       "asset": "Assets",
-      "policy": "Policies"
+      "policy": "Policies",
+      "article": "Knowledge base"
     },
     "actions": {
       "applyLeave": {
@@ -4673,7 +4675,8 @@
       "team": "Your team",
       "ticket": "You raised",
       "asset": "Yours",
-      "policy": "Policy"
+      "policy": "Policy",
+      "article": "Knowledge"
     },
     "waiting": "Waiting",
     "withPerson": "With {name}",
@@ -4703,6 +4706,11 @@
         "current": "Current",
         "due": "To read and confirm",
         "retired": "Retired"
+      },
+      "article": {
+        "article": "Article",
+        "faq": "FAQ",
+        "file": "File"
       }
     },
     "suggestions": {
@@ -5382,6 +5390,17 @@
       "invalid_upload": "The upload didn't finish. Try again.",
       "too_many_pending": "Too many unfinished uploads today. Try again tomorrow.",
       "failed": "Couldn't do that. Try again."
+    },
+    "search": {
+      "placeholder": "Search articles and FAQs… try “vpn” or “expenses”",
+      "label": "Search the knowledge base",
+      "results": "{count, plural, =0 {Nothing matches “{query}”} one {# result for “{query}”} other {# results for “{query}”}}",
+      "noneHint": "Try other words, or ask the team on the Help page.",
+      "clear": "Clear"
+    },
+    "suggest": {
+      "title": "These might answer it",
+      "hint": "They open in a new tab, so your ticket stays here."
     }
   }
 }
