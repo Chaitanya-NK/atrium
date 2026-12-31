@@ -168,7 +168,8 @@
     "announcements": "Announcements",
     "events": "Events",
     "surveys": "Surveys",
-    "knowledge": "Knowledge"
+    "knowledge": "Knowledge",
+    "booking": "Booking"
   },
   "auth": {
     "signOut": "Sign out"
@@ -5401,6 +5402,154 @@
     "suggest": {
       "title": "These might answer it",
       "hint": "They open in a new tab, so your ticket stays here."
+    }
+  },
+  "booking": {
+    "title": "Book a desk",
+    "subtitle": "Pick a day and a desk. Bookings open two weeks ahead.",
+    "mine": "My bookings",
+    "office": "Office",
+    "floor": "Floor",
+    "day": "Day",
+    "view": "View",
+    "views": {
+      "plan": "Floor plan",
+      "list": "List"
+    },
+    "noOffices": "No offices to book yet",
+    "noOfficesHint": "Facilities sets up floors, desks and rooms.",
+    "pickDesk": "Pick a desk on the plan.",
+    "parts": {
+      "day": "All day",
+      "am": "Morning",
+      "pm": "Afternoon"
+    },
+    "partsShort": {
+      "day": "day",
+      "am": "am",
+      "pm": "pm"
+    },
+    "weekdays": {
+      "1": "Mon",
+      "2": "Tue",
+      "3": "Wed",
+      "4": "Thu",
+      "5": "Fri"
+    },
+    "why": {
+      "taken": "taken",
+      "already_booked": "you have a desk",
+      "holiday": "holiday",
+      "blocked": "blocked",
+      "team_only": "kept for a team",
+      "weekend": "weekend"
+    },
+    "plan": {
+      "room": "{name} · {capacity}",
+      "desk": "Desk {name}, {state}",
+      "you": "You",
+      "states": {
+        "free": "Free",
+        "partly": "Half free",
+        "taken": "Taken",
+        "mine": "Yours",
+        "blocked": "Blocked",
+        "holiday": "Holiday",
+        "weekend": "Weekend",
+        "team_only": "Kept for a team"
+      },
+      "legend": {
+        "free": "Free",
+        "taken": "Taken",
+        "near": "Your team",
+        "mine": "Yours",
+        "blocked": "Not bookable"
+      }
+    },
+    "list": {
+      "book": "Book",
+      "view": "View"
+    },
+    "desk": {
+      "when": "When",
+      "repeat": "Repeat every week",
+      "repeatHint": "On the days you pick, until a date. Days that are taken or holidays are skipped.",
+      "weekdays": "Days",
+      "until": "Until",
+      "book": "Book {desk} for {day}",
+      "bookRepeat": "Book {desk} every week",
+      "checkIn": "Check in by 10:30 on the day, or the desk is released for someone else.",
+      "checkInPm": "Check in by 14:30 on the day, or the desk is released for someone else.",
+      "booked": "{desk} is yours for {day}.",
+      "bookedMany": "{desk} booked for {count, plural, one {# day} other {# days}}.",
+      "skipped": "Skipped: {days}",
+      "yours": "Booked for you: {day}, {part}",
+      "cancel": "Cancel booking",
+      "cancelled": "Booking cancelled.",
+      "taken": "Someone has this desk that day.",
+      "takenBy": "Booked by {names} that day.",
+      "teamOnly": "Kept for {team}.",
+      "blocked": "Facilities has taken this desk out of use that day.",
+      "blockedWhy": "Not bookable that day: {reason}",
+      "holiday": "It's a holiday.",
+      "weekend": "Offices are closed at the weekend."
+    },
+    "whosIn": {
+      "title": "Who's in · {day}",
+      "total": "{count, plural, =0 {Nobody booked} one {# person} other {# people}}",
+      "team": "Your team",
+      "department": "Your department",
+      "nobody": "Nobody from your team or department has booked yet."
+    },
+    "my": {
+      "title": "My bookings",
+      "subtitle": "Desks you've booked. Check in when you arrive.",
+      "bookDesk": "Book a desk",
+      "empty": "No bookings yet",
+      "emptyHint": "Book a desk for the days you're in the office.",
+      "today": "Today: {name}, {floor}, {office}",
+      "checkInBy": "Check in by {time}, or it's released for someone else.",
+      "checkedIn": "You're checked in.",
+      "checkIn": "Check in",
+      "checkedInToast": "Checked in.",
+      "upcoming": "Coming up",
+      "nothingUpcoming": "Nothing booked after today.",
+      "past": "Last two weeks",
+      "desk": "Desk {name}",
+      "released": "not checked in, released",
+      "cancelled": "cancelled",
+      "checkedInAt": "checked in {time}",
+      "cancel": "Cancel",
+      "cancelOne": "Cancel this one",
+      "cancelAll": "Cancel all",
+      "cancelTitle": "Cancel your booking on {day}?",
+      "cancelBody": "The desk is free for someone else straight away.",
+      "cancelAllTitle": "Cancel the rest of this series?",
+      "cancelAllBody": "Every booking in it from {day} on is cancelled.",
+      "cancelledToast": "Cancelled.",
+      "cancelledAllToast": "The rest of the series is cancelled.",
+      "keep": "Keep it",
+      "cancelConfirm": "Cancel booking",
+      "cancelAllConfirm": "Cancel the rest"
+    },
+    "errors": {
+      "not_found": "That desk or booking doesn't exist any more.",
+      "invalid_part": "Choose all day, morning or afternoon.",
+      "out_of_range": "Desks can be booked up to two weeks ahead.",
+      "too_late": "It's past check-in time for that, so it can't be booked now.",
+      "weekend": "Offices are closed at the weekend.",
+      "holiday": "That's a holiday.",
+      "blocked": "That desk isn't bookable that day.",
+      "team_only": "That desk is kept for another team.",
+      "taken": "Someone just booked it. Pick another desk.",
+      "already_booked": "You already have a desk then.",
+      "invalid_weekdays": "Pick weekdays only.",
+      "invalid_until": "A repeating booking can run for up to three months.",
+      "nothing_free": "None of those days are free.",
+      "released": "This booking was released.",
+      "not_yet": "You can check in on the day.",
+      "over": "That booking is over.",
+      "failed": "Couldn't do that. Try again."
     }
   }
 }

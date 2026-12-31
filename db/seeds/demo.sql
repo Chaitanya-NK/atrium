@@ -14,6 +14,9 @@ delete from announcements;
 delete from events;
 delete from surveys;
 delete from kb_entries;
+delete from bookings;
+delete from booking_series;
+delete from booking_floors;
 
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
@@ -1641,6 +1644,115 @@ begin
   from employees e where e.emp_code = 'LUM006'
   returning id into v_id;
   insert into kb_audience select v_id, 'department', d.id from departments d where d.name = 'Engineering';
+end;
+$$;
+
+-- 30f. Desk and room booking: Hyderabad floors 3 and 2, Bengaluru floor 1. Floor 3 is
+-- busy today and tomorrow; Rahul has D-14 today (not checked in yet) and a Tue/Thu series;
+-- one desk is blocked and two are kept for Product design.
+do $$
+declare
+  v_hyd   uuid := (select id from locations where name = 'Hyderabad');
+  v_blr   uuid := (select id from locations where name = 'Bengaluru');
+  v_today date := att_local_today();
+  v_f3    uuid;
+  v_f2    uuid;
+  v_f1    uuid;
+  v_rahul uuid := (select id from employees where emp_code = 'LUM014');
+  v_dk    uuid := (select id from employees where emp_code = 'LUM022');
+  v_n     integer := 1;
+  v_d     date;
+  v_series uuid;
+begin
+  insert into booking_floors (location_id, name, position, width, height) values (v_hyd, 'Floor 3', 1, 44, 24) returning id into v_f3;
+  insert into booking_floors (location_id, name, position) values (v_hyd, 'Floor 2', 2) returning id into v_f2;
+  insert into booking_floors (location_id, name, position) values (v_blr, 'Floor 1', 1) returning id into v_f1;
+
+  insert into booking_spaces (floor_id, kind, name, x, y, w, h, capacity, features) values
+    (v_f3, 'room', 'Banyan', 1, 1, 11, 6, 8, array['Screen', 'Video call kit']),
+    (v_f3, 'room', 'Neem', 1, 8, 11, 4, 4, array['Screen']),
+    (v_f2, 'room', 'Peepal', 1, 1, 12, 8, 12, array['Video call kit', 'Whiteboard']),
+    (v_f2, 'room', 'Tulsi', 1, 10, 4, 3, 2, array['Phone booth']),
+    (v_f1, 'room', 'Gulmohar', 1, 1, 10, 6, 6, array['Screen']);
+
+  -- Floor 3: four columns of six desks.
+  for c in 0..3 loop
+    for r in 0..5 loop
+      insert into booking_spaces (floor_id, kind, name, area, x, y, w, h, features)
+      values (v_f3, 'desk', 'D-' || lpad(v_n::text, 2, '0'),
+              case when c = 3 then 'Window side' else 'Open area' end,
+              15 + c * 7 + (r % 2) * 3, 2 + (r / 2) * 8, 3, 3,
+              case when r % 2 = 0 then array['Monitor'] else array['Monitor', 'Standing desk'] end);
+      v_n := v_n + 1;
+    end loop;
+  end loop;
+  -- Floor 2 and Bengaluru: smaller.
+  for i in 1..12 loop
+    insert into booking_spaces (floor_id, kind, name, area, x, y, w, h, features)
+    values (v_f2, 'desk', 'E-' || lpad(i::text, 2, '0'), 'Open area',
+            16 + ((i - 1) % 4) * 4, 2 + ((i - 1) / 4) * 6, 3, 3, array['Monitor']);
+    insert into booking_spaces (floor_id, kind, name, area, x, y, w, h, features)
+    values (v_f1, 'desk', 'B-' || lpad(i::text, 2, '0'), 'Open area',
+            14 + ((i - 1) % 4) * 4, 2 + ((i - 1) / 4) * 6, 3, 3, array['Monitor']);
+  end loop;
+
+  update booking_spaces set team_id = (select id from teams where name = 'Product design')
+  where floor_id = v_f3 and name in ('D-22', 'D-23');
+  insert into booking_blocks (space_id, from_day, to_day, reason, created_by)
+  select id, v_today, v_today + 14, 'New chair on the way', v_dk
+  from booking_spaces where floor_id = v_f3 and name = 'D-24';
+
+  -- Who's on floor 3 today and on the next working day.
+  for v_d in select d::date from generate_series(v_today, v_today + 3, interval '1 day') d
+             where extract(isodow from d) <= 5 limit 2 loop
+    insert into bookings (space_id, kind, employee_id, day, slot, status, checked_in_at)
+    select s.id, 'desk', e.id, v_d, int4range(0, 2),
+           -- Today everyone else has checked in already.
+           case when v_d = v_today then 'checked_in' else 'booked' end::booking_status,
+           case when v_d = v_today then (v_d + time '09:15') at time zone 'Asia/Kolkata' end
+    from (values ('LUM002', 'D-02'), ('LUM009', 'D-09'), ('LUM011', 'D-10'), ('LUM016', 'D-11'),
+                 ('LUM024', 'D-05'), ('LUM006', 'D-03'), ('LUM027', 'D-16'), ('LUM022', 'D-17'),
+                 ('LUM035', 'D-20'), ('LUM101', 'D-21')) as x(code, desk)
+    join employees e on e.emp_code = x.code
+    join booking_spaces s on s.floor_id = v_f3 and s.name = x.desk;
+    -- A morning and an afternoon on one desk.
+    insert into bookings (space_id, kind, employee_id, day, slot, status, checked_in_at)
+    select s.id, 'desk', e.id, v_d, int4range(0, 1),
+           case when v_d = v_today then 'checked_in' else 'booked' end::booking_status,
+           case when v_d = v_today then (v_d + time '09:40') at time zone 'Asia/Kolkata' end
+    from employees e, booking_spaces s
+    where e.emp_code = 'LUM104' and s.floor_id = v_f3 and s.name = 'D-07';
+    insert into bookings (space_id, kind, employee_id, day, slot)
+    select s.id, 'desk', e.id, v_d, int4range(1, 2) from employees e, booking_spaces s
+    where e.emp_code = 'LUM114' and s.floor_id = v_f3 and s.name = 'D-07';
+  end loop;
+
+  -- Rahul: D-14 today, and D-14 every Tuesday and Thursday for six weeks.
+  insert into booking_series (employee_id, space_id, weekdays, until)
+  select v_rahul, s.id, array[2, 4], v_today + 42 from booking_spaces s where s.floor_id = v_f3 and s.name = 'D-14'
+  returning id into v_series;
+  insert into bookings (space_id, kind, employee_id, day, slot, series_id)
+  select s.id, 'desk', v_rahul, d::date, int4range(0, 2), v_series
+  from booking_spaces s, generate_series(v_today, v_today + 42, interval '1 day') d
+  where s.floor_id = v_f3 and s.name = 'D-14' and extract(isodow from d) in (2, 4)
+    and not exists (select 1 from holidays h where h.date = d::date and not h.is_optional
+                    and (h.location_id is null or h.location_id = v_hyd));
+  insert into bookings (space_id, kind, employee_id, day, slot)
+  select s.id, 'desk', v_rahul, v_today, int4range(0, 2) from booking_spaces s
+  where s.floor_id = v_f3 and s.name = 'D-14'
+    and not exists (select 1 from bookings b where b.employee_id = v_rahul and b.day = v_today);
+  -- Seeded after 10:30, a morning booking would be released at once: make today's an afternoon.
+  if bk_local_now()::time >= time '10:30' then
+    update bookings set slot = int4range(1, 2)
+    where employee_id = v_rahul and day = v_today;
+  end if;
+  -- And last week: one checked in, one released.
+  insert into bookings (space_id, kind, employee_id, day, slot, status, checked_in_at, ended_at)
+  select s.id, 'desk', v_rahul, v_today - 2, int4range(0, 2), 'checked_in', ((v_today - 2) + time '09:42') at time zone 'Asia/Kolkata', null
+  from booking_spaces s where s.floor_id = v_f3 and s.name = 'D-14';
+  insert into bookings (space_id, kind, employee_id, day, slot, status, ended_at)
+  select s.id, 'desk', v_rahul, v_today - 3, int4range(0, 2), 'released', (v_today - 3) + time '05:00'
+  from booking_spaces s where s.floor_id = v_f3 and s.name = 'D-07';
 end;
 $$;
 

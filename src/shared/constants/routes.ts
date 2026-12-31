@@ -20,6 +20,8 @@ export const ROUTES = {
   editSurvey: (id: string) => `/surveys/${id}/edit`,
   surveyResults: (id: string) => `/surveys/${id}/results`,
   knowledge: '/knowledge',
+  booking: '/booking',
+  myBookings: '/booking/mine',
   knowledgeSpace: (space: string) => `/knowledge/spaces/${space}`,
   knowledgeEntry: (id: string) => `/knowledge/${id}`,
   newKnowledgeEntry: (space: string, kind: string) => `/knowledge/new?space=${space}&kind=${kind}`,
