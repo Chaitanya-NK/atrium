@@ -18,6 +18,9 @@ const nextConfig: NextConfig = {
     },
   },
   devIndicators: { position: 'bottom-right' },
+  // The dev server prints every server action's arguments. Concern reports and case codes
+  // (src/features/concerns) must not land in a terminal or its history, so it doesn't.
+  logging: { serverFunctions: false },
   async redirects() {
     return [{ source: '/', destination: ROUTES.dashboard, permanent: false }];
   },

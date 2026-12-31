@@ -1,4 +1,5 @@
 import {
+  ShieldIcon,
   ArmchairIcon,
   BookOpenIcon,
   ClipboardListIcon,
@@ -80,4 +81,5 @@ export const NAV_ICONS: Record<NavKey, IconComponent> = {
   profile: UserIcon,
   notifications: BellIcon,
   settings: SettingsIcon,
+  concerns: ShieldIcon,
 };

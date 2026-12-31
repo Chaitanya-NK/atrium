@@ -17,6 +17,8 @@ delete from kb_entries;
 delete from bookings;
 delete from booking_series;
 delete from booking_floors;
+delete from concerns;
+delete from concern_code_misses;
 
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
@@ -148,7 +150,11 @@ select e.user_id, r.id
 from employees e
 join (values ('LUM001', 'ceo'), ('LUM005', 'hr'), ('LUM022', 'hr'), ('LUM006', 'it'),
              ('LUM024', 'it'), ('LUM025', 'it'), ('LUM007', 'finance'), ('LUM026', 'finance'),
-             ('LUM027', 'finance'), ('LUM022', 'facilities'), ('LUM031', 'admin')) as x(code, role) on x.code = e.emp_code
+             ('LUM027', 'finance'), ('LUM022', 'facilities'), ('LUM031', 'admin'),
+             -- Who handles concerns: the Internal Committee (harassment) and the ethics officers.
+             ('LUM005', 'internal_committee'), ('LUM022', 'internal_committee'),
+             ('LUM009', 'internal_committee'), ('LUM007', 'ethics_officer'),
+             ('LUM026', 'ethics_officer')) as x(code, role) on x.code = e.emp_code
 join roles r on r.key = x.role::role_key
 on conflict do nothing;
 
@@ -1790,6 +1796,68 @@ begin
   where s.name = 'Banyan' and extract(isodow from d) = 1
     and not exists (select 1 from holidays h where h.date = d::date and not h.is_optional
                     and (h.location_id is null or h.location_id = v_hyd));
+end;
+$$;
+
+-- 30g. Concerns. Rahul has a named one under way; the others are for the handlers (Step 55B).
+-- The anonymous harassment case opens with the demo case code RC-7Q4M-9KX2-HB6T.
+do $$
+declare
+  v_today date := att_local_today();
+  v_rahul uuid := (select id from employees where emp_code = 'LUM014');
+  v_neha  uuid := (select id from employees where emp_code = 'LUM009');
+  v_hr    uuid := (select id from employees where emp_code = 'LUM005');
+  v_id    uuid;
+begin
+  -- Rahul: on-call weekends always go to the same people. Acknowledged, being looked into.
+  insert into concerns (kind, anonymous, reporter_id, body, happened_on, place, people, status, handler_id,
+                        received_at, acknowledge_by, outcome_by, acknowledged_at)
+  values ('unfair', false, v_rahul,
+          'My manager gives the on-call weekends to the same three people every month and never to the people he sits with. When we asked, he said it builds character. It has been going on since August.',
+          v_today - 40, 'Platform team', 'Our manager', 'investigating', v_hr,
+          now() - interval '6 days', v_today - 4, v_today + 24, now() - interval '5 days')
+  returning id into v_id;
+  insert into concern_messages (concern_id, from_reporter, handler_id, body, created_at) values
+    (v_id, false, v_hr, 'Thank you for raising this. I''m looking at the rota for the last four months and will get back to you by the end of the month.', now() - interval '5 days'),
+    (v_id, true, null, 'December looks the same so far.', now() - interval '2 days');
+  insert into concern_messages (concern_id, from_reporter, handler_id, internal, body, created_at) values
+    (v_id, false, v_hr, true, 'Rota confirms it: 11 of 16 weekends went to the same three people. Talking to the manager this week.', now() - interval '1 day');
+
+  -- Anonymous harassment, with the Internal Committee.
+  insert into concerns (kind, anonymous, code_hash, body, happened_on, place, people, status, handler_id,
+                        received_at, acknowledge_by, outcome_by, acknowledged_at)
+  values ('harassment', true, rc_code_hash('RC-7Q4M-9KX2-HB6T'),
+          'On the night of the client dinner, a senior colleague made repeated comments about my appearance in front of the team, and messaged me afterwards.',
+          v_today - 9, 'Client dinner, Hyderabad', 'A senior colleague', 'investigating', v_hr,
+          now() - interval '3 days', v_today - 1, v_today + 87, now() - interval '2 days')
+  returning id into v_id;
+  insert into concern_messages (concern_id, from_reporter, handler_id, body, created_at) values
+    (v_id, false, v_hr, 'Thank you for telling us. We take this seriously and have started looking into it. Could you tell us who else was at the table?', now() - interval '2 days'),
+    (v_id, true, null, 'Three people from the delivery team were there.', now() - interval '2 days' + interval '8 hours'),
+    (v_id, false, v_hr, 'Thank you, that helps. We will speak to the people who were there this week, without saying who reported it.', now() - interval '1 day');
+
+  -- For the handlers' inbox: new, late and closed ones.
+  insert into concerns (kind, anonymous, code_hash, body, place, received_at, acknowledge_by, outcome_by)
+  values ('safety', true, rc_code_hash('RC-2HFD-87QW-ZK5M'),
+          'The fire exit on floor 2 has been blocked by boxes for a week.', 'Hyderabad, floor 2',
+          now() - interval '1 day', rc_working_days_after(v_today - 1, 2), v_today + 29);
+  insert into concerns (kind, anonymous, reporter_id, body, received_at, acknowledge_by, outcome_by)
+  values ('unfair', false, v_neha, 'I was left out of the promotion round although my manager put me forward. Nobody can tell me why.',
+          now() - interval '2 days', rc_working_days_after(v_today - 2, 2), v_today + 28);
+  insert into concerns (kind, anonymous, code_hash, body, status, handler_id, received_at, acknowledge_by,
+                        outcome_by, acknowledged_at)
+  values ('unfair', true, rc_code_hash('RC-9TQZ-5MEC-4WXB'),
+          'Expense claims from our team take twice as long to be approved as anyone else''s.', 'investigating', v_hr,
+          now() - interval '31 days', v_today - 29, v_today - 1, now() - interval '30 days');
+  insert into concerns (kind, anonymous, code_hash, body, received_at, acknowledge_by, outcome_by)
+  values ('ethics', true, rc_code_hash('RC-6YNC-7PLS-3DRV'),
+          'A vendor for the office move is owned by a relative of someone who approved the contract.',
+          now() - interval '4 days', rc_working_days_after(v_today - 4, 2), v_today + 26);
+  insert into concerns (kind, anonymous, reporter_id, body, status, handler_id, received_at, acknowledge_by,
+                        outcome_by, acknowledged_at, closed_at, outcome, closing_note)
+  values ('safety', false, v_neha, 'The parking lot lights have been out for two weeks.', 'closed', v_hr,
+          now() - interval '50 days', v_today - 48, v_today - 20, now() - interval '49 days',
+          now() - interval '40 days', 'upheld', 'Facilities replaced the lights and added two more near the gate. Thank you for telling us.');
 end;
 $$;
 

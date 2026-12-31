@@ -18,6 +18,8 @@ export const EXTRA_ROLES = [
   RoleKey.It,
   RoleKey.Finance,
   RoleKey.Facilities,
+  RoleKey.InternalCommittee,
+  RoleKey.EthicsOfficer,
   RoleKey.Ceo,
   RoleKey.Admin,
 ] as const;

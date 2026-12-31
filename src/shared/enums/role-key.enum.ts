@@ -7,5 +7,7 @@ export enum RoleKey {
   Finance = 'finance',
   Facilities = 'facilities',
   Ceo = 'ceo',
+  InternalCommittee = 'internal_committee',
+  EthicsOfficer = 'ethics_officer',
   Admin = 'admin',
 }

@@ -169,7 +169,8 @@
     "events": "Events",
     "surveys": "Surveys",
     "knowledge": "Knowledge",
-    "booking": "Booking"
+    "booking": "Booking",
+    "concerns": "Report a concern"
   },
   "auth": {
     "signOut": "Sign out"
@@ -707,7 +708,9 @@
       "admin": "Admin",
       "it": "IT",
       "finance": "Finance",
-      "facilities": "Facilities"
+      "facilities": "Facilities",
+      "internal_committee": "Internal Committee",
+      "ethics_officer": "Ethics officer"
     },
     "scopes": {
       "own": "Own",
@@ -5674,5 +5677,156 @@
     },
     "roomsButton": "Meeting rooms",
     "setupButton": "Set up floors"
+  },
+  "concerns": {
+    "kinds": {
+      "harassment": "Harassment",
+      "ethics": "Ethics and fraud",
+      "safety": "Safety",
+      "unfair": "Something unfair"
+    },
+    "kindHints": {
+      "harassment": "Sexual harassment, or unwelcome behaviour of a sexual nature",
+      "ethics": "Bribery, conflicts of interest, misuse of money or data",
+      "safety": "An unsafe workplace, equipment or travel",
+      "unfair": "Unfair treatment, a manager problem, pay or policy"
+    },
+    "readBy": {
+      "committee": "Read only by the Internal Committee",
+      "ethics": "Read only by the ethics officers",
+      "hr": "Read only by HR"
+    },
+    "groups": {
+      "committee": "Internal Committee",
+      "ethics": "Ethics officers",
+      "hr": "HR"
+    },
+    "status": {
+      "new": "Received",
+      "acknowledged": "Acknowledged",
+      "investigating": "Looking into it",
+      "waiting": "Waiting for you",
+      "closed": "Closed"
+    },
+    "outcomes": {
+      "upheld": "Upheld, action taken",
+      "informal": "Resolved informally",
+      "not_upheld": "Not upheld",
+      "withdrawn": "Withdrawn"
+    },
+    "new": {
+      "title": "Report a concern",
+      "subtitle": "Tell us about something that isn't right. Only the people who handle this kind of concern can read it.",
+      "follow": "Follow up with a case code",
+      "kind": "What is it about?",
+      "who": "Who you are",
+      "anonymous": "Anonymous",
+      "named": "With my name",
+      "anonymousHint": "Atrium won't record who you are, not even for admins. You'll get a case code: it's the only way back to this report to read replies and answer questions. Keep it somewhere safe.",
+      "namedHint": "The people handling it see your name. You'll find it under My concerns, and get a notification when they reply.",
+      "what": "What happened",
+      "whatHint": "As much as you remember: what, who, and what you saw or heard. You can add more later.",
+      "when": "When",
+      "whenHint": "Optional. Roughly is fine.",
+      "where": "Where",
+      "people": "People involved",
+      "peoplePlaceholder": "Optional: names, or roles if you'd rather",
+      "evidence": "Evidence",
+      "evidenceHint": "Screenshots, documents or recordings. Only the handlers can open them.",
+      "send": "Send report",
+      "sending": "Sending…",
+      "sendHintAnonymous": "Next you get your case code. Copy it before you leave the page.",
+      "sendHintNamed": "You can follow it under My concerns.",
+      "sentNamed": "Your concern has been sent."
+    },
+    "next": {
+      "title": "What happens next",
+      "ack": "<b>Within 2 working days</b> someone confirms they've got it.",
+      "outcome": "<b>Within 30 days</b> they look into it and tell you the outcome. Harassment follows the POSH timeline: 90 days.",
+      "messages": "They may ask you questions here. You can reply and add files any time.",
+      "escalate": "If a deadline passes, the case goes to the CEO.",
+      "protected": "You're protected",
+      "protectedBody": "Reporting in good faith never counts against you. Any retaliation is itself a concern you can report."
+    },
+    "mine": {
+      "title": "My concerns"
+    },
+    "code": {
+      "title": "Your case code",
+      "subtitle": "Your report has been sent anonymously.",
+      "copy": "Copy",
+      "copied": "Copied",
+      "only": "It's the only way back to your report. Nobody, not even the handlers, can look it up for you.",
+      "noEmail": "You won't get notifications: come back and open it to read replies.",
+      "where": "Report a concern → Follow up with a case code.",
+      "filesFailed": "These files didn't upload: {names}. You can add them from your case.",
+      "saved": "I've saved my case code somewhere safe.",
+      "open": "Show my case"
+    },
+    "steps": {
+      "received": "Received",
+      "acknowledged": "Acknowledged",
+      "looking": "Looking into it",
+      "waiting": "Waiting for your reply",
+      "closed": "Closed",
+      "ackBy": "{day} · by the {group}",
+      "ackDue": "Due by {day}",
+      "outcomeDue": "Outcome due by {day}"
+    },
+    "case": {
+      "title": "Your concern: {kind}",
+      "titleCode": "Case {code}",
+      "subtitle": "{kind} · sent {day} · {group}",
+      "anonymous": "You opened this with your case code. Nobody can tell it's you, and this visit isn't linked to your account.",
+      "messages": "Messages",
+      "noMessages": "No messages yet. The {group} will write here.",
+      "you": "You",
+      "reply": "Reply",
+      "replyPlaceholder": "Reply, or add something you remembered",
+      "send": "Send",
+      "sending": "Sending…",
+      "sent": "Sent.",
+      "someFilesFailed": "These files didn't upload: {names}. Try adding them again.",
+      "fileFailed": "Couldn't open that file. Try again.",
+      "closed": "Closed: {outcome}",
+      "yourReport": "Your report",
+      "people": "People involved: {people}",
+      "later": "Coming back later",
+      "laterBody": "Open Report a concern → Follow up with a case code and type it in. You won't get notifications: check back here.",
+      "notFound": "No such concern",
+      "notFoundHint": "It may not be yours, or the link is wrong.",
+      "back": "Report a concern"
+    },
+    "follow": {
+      "title": "Follow up with a case code",
+      "subtitle": "Type the code you got when you reported anonymously.",
+      "code": "Case code",
+      "codeHint": "It looks like RC-7Q4M-9KX2-HB6T. Capitals and dashes don't matter.",
+      "open": "Open my case",
+      "wrong": "That code doesn't open a case. Check it and try again.",
+      "forget": "Close this case"
+    },
+    "files": {
+      "add": "Add files",
+      "remove": "Remove {name}",
+      "problems": {
+        "type": "{name}: only images, PDFs, text and audio files.",
+        "size": "{name} is bigger than {mb} MB.",
+        "count": "A case can have {max} files."
+      }
+    },
+    "errors": {
+      "invalid_kind": "Choose what it's about.",
+      "invalid_body": "Tell us a little more: at least 10 characters.",
+      "invalid_date": "That date can't be right.",
+      "invalid_details": "That's too long.",
+      "invalid_code": "Something went wrong making your case code. Try again.",
+      "too_many_tries": "Too many wrong codes. Try again in an hour.",
+      "closed": "This case is closed.",
+      "invalid_file": "That file can't be added.",
+      "too_many_files": "A case can have 10 files.",
+      "not_found": "This case isn't available.",
+      "failed": "Couldn't do that. Try again."
+    }
   }
 }
