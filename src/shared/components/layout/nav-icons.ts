@@ -1,4 +1,5 @@
 import {
+  ClipboardListIcon,
   BarChartIcon,
   BellIcon,
   BookCheckIcon,
@@ -60,6 +61,7 @@ export const NAV_ICONS: Record<NavKey, IconComponent> = {
   moments: SparkleIcon,
   announcements: MegaphoneIcon,
   events: CalendarStarIcon,
+  surveys: ClipboardListIcon,
   policies: BookCheckIcon,
   attendance: ClockIcon,
   leaves: CalendarIcon,

@@ -7,6 +7,7 @@ import { runLeaveAccrual } from '@/server/jobs/leave-accrual';
 import { runExitLetterReminders, runExitLetters } from '@/server/jobs/exit-letters';
 import { sendDueAnnouncements } from '@/server/announcements/send-due';
 import { sendDueEvents } from '@/server/events/send-due';
+import { runSurveys } from '@/server/surveys/run-job';
 import { runNotificationEmails, runNotificationsPurge } from '@/server/jobs/notifications';
 import { runOffboarding } from '@/server/jobs/offboarding';
 import { runJoinerNudges, runOnboardingDigest } from '@/server/jobs/onboarding-emails';
@@ -30,6 +31,7 @@ const JOBS = {
   exitLetterReminders: () => runExitLetterReminders(),
   announcements: () => sendDueAnnouncements(),
   events: () => sendDueEvents(),
+  surveys: () => runSurveys(),
   // Last: whatever the jobs above queued.
   notificationEmails: () => runNotificationEmails(),
   notificationsPurge: () => runNotificationsPurge(),

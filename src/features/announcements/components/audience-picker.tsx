@@ -21,10 +21,19 @@ interface AudiencePickerProps {
   onChange: (next: AudienceGroup[]) => void;
   /** After it has gone out, who it was for can't change. */
   locked?: boolean;
+  /** Groups with fewer people than this can't be picked (anonymous surveys). */
+  minPeople?: number;
 }
 
 /** Everyone, or chosen departments, offices and teams, with how many people that reaches. */
-export function AudiencePicker({ all, onAllChange, value, onChange, locked }: AudiencePickerProps) {
+export function AudiencePicker({
+  all,
+  onAllChange,
+  value,
+  onChange,
+  locked,
+  minPeople = 0,
+}: AudiencePickerProps) {
   const tf = useTranslations('announcements.form');
   const options = useAudienceOptions(true);
   const reach = useReach(encodeGroups(all ? [] : value));
@@ -65,7 +74,12 @@ export function AudiencePicker({ all, onAllChange, value, onChange, locked }: Au
                 {(options.data?.options ?? [])
                   .filter((o) => o.kind === kind)
                   .map((o) => (
-                    <Chip key={o.id} value={`${kind}:${o.id}`} size="sm" disabled={locked}>
+                    <Chip
+                      key={o.id}
+                      value={`${kind}:${o.id}`}
+                      size="sm"
+                      disabled={locked || o.people < minPeople}
+                    >
                       {o.name} · {o.people}
                     </Chip>
                   ))}

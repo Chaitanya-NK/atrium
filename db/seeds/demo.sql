@@ -12,6 +12,7 @@ on conflict (email) do nothing;
 delete from notifications;
 delete from announcements;
 delete from events;
+delete from surveys;
 
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
@@ -1367,6 +1368,168 @@ begin
   insert into event_rsvps (event_id, employee_id, answer, going_since)
   select v_id, e.id, 'going', v_at - interval '6 days'
   from employees e where e.status in ('active', 'notice_period') and e.emp_code <= 'LUM030';
+end;
+$$;
+
+-- 30d. Pulse surveys: a fortnightly pulse with five closed rounds and one open now (Rahul
+-- hasn't answered it yet), an office-move survey for Hyderabad, manager feedback scheduled for
+-- later, a draft, and December's year-end check-in. Answers are made up but plausible.
+do $$
+declare
+  v_hr     uuid := (select id from employees where emp_code = 'LUM005');
+  v_rahul  uuid := (select id from employees where emp_code = 'LUM014');
+  v_hyd    uuid := (select id from locations where name = 'Hyderabad');
+  v_day    date := att_local_today();
+  v_s      uuid;
+  v_r      uuid;
+  v_resp   uuid;
+  v_q      record;
+  v_n      integer;
+  v_round  integer;
+  v_staff  integer := (select count(*) from employees e
+                       where e.status in ('active', 'notice_period') and e.archived_at is null);
+  v_ch     integer[];
+  v_open   date;
+  v_comments text[] := array[
+    'Release week was rough: too many late calls with the client. A proper on-call rota would help.',
+    'Loving the Friday lunches.',
+    'Hard to know what to work on when priorities change mid-sprint. A weekly note from leads would help.',
+    'The VPN keeps dropping when I work from home. Raised a ticket, still waiting.',
+    'More time for deep work, please. Fewer status meetings.',
+    'My manager has been great this month.',
+    'Would like clearer paths for promotion.',
+    'The new laptop made a real difference.'];
+begin
+  perform setseed(0.51);
+
+  -- The fortnightly pulse: every 2 weeks, open 5 days. Rounds 1-5 closed, round 6 open now.
+  insert into surveys (title, about, created_by, draft, repeat_weeks, opens_on, open_days, remind,
+                       audience_all, created_at)
+  values ('Fortnightly pulse', 'Same five questions every two weeks, so we can see what changes.',
+          v_hr, false, 2, v_day - 71, 5, true, true, now() - interval '75 days')
+  returning id into v_s;
+  insert into survey_questions (survey_id, position, kind, text, low_label, high_label, options)
+  select v_s, q.n, (q.item ->> 'kind')::survey_question_kind, q.item ->> 'text', q.item ->> 'low',
+         q.item ->> 'high',
+         coalesce((select array_agg(o) from jsonb_array_elements_text(q.item -> 'options') o), '{}')
+  from survey_templates t, jsonb_array_elements(t.questions) with ordinality as q(item, n)
+  where t.key = 'pulse';
+
+  for v_round in 1..6 loop
+    v_open := v_day - 71 + (v_round - 1) * 14;
+    insert into survey_rounds (survey_id, number, opens_on, closes_on, opened_at, invited,
+                               reminded_at, finished_at)
+    values (v_s, v_round, v_open, v_open + 4, v_open::timestamp + time '01:00', v_staff,
+            case when v_round < 6 then (v_open + 2)::timestamp + time '01:00' end,
+            case when v_round < 6 then (v_open + 5)::timestamp + time '01:00' end)
+    returning id into v_r;
+    v_n := case when v_round = 6 then 3 else 26 + v_round * 2 end;
+    -- Who answered: Rahul in rounds 4 and 5, not yet in 6.
+    insert into survey_participants (round_id, employee_id)
+    select v_r, e.id from employees e
+    where e.status in ('active', 'notice_period') and e.archived_at is null and e.id <> v_rahul
+    order by random() limit (case when v_round in (4, 5) then v_n - 1 else v_n end);
+    if v_round in (4, 5) then
+      insert into survey_participants values (v_r, v_rahul);
+    end if;
+    for i in 1..v_n loop
+      insert into survey_responses (round_id) values (v_r) returning id into v_resp;
+      for v_q in select * from survey_questions where survey_id = v_s order by position loop
+        if v_q.kind = 'enps' then
+          insert into survey_answers (response_id, question_id, value)
+          values (v_resp, v_q.id, (array[10,10,9,9,9,8,8,8,7,7,7,6,5,3,9,10,8,4,9,6])[1 + floor(random() * (16 + v_round))::int]);
+        elsif v_q.kind = 'rating' then
+          insert into survey_answers (response_id, question_id, value)
+          values (v_resp, v_q.id, (array[5,5,4,4,4,4,3,3,2,1])[1 + floor(random() * 10)::int]);
+        elsif v_q.kind = 'multi' then
+          select array_agg(o - 1 order by o) into v_ch
+          from generate_series(1, cardinality(v_q.options)) o where random() < 0.3;
+          insert into survey_answers (response_id, question_id, choices)
+          values (v_resp, v_q.id, coalesce(v_ch, array[cardinality(v_q.options) - 1]));
+        elsif random() < 0.35 then
+          insert into survey_answers (response_id, question_id, comment)
+          values (v_resp, v_q.id, v_comments[1 + floor(random() * cardinality(v_comments))::int]);
+        end if;
+      end loop;
+    end loop;
+  end loop;
+
+  -- Hyderabad office move: once, open now, for the Hyderabad office.
+  insert into surveys (title, about, created_by, draft, opens_on, closes_on, remind, audience_all)
+  values ('Hyderabad office move', 'We move to the new floor in March. Tell us what matters to you.',
+          v_hr, false, v_day - 2, v_day + 9, true, false)
+  returning id into v_s;
+  insert into survey_audience values (v_s, 'location', v_hyd);
+  insert into survey_questions (survey_id, position, kind, text, low_label, high_label, options) values
+    (v_s, 1, 'single', 'How do you usually get to the office?', null, null, array['Metro', 'Bus', 'Car', 'Two-wheeler', 'Walk or cycle']),
+    (v_s, 2, 'multi', 'What should the new floor have?', null, null, array['Quiet rooms', 'More meeting rooms', 'Standing desks', 'A bigger kitchen', 'Lockers']),
+    (v_s, 3, 'rating', 'How happy are you with the current office?', 'Not at all', 'Very', '{}'),
+    (v_s, 4, 'comment', 'Anything else about the move?', null, null, '{}');
+  insert into survey_rounds (survey_id, number, opens_on, closes_on, opened_at, invited)
+  values (v_s, 1, v_day - 2, v_day + 9, now() - interval '2 days', 19);
+
+  -- Manager feedback: scheduled, opens in 18 days.
+  insert into surveys (title, about, created_by, draft, opens_on, closes_on, remind, audience_all)
+  values ('Manager feedback (H2)', 'How your manager helped you this half. Anonymous, like every survey.',
+          v_hr, false, v_day + 18, v_day + 29, true, true)
+  returning id into v_s;
+  insert into survey_questions (survey_id, position, kind, text, low_label, high_label, options)
+  select v_s, q.n, (q.item ->> 'kind')::survey_question_kind, q.item ->> 'text', q.item ->> 'low',
+         q.item ->> 'high',
+         coalesce((select array_agg(o) from jsonb_array_elements_text(q.item -> 'options') o), '{}')
+  from survey_templates t, jsonb_array_elements(t.questions) with ordinality as q(item, n)
+  where t.key = 'manager';
+  insert into survey_rounds (survey_id, number, opens_on, closes_on) values (v_s, 1, v_day + 18, v_day + 29);
+
+  -- A draft.
+  insert into surveys (title, about, created_by, draft, opens_on, closes_on, remind, audience_all)
+  values ('Benefits wish list', '', v_hr, true, v_day + 7, v_day + 14, true, true)
+  returning id into v_s;
+  insert into survey_questions (survey_id, position, kind, text, options) values
+    (v_s, 1, 'multi', 'Which benefits would you use most?', array['Gym membership', 'Learning budget', 'Better health cover', 'Meal cards']),
+    (v_s, 2, 'comment', 'Anything we missed?', '{}');
+
+  -- Year-end check-in: once, closed a week ago. Rahul answered.
+  insert into surveys (title, about, created_by, draft, opens_on, closes_on, remind, audience_all, created_at)
+  values ('Year-end check-in', 'A look back at the year.', v_hr, false, v_day - 17, v_day - 7, true, true,
+          now() - interval '20 days')
+  returning id into v_s;
+  insert into survey_questions (survey_id, position, kind, text, low_label, high_label, options) values
+    (v_s, 1, 'enps', 'How likely are you to recommend Lumen as a place to work?', null, null, '{}'),
+    (v_s, 2, 'rating', 'How was your year at Lumen?', 'Hard', 'Great', '{}'),
+    (v_s, 3, 'comment', 'What should we do more of next year?', null, null, '{}');
+  insert into survey_rounds (survey_id, number, opens_on, closes_on, opened_at, invited, reminded_at, finished_at)
+  values (v_s, 1, v_day - 17, v_day - 7, now() - interval '17 days', v_staff, now() - interval '9 days',
+          now() - interval '6 days')
+  returning id into v_r;
+  insert into survey_participants (round_id, employee_id)
+  select v_r, e.id from employees e
+  where e.status in ('active', 'notice_period') and e.archived_at is null and e.id <> v_rahul
+  order by random() limit 29;
+  insert into survey_participants values (v_r, v_rahul);
+  for i in 1..30 loop
+    insert into survey_responses (round_id) values (v_r) returning id into v_resp;
+    for v_q in select * from survey_questions where survey_id = v_s order by position loop
+      if v_q.kind = 'enps' then
+        insert into survey_answers (response_id, question_id, value)
+        values (v_resp, v_q.id, (array[10,9,9,8,8,7,7,6,9,10,5,8])[1 + floor(random() * 12)::int]);
+      elsif v_q.kind = 'rating' then
+        insert into survey_answers (response_id, question_id, value)
+        values (v_resp, v_q.id, (array[5,4,4,4,3,3,5,2])[1 + floor(random() * 8)::int]);
+      elsif random() < 0.4 then
+        insert into survey_answers (response_id, question_id, comment)
+        values (v_resp, v_q.id, v_comments[1 + floor(random() * cardinality(v_comments))::int]);
+      end if;
+    end loop;
+  end loop;
+
+  -- Rahul's bell: the open pulse is waiting on him.
+  perform notify(u.id, 'company', 'survey.open', 'Please answer ', 'Fortnightly pulse',
+                 ' by ' || notify_day(r.closes_on) || '. It''s anonymous.',
+                 '/surveys?round=' || r.id, 'survey:' || r.id, true, false)
+  from survey_rounds r join surveys s on s.id = r.survey_id
+  join employees e on e.id = v_rahul join users u on u.id = e.user_id
+  where s.title = 'Fortnightly pulse' and r.number = 6;
 end;
 $$;
 
