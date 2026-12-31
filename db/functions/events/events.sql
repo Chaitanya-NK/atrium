@@ -71,14 +71,19 @@ revoke execute on function ev_invitees(uuid) from public, app_exec;
 -- Tells people who answered Going or Maybe (with a place, or waiting) that something changed.
 create or replace function ev_tell_answered(p_event_id uuid, p_type text, p_rest text)
 returns void
-language sql
+-- plpgsql, not sql: a sql body is checked when it is created, and on a fresh database the
+-- notifications functions load after this folder.
+language plpgsql
 security definer
 set search_path = public, pg_temp
 as $$
-  select notify_employee(r.employee_id, 'company', p_type, '', v.title, p_rest,
-                         '/events?id=' || v.id, 'event:' || v.id || ':' || p_type, false, true)
+#variable_conflict use_column
+begin
+  perform notify_employee(r.employee_id, 'company', p_type, '', v.title, p_rest,
+                          '/events?id=' || v.id, 'event:' || v.id || ':' || p_type, false, true)
   from event_rsvps r join events v on v.id = r.event_id
   where r.event_id = p_event_id and r.answer in ('going', 'maybe');
+end;
 $$;
 revoke execute on function ev_tell_answered(uuid, text, text) from public, app_exec;
 
