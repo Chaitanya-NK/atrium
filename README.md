@@ -1,5 +1,12 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
+## Checks
+
+The shared Jenkins ([jenkins-shared-library](https://github.com/Chaitanya-NK/jenkins-shared-library))
+checks every commit on every branch, and GitHub shows the result next to the commit. What it runs is
+in `Jenkinsfile` and `scripts/ci.sh`; with Docker running you can run any of it yourself, such as
+`scripts/ci.sh database`. While your machine is off, commits wait to be checked until it's back.
+
 ## Getting Started
 
 First, run the development server:
