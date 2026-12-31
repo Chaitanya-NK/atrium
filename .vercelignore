@@ -1,0 +1,10 @@
+# What `vercel deploy` (scripts/release.sh) leaves out of the upload: Vercel builds from source.
+.next
+node_modules
+reports
+coverage
+.env*
+.tmp*
+infra
+docker
+db/tests

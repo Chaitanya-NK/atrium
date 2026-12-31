@@ -25,6 +25,13 @@ const EnvSchema = z.object({
   ATRIUM_EMAIL_REPLY_TO: z.email().optional(),
   /** 'log' prints emails instead of sending them (CI, offline). */
   ATRIUM_EMAIL_TRANSPORT: z.enum(['ses', 'log']).default('ses'),
+  /**
+   * Prod only: which build this is. Jenkins' Production job sets them on the Vercel deployment
+   * (scripts/release.sh); /api/health shows them and the smoke test checks them.
+   */
+  ATRIUM_VERSION: z.string().min(1).optional(),
+  ATRIUM_COMMIT: z.string().min(1).optional(),
+  ATRIUM_RELEASE_BUILD: z.string().min(1).optional(),
 });
 
 export const env = EnvSchema.parse({
@@ -40,4 +47,7 @@ export const env = EnvSchema.parse({
   ATRIUM_APP_URL: process.env.ATRIUM_APP_URL,
   ATRIUM_EMAIL_REPLY_TO: process.env.ATRIUM_EMAIL_REPLY_TO,
   ATRIUM_EMAIL_TRANSPORT: process.env.ATRIUM_EMAIL_TRANSPORT,
+  ATRIUM_VERSION: process.env.ATRIUM_VERSION || undefined,
+  ATRIUM_COMMIT: process.env.ATRIUM_COMMIT || undefined,
+  ATRIUM_RELEASE_BUILD: process.env.ATRIUM_RELEASE_BUILD || undefined,
 });

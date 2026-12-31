@@ -1,11 +1,25 @@
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
-## Checks
+## Checks and deploys
 
 The shared Jenkins ([jenkins-shared-library](https://github.com/Chaitanya-NK/jenkins-shared-library))
 checks every commit on every branch, and GitHub shows the result next to the commit. What it runs is
 in `Jenkinsfile` and `scripts/ci.sh`; with Docker running you can run any of it yourself, such as
 `scripts/ci.sh database`. While your machine is off, commits wait to be checked until it's back.
+
+Pushing to `main` doesn't deploy: Vercel's deploy-on-commit is off (`vercel.json`). To deploy, open
+**Atrium → Production** in Jenkins, **Build with Parameters**, and pick patch, minor or major. It
+checks `main`, waits for you to press **Deploy**, then:
+
+1. **Migrate**: `scripts/release.sh migrate` on the production database.
+2. **Deploy**: builds the version on Vercel and makes it live (`scripts/release.sh deploy`).
+3. **Smoke test**: `scripts/smoke.sh` checks the live site runs exactly that build (`/api/health`
+   shows its version and commit). If it doesn't, the deployment before comes back.
+4. **Release**: a Git tag and a GitHub Release with notes from the commit subjects.
+
+To put an older version back, start Production with it in `EXISTING` (such as `v0.3.0`). Migrations
+only ever add, so older code keeps working with the newer database; a rollback never undoes one.
+The daily jobs stay on Vercel's cron, so they run while your machine is off.
 
 ## Getting Started
 
@@ -35,11 +49,3 @@ To learn more about Next.js, take a look at the following resources:
 - [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-
-![CI](https://github.com/Chaitanya-NK/atrium/actions/workflows/ci.yml/badge.svg)

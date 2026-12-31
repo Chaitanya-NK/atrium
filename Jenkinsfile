@@ -1,6 +1,8 @@
-// Checked (and, from Step 54B, deployed) by the shared Jenkins:
-// github.com/Chaitanya-NK/jenkins-shared-library. CI runs these checks for every commit on
-// every branch; see scripts/ci.sh for what each one does.
+// Checked and deployed by the shared Jenkins: github.com/Chaitanya-NK/jenkins-shared-library
+// CI runs these checks for every commit on every branch (scripts/ci.sh). Production runs them
+// on main, waits for your approval, migrates the database, deploys to Vercel, smoke-tests the
+// live site and publishes a GitHub Release (scripts/release.sh, scripts/smoke.sh). Vercel no
+// longer deploys on its own (vercel.json).
 @Library('pipelines') _
 
 standardPipeline(
@@ -16,4 +18,11 @@ standardPipeline(
     [name: 'Database, permissions and build', run: 'scripts/ci.sh database'],
   ],
   ciTimeoutMinutes: 30,
+  // Vercel runs it: no server, no images. Jenkins credentials become these variables.
+  server: false,
+  publish: null,
+  secrets: [VERCEL_TOKEN: 'vercel', ATRIUM_DATABASE_URL: 'atrium-database'],
+  migrate: 'scripts/release.sh migrate',
+  deploy: 'scripts/release.sh deploy "$VERSION"',
+  rollback: 'scripts/release.sh back "$VERSION"',
 )

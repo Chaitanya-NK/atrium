@@ -1,7 +1,6 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import postgres from 'postgres';
-import { getSecrets } from '@/config/secrets';
 
 const MIGRATIONS_DIR = path.join(process.cwd(), 'db', 'migrations');
 const FUNCTIONS_DIR = path.join(process.cwd(), 'db', 'functions');
@@ -18,10 +17,19 @@ async function listSqlFiles(dir: string): Promise<string[]> {
   return nested.flat().sort();
 }
 
-async function main(): Promise<void> {
-  const { DATABASE_URL } = await getSecrets();
+/**
+ * The owner's connection string. Jenkins' Production job passes it directly (its credential
+ * atrium-database, see scripts/release.sh); everywhere else it comes from the app's secret.
+ */
+async function databaseUrl(): Promise<string> {
+  const direct = process.env.ATRIUM_MIGRATE_DATABASE_URL;
+  if (direct) return direct;
+  const { getSecrets } = await import('@/config/secrets');
+  return (await getSecrets()).DATABASE_URL;
+}
 
-  const sql = postgres(DATABASE_URL, { max: 1, onnotice: () => {} });
+async function main(): Promise<void> {
+  const sql = postgres(await databaseUrl(), { max: 1, onnotice: () => {} });
 
   try {
     // 1. Migrations: each file once, in order, each in its own transaction.
