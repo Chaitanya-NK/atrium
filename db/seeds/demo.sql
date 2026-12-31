@@ -13,6 +13,7 @@ delete from notifications;
 delete from announcements;
 delete from events;
 delete from surveys;
+delete from kb_entries;
 
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
@@ -1534,6 +1535,112 @@ begin
   from survey_rounds r join surveys s on s.id = r.survey_id
   join employees e on e.id = v_rahul join users u on u.id = e.user_id
   where s.title = 'Fortnightly pulse' and r.number = 6;
+end;
+$$;
+
+-- 30e. Knowledge base: articles and FAQs for each team's space, with versions, reads and
+-- votes. One IT article is due for review; one HR article has an unpublished draft.
+do $$
+declare
+  v_today date := att_local_today();
+  v_id    uuid;
+  v_e     record;
+  v_staff uuid[] := array(select e.id from employees e
+                          where e.status in ('active', 'notice_period') and e.archived_at is null
+                          order by e.emp_code);
+begin
+  perform setseed(0.52);
+  for v_e in
+    select * from (values
+      ('it', 'article', 'LUM006', 'Connecting to the VPN from home', 3, 12,
+       '<p>You need the VPN for the code repositories, the staging servers and client tools. Email, Atrium and Google Drive work without it.</p><h2>1. Install the client</h2><ol><li>Open <b>Self Service</b> on your laptop and install <b>Lumen VPN</b>.</li><li>Sign in with your work email and approve the prompt on your phone.</li><li>Pick the server nearest to you: Hyderabad, Bengaluru or Pune.</li></ol><blockquote>On hotel or airport Wi-Fi, accept the Wi-Fi''s own sign-in page first, then connect the VPN.</blockquote><h2>2. If it won''t connect</h2><pre>lumen-vpn --reset\nlumen-vpn connect hyd-1</pre><p>Still stuck? Raise an IT ticket with a screenshot of the error.</p>',
+       'IT and data security', 6, 48, 46, 210),
+      ('it', 'article', 'LUM024', 'Getting a new laptop or a replacement', 6, 40,
+       '<p>Ask through <b>My assets → Request</b>. Your manager approves it, then IT prepares the laptop.</p><ul><li>From stock: ready the next working day.</li><li>Ordered: about 3 working days.</li></ul><p>Bring the old laptop to IT when you collect the new one.</p>',
+       null, 3, 12, 10, 60),
+      ('it', 'article', 'LUM025', 'Printer setup (Bengaluru and Pune)', 3, 120,
+       '<p>Both offices use the <b>Lumen-Print</b> queue. Add it from <b>System settings → Printers</b> and pick the floor you sit on.</p>',
+       null, 2, 10, 8, 25),
+      ('it', 'faq', 'LUM006', 'How do I reset my password?', 6, 20,
+       'Go to My settings → Sign-in → Change password. If you are locked out, raise an IT ticket and we reset it within an hour.',
+       null, 1, 22, 22, 40),
+      ('it', 'faq', 'LUM024', 'What Wi-Fi do guests use?', 6, 15,
+       'Lumen-Guest. The password is on the screen at reception and changes every Monday.', null, 1, 4, 4, 12),
+      ('it', 'faq', 'LUM006', 'Can I use my own laptop?', 12, 60,
+       'Not for client work. Personal devices can use email and Atrium in a browser only.', null, 1, 6, 5, 10),
+      ('hr', 'article', 'LUM005', 'How leave carry-forward works', 6, 30,
+       '<p>Up to <b>10 days</b> of unused earned leave carry into the next year. Anything above that lapses on 31 March.</p><h2>Sick and casual leave</h2><p>These don''t carry forward.</p><p>See your balance on the <b>Leaves</b> page.</p>',
+       'Leave policy', 4, 30, 27, 160),
+      ('hr', 'article', 'LUM005', 'Payroll dates for 2027', 12, 0,
+       '<p>Salaries are paid on the <b>last working day</b> of each month. Payslips appear on the 1st.</p><p>Changes to bank details made after the 20th apply from the following month.</p>',
+       null, 1, 9, 9, 90),
+      ('hr', 'faq', 'LUM022', 'When do I get my Form 16?', 12, 45,
+       'By 15 June every year, in My documents.', null, 1, 8, 8, 30),
+      ('hr', 'faq', 'LUM005', 'Who is my HR contact?', 6, 10,
+       'Ananya Sharma for Hyderabad and Remote, Deepika Krishnan for Bengaluru and Pune.', null, 1, 3, 3, 15),
+      ('finance', 'article', 'LUM007', 'Claiming travel expenses', 6, 25,
+       '<p>Claim within <b>30 days</b> of travelling. Keep every receipt over ₹500.</p><ol><li>Fill in the expense claim form.</li><li>Attach receipts as one PDF.</li><li>Send it to your manager, then Finance pays it with the next salary.</li></ol>',
+       'Travel and expenses', 3, 20, 17, 120),
+      ('finance', 'faq', 'LUM026', 'When are expenses paid?', 6, 20,
+       'With the next salary, if your manager approves the claim by the 20th.', null, 1, 7, 6, 20),
+      ('facilities', 'article', 'LUM022', 'Booking a parking spot in Hyderabad', 6, 35,
+       '<p>Parking is first come, first served on B2. Two-wheelers park on B1.</p><p>Visitors: ask reception for a day pass.</p>',
+       null, 2, 6, 5, 70),
+      ('facilities', 'faq', 'LUM022', 'Where is the first-aid kit?', 12, 50,
+       'Next to the kitchen on every floor, and at reception.', null, 1, 2, 2, 8)
+    ) as t(space, kind, owner, title, months, reviewed_ago, body, policy, versions, votes, yes, reads)
+  loop
+    insert into kb_entries (space, kind, title, body, body_text, policy_id, owner_id, review_months,
+                            reviewed_on, published_at, version, created_by, created_at, updated_at)
+    values (v_e.space::ticket_team, v_e.kind::kb_kind, v_e.title, v_e.body,
+            regexp_replace(replace(v_e.body, '\n', ' '), '<[^>]+>', ' ', 'g'),
+            (select p.id from policies p where p.title = v_e.policy),
+            (select e.id from employees e where e.emp_code = v_e.owner),
+            v_e.months, v_today - v_e.reviewed_ago, now() - interval '200 days', v_e.versions,
+            (select e.id from employees e where e.emp_code = v_e.owner), now() - interval '200 days',
+            now() - make_interval(days => v_e.reviewed_ago))
+    returning id into v_id;
+    update kb_entries set body = replace(body, '\n', E'\n') where id = v_id;
+    insert into kb_versions (entry_id, version, title, body, body_text, note, published_by, published_at)
+    select v_id, n, v_e.title, k.body, k.body_text,
+           case when n = 1 then 'First version' when n = v_e.versions then 'Reviewed and updated' else 'Small fixes' end,
+           k.owner_id,
+           now() - make_interval(days => v_e.reviewed_ago + (v_e.versions - n) * 40)
+    from kb_entries k, generate_series(1, v_e.versions) n where k.id = v_id;
+    insert into kb_votes (entry_id, employee_id, helpful)
+    select v_id, x.id, x.n <= v_e.yes
+    from (select s.id, row_number() over (order by random()) as n from unnest(v_staff) s(id)) x
+    where x.n <= v_e.votes;
+    insert into kb_reads (entry_id, employee_id, day)
+    select v_id, v_staff[1 + floor(random() * cardinality(v_staff))::int], v_today - floor(random() * 28)::int
+    from generate_series(1, v_e.reads)
+    on conflict do nothing;
+  end loop;
+
+  -- The printer article is overdue: its owner has been told.
+  perform notify_employee(k.owner_id, 'reminder', 'kb.review', 'Time to check ', k.title,
+                          ' is still right: mark it reviewed or update it.',
+                          '/knowledge/' || k.id, 'kb:' || k.id || ':review', true, false)
+  from kb_entries k where k.title = 'Printer setup (Bengaluru and Pune)';
+  update kb_entries set review_told_at = now() - interval '2 months'
+  where title = 'Printer setup (Bengaluru and Pune)';
+
+  -- HR is reworking the payroll article.
+  update kb_entries
+  set draft_title = 'Payroll dates for 2027',
+      draft_body = body || '<p><b>New:</b> reimbursements are paid with the salary from April.</p>',
+      draft_body_text = body_text || ' New: reimbursements are paid with the salary from April.'
+  where title = 'Payroll dates for 2027';
+
+  -- An IT draft nobody else sees yet, for Engineering only.
+  insert into kb_entries (space, kind, title, body, body_text, owner_id, audience_all, created_by)
+  select 'it', 'article', 'Moving to the new device management tool',
+         '<p>From February every laptop moves to the new tool. IT will book a 15-minute slot with you.</p>',
+         'From February every laptop moves to the new tool. IT will book a 15-minute slot with you.',
+         e.id, false, e.id
+  from employees e where e.emp_code = 'LUM006'
+  returning id into v_id;
+  insert into kb_audience select v_id, 'department', d.id from departments d where d.name = 'Engineering';
 end;
 $$;
 

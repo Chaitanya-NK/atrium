@@ -12,6 +12,26 @@ as $$
 $$;
 revoke execute on function ann_can_manage(uuid) from public, app_exec;
 
+-- May this person pick an audience (see the groups and how many people they reach)? Whoever
+-- writes something with an audience: announcements, surveys and knowledge base entries.
+create or replace function audience_can_pick(p_actor_id uuid)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  return ann_can_manage(p_actor_id)
+      or app_permission_scope(p_actor_id, 'survey.manage') is not null
+      or app_permission_scope(p_actor_id, 'knowledge.manage') is not null
+      or exists (select 1 from unnest(array['helpdesk.it', 'helpdesk.hr', 'helpdesk.finance',
+                                            'helpdesk.facilities']) k
+                 where app_permission_scope(p_actor_id, k) is not distinct from 'all');
+end;
+$$;
+revoke execute on function audience_can_pick(uuid) from public, app_exec;
+
 -- Is this employee in the announcement's audience?
 create or replace function ann_for(p_announcement_id uuid, p_employee_id uuid)
 returns boolean
@@ -246,7 +266,7 @@ as $$
 #variable_conflict use_column
 begin
   perform app_require_actor(p_actor_id);
-  if not ann_can_manage(p_actor_id) then
+  if not audience_can_pick(p_actor_id) then
     raise exception 'forbidden' using errcode = 'AT403';
   end if;
   return query
@@ -276,7 +296,7 @@ as $$
 #variable_conflict use_column
 begin
   perform app_require_actor(p_actor_id);
-  if not ann_can_manage(p_actor_id) then
+  if not audience_can_pick(p_actor_id) then
     raise exception 'forbidden' using errcode = 'AT403';
   end if;
   return query

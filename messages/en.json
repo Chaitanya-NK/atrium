@@ -167,7 +167,8 @@
     "settings": "My settings",
     "announcements": "Announcements",
     "events": "Events",
-    "surveys": "Surveys"
+    "surveys": "Surveys",
+    "knowledge": "Knowledge"
   },
   "auth": {
     "signOut": "Sign out"
@@ -5196,6 +5197,191 @@
       "multiHint": "People could pick more than one",
       "commentsHint": "{count, plural, one {# comment} other {# comments}} · no names, random order",
       "noComments": "No comments this round."
+    }
+  },
+  "knowledge": {
+    "title": "Knowledge",
+    "subtitle": "How things work at Lumen, written by the teams who run them.",
+    "spaces": {
+      "it": {
+        "name": "IT",
+        "about": "VPN, laptops, accounts and access."
+      },
+      "hr": {
+        "name": "HR",
+        "about": "Leave, payroll dates, benefits and joining."
+      },
+      "finance": {
+        "name": "Finance",
+        "about": "Expenses, reimbursements and tax forms."
+      },
+      "facilities": {
+        "name": "Facilities",
+        "about": "Offices, parking, desks and the canteen."
+      }
+    },
+    "kinds": {
+      "article": "Article",
+      "faq": "FAQ",
+      "file": "File"
+    },
+    "newKind": {
+      "article": "Article",
+      "faq": "FAQ (question and short answer)",
+      "file": "File to download"
+    },
+    "states": {
+      "published": "Published",
+      "review": "Needs review",
+      "draft": "Draft"
+    },
+    "counts": "{articles, plural, one {# article} other {# articles}} · {faqs, plural, one {# FAQ} other {# FAQs}}{files, plural, =0 {} one { · # file} other { · # files}}",
+    "mostRead": "Most read this month",
+    "recentlyUpdated": "Recently updated",
+    "nothingYet": "Nothing here yet.",
+    "reads": "{count, plural, one {# read} other {# reads}}",
+    "helpfulShare": "{share}% found it helpful",
+    "updatedBy": "updated {when} by {name}",
+    "writtenBy": "Written by the {team} team.",
+    "new": "New",
+    "view": "View",
+    "read": "Read",
+    "manage": "Manage",
+    "articles": "Articles and files",
+    "quickAnswers": "Quick answers",
+    "noArticles": "No articles yet.",
+    "noFaqs": "No FAQs yet.",
+    "openFaq": "Open on its own page",
+    "emptySpace": "Nothing in this space yet.",
+    "fileMeta": "{count, plural, =0 {File} one {File · # download} other {File · # downloads}}",
+    "minutes": "{count} min read",
+    "reviewed": "reviewed {day}",
+    "policiesTitle": "Company policies",
+    "policiesHint": "Leave, conduct, travel and the rest, in the policy library.",
+    "columns": {
+      "entry": "Entry",
+      "who": "Who sees it",
+      "helpful": "Helpful",
+      "reads": "Reads (30 days)",
+      "review": "Review",
+      "actions": "Actions"
+    },
+    "everyone": "Everyone",
+    "hasDraft": "unpublished changes",
+    "helpfulOf": "{share}% of {votes}",
+    "overdue": "Overdue · {day}",
+    "due": "Due {day}",
+    "markReviewed": "Mark reviewed",
+    "markedReviewed": "Marked as reviewed.",
+    "edit": "Edit",
+    "entry": {
+      "notFound": "This page doesn't exist, or isn't shared with you.",
+      "draftNotice": "Draft: only your team can see this until it's published.",
+      "hasDraftNotice": "There are unpublished changes. Readers still see this version.",
+      "by": "By {name} ({team})",
+      "version": "version {version}",
+      "files": "Files",
+      "helpful": "Was this helpful?",
+      "yes": "Yes",
+      "no": "No",
+      "thanksYes": "Thanks! Glad it helped.",
+      "thanksNo": "Thanks. The team sees this and will improve it.",
+      "changeVote": "Change",
+      "voteFailed": "Couldn't save that. Try again.",
+      "related": "Related policy",
+      "history": "History",
+      "noVersions": "Not published yet.",
+      "restore": "Restore",
+      "restoreTitle": "Restore version {version}?",
+      "restoreBody": "It's published again as a new version. Nothing is lost: the current one stays in the history.",
+      "restored": "Version {version} restored.",
+      "restoreFailed": "Couldn't restore it. Try again.",
+      "reviewDue": "Review was due {day}. Mark it reviewed if it's still right, or update it.",
+      "nextReview": "Next review {day}",
+      "noVotes": "No votes yet",
+      "delete": "Delete",
+      "deleteTitle": "Delete “{title}”?",
+      "deleteBody": "It and its files go for good, along with its history.",
+      "deleted": "Deleted."
+    },
+    "form": {
+      "newPageTitle": "New knowledge entry",
+      "editPageTitle": "Edit knowledge entry",
+      "newTitle": {
+        "article": "New article",
+        "faq": "New FAQ",
+        "file": "New file"
+      },
+      "editTitle": "Edit {kind}",
+      "subtitle": "{space} space. Readers see it once it's published.",
+      "cannotEdit": "You can't edit this. Each space is written by its own team.",
+      "title": "Title",
+      "question": "Question",
+      "body": "Article",
+      "bodyPlaceholder": "Write the article…",
+      "addPicture": "Add a picture",
+      "uploading": "Uploading…",
+      "answer": "Answer",
+      "answerHint": "A few sentences. FAQs show as quick answers on the space page.",
+      "description": "Description",
+      "descriptionHint": "Optional: what the file is and when to use it.",
+      "theFile": "The file",
+      "attachments": "Files",
+      "attach": "Attach",
+      "fileHint": "PDF, Word, Excel, PowerPoint, CSV or pictures, up to {max} MB each.",
+      "saveFirst": "Save a draft first, then attach files.",
+      "removeFile": "Remove {name}",
+      "filesAdded": "{count, plural, one {File added.} other {# files added.}}",
+      "who": "Who sees it",
+      "fresh": "Keep it fresh",
+      "reviewEvery": "Review every",
+      "reviewHint": "The owner gets a reminder in the bell when it's due.",
+      "months": "{count, plural, one {month} other {# months}}",
+      "owner": "Owner",
+      "ownerYou": "You",
+      "policy": "Related policy",
+      "noPolicy": "None",
+      "note": "What changed",
+      "noteHint": "Publishing saves version {version}. Earlier versions can be restored.",
+      "notePlaceholder": "e.g. Added the hotel Wi-Fi tip",
+      "cancel": "Cancel",
+      "saveDraft": "Save draft",
+      "publish": "Publish",
+      "published": "Published.",
+      "draftSaved": "Draft saved.",
+      "draftSavedAddFile": "Draft saved. Now attach the file.",
+      "uploadErrors": {
+        "type": "That kind of file can't be added here.",
+        "size": "Files can be up to {max} MB.",
+        "upload": "The upload didn't finish. Try again."
+      },
+      "errors": {
+        "titleRequired": "Give it a title.",
+        "titleTooLong": "Keep the title under {max} characters.",
+        "answerRequired": "Write the answer.",
+        "answerTooLong": "Keep the answer under {max} characters.",
+        "noteTooLong": "Keep the note under {max} characters.",
+        "audienceRequired": "Choose at least one group."
+      }
+    },
+    "errors": {
+      "not_found": "This entry doesn't exist any more.",
+      "invalid_title": "Give it a title under 160 characters.",
+      "invalid_answer": "Write an answer, under 2,000 characters.",
+      "body_too_long": "The article is too long.",
+      "empty_body": "Write the article before publishing it.",
+      "note_too_long": "Keep the note under 200 characters.",
+      "invalid_review": "Choose how often to review it.",
+      "invalid_policy": "That policy isn't available any more.",
+      "invalid_owner": "The owner must be someone in the team.",
+      "no_audience": "Choose at least one group.",
+      "invalid_audience": "One of the groups doesn't exist any more.",
+      "needs_file": "Attach the file before publishing.",
+      "no_version": "That version doesn't exist.",
+      "too_many_files": "10 files at most.",
+      "invalid_upload": "The upload didn't finish. Try again.",
+      "too_many_pending": "Too many unfinished uploads today. Try again tomorrow.",
+      "failed": "Couldn't do that. Try again."
     }
   }
 }

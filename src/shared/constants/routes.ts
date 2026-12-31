@@ -19,6 +19,11 @@ export const ROUTES = {
   newSurvey: '/surveys/new',
   editSurvey: (id: string) => `/surveys/${id}/edit`,
   surveyResults: (id: string) => `/surveys/${id}/results`,
+  knowledge: '/knowledge',
+  knowledgeSpace: (space: string) => `/knowledge/spaces/${space}`,
+  knowledgeEntry: (id: string) => `/knowledge/${id}`,
+  newKnowledgeEntry: (space: string, kind: string) => `/knowledge/new?space=${space}&kind=${kind}`,
+  editKnowledgeEntry: (id: string) => `/knowledge/${id}/edit`,
   /** One announcement, open in the reading panel. */
   announcement: (id: string) => `/announcements?id=${id}`,
   newAnnouncement: '/announcements/new',
