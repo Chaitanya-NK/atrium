@@ -82,4 +82,5 @@ export const NAV_ICONS: Record<NavKey, IconComponent> = {
   notifications: BellIcon,
   settings: SettingsIcon,
   concerns: ShieldIcon,
+  concernsManage: ShieldIcon,
 };

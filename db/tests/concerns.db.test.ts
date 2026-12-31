@@ -188,3 +188,115 @@ describe('following a case', () => {
     });
   });
 });
+
+const inbox = (tx: postgres.TransactionSql, user: string, tab = 'open') =>
+  tx<{ id: string; kind: string; reporter: string | null; escalated: boolean }[]>`
+    select * from rc_inbox(${user}, ${tab})`;
+
+describe('handling concerns', () => {
+  it('shows each handler only their kinds, and the CEO only escalated cases', async () => {
+    await inRollback(owner, async (tx) => {
+      const [neha, priya, meera] = await Promise.all([
+        userIdOf('neha.gupta@lumen.example'),
+        userIdOf('priya.nair@lumen.example'),
+        userIdOf('meera.iyer@lumen.example'),
+      ]);
+      // Neha is on the Internal Committee only: harassment, and not her own named case.
+      expect(new Set((await inbox(tx, neha)).map((r) => r.kind))).toEqual(new Set(['harassment']));
+      // Priya is an ethics officer.
+      expect(new Set((await inbox(tx, priya)).map((r) => r.kind))).toEqual(new Set(['ethics']));
+      // Meera (CEO) sees only what missed a deadline.
+      const ceo = await inbox(tx, meera);
+      expect(ceo.length).toBeGreaterThan(0);
+      expect(ceo.every((r) => r.escalated)).toBe(true);
+      // Anonymous cases never name anyone; named ones do.
+      const hr = await inbox(tx, hrUser);
+      expect(hr.some((r) => r.reporter === 'Rahul Verma')).toBe(true);
+      const [anonCase] = await tx<
+        { id: string }[]
+      >`select id from concerns where kind = 'harassment'`;
+      expect(hr.find((r) => r.id === anonCase!.id)?.reporter).toBeNull();
+      // Someone outside: Rahul handles nothing, and can't open a case as a handler.
+      expect(await inbox(tx, rahulUser)).toHaveLength(0);
+      expect(
+        await ruleOf(tx, (sp) => sp`select * from rc_handler_case(${rahulUser}, ${anonCase!.id})`),
+      ).toBe('not_found');
+    });
+  });
+
+  it('acknowledges, replies, keeps notes internal and closes with an outcome', async () => {
+    await inRollback(owner, async (tx) => {
+      const [neha] = await tx<{ id: string }[]>`
+        select c.id from concerns c join employees e on e.id = c.reporter_id
+        where e.emp_code = 'LUM009' and c.status = 'new'`;
+      const id = neha!.id;
+      await tx`select * from rc_handler_message(${hrUser}, ${id}, 'Only for HR: check the promotion notes.', true)`;
+      let [row] = await tx<{ status: string }[]>`select status from concerns where id = ${id}`;
+      expect(row!.status).toBe('new'); // a note doesn't acknowledge
+      await tx`select * from rc_handler_message(${hrUser}, ${id}, 'Thank you. We are looking at the promotion round.', false)`;
+      [row] = await tx<{ status: string }[]>`select status from concerns where id = ${id}`;
+      expect(row!.status).toBe('acknowledged');
+      const [told] = await tx<{ c: number }[]>`
+        select count(*)::int as c from notifications n join employees e on e.user_id = n.user_id
+        where e.emp_code = 'LUM009' and n.ref like ${'concern:' + id + ':%'}`;
+      expect(told!.c).toBe(2); // acknowledged, and the reply
+      const nehaUser = await userIdOf('neha.gupta@lumen.example');
+      const [view] = await tx<
+        { data: { messages: { body: string }[] } }[]
+      >`select data from rc_case(${nehaUser}, ${id}, null)`;
+      expect(JSON.stringify(view!.data)).not.toContain('Only for HR');
+
+      expect(await ruleOf(tx, (sp) => sp`select rc_close(${hrUser}, ${id}, 'upheld', 'ok')`)).toBe(
+        'invalid_note',
+      );
+      expect(
+        await ruleOf(
+          tx,
+          (sp) => sp`select rc_close(${hrUser}, ${id}, 'maybe', 'A proper note here.')`,
+        ),
+      ).toBe('invalid_outcome');
+      await tx`select rc_close(${hrUser}, ${id}, 'informal', 'Your manager will explain the decision in your next 1:1.')`;
+      [row] = await tx<{ status: string }[]>`select status from concerns where id = ${id}`;
+      expect(row!.status).toBe('closed');
+      expect(
+        await ruleOf(
+          tx,
+          (sp) => sp`select * from rc_reply(${nehaUser}, ${id}, null, 'One more thing')`,
+        ),
+      ).toBe('closed');
+    });
+  });
+
+  it('escalates a late case once, and the report hides groups under 3', async () => {
+    await inRollback(owner, async (tx) => {
+      const meera = await userIdOf('meera.iyer@lumen.example');
+      const [late] = await tx<{ id: string }[]>`
+        insert into concerns (kind, anonymous, code_hash, body, received_at, acknowledge_by, outcome_by)
+        values ('safety', true, rc_code_hash('RC-TTTT-TTTT-TTTT'), 'A late one for the test.', now() - interval '10 days',
+                current_date - 5, current_date + 20) returning id`;
+      const [first] = await tx<
+        { escalated: number }[]
+      >`select escalated from job_concerns_run(now())`;
+      expect(first!.escalated).toBeGreaterThanOrEqual(1);
+      const [again] = await tx<
+        { escalated: number }[]
+      >`select escalated from job_concerns_run(now())`;
+      expect(again!.escalated).toBe(0);
+      expect((await inbox(tx, meera)).some((r) => r.id === late!.id)).toBe(true);
+
+      const [stats] = await tx<
+        { data: { byQuarter: { kinds: Record<string, number | null>; few: string[] }[] } }[]
+      >`
+        select data from rc_stats(${hrUser}, extract(year from now())::int)`;
+      for (const q of stats!.data.byQuarter) {
+        for (const [kind, n] of Object.entries(q.kinds)) {
+          if (n === null) expect(q.few).toContain(kind);
+          else expect(n === 0 || n >= 3).toBe(true);
+        }
+      }
+      expect(await ruleOf(tx, (sp) => sp`select * from rc_stats(${rahulUser}, 2026)`)).toBe(
+        'forbidden',
+      );
+    });
+  });
+});

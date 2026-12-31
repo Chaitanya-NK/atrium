@@ -1,7 +1,7 @@
 import 'server-only';
 import { randomUUID } from 'node:crypto';
 import { z } from 'zod';
-import { callFn, jsonArg } from '@/server/db/call';
+import { callFn, execFn, jsonArg } from '@/server/db/call';
 import { storage } from '@/server/storage/s3';
 import {
   CONCERN_STORAGE_PREFIX,
@@ -10,7 +10,12 @@ import {
 } from '../constants/concerns.constants';
 import {
   CaseSchema,
+  HandlerCaseSchema,
+  InboxCountsRowSchema,
+  InboxRowSchema,
   MineRowSchema,
+  StatsSchema,
+  type UpdateCaseInput,
   type CaseRef,
   type FileStartInput,
   type ReportInput,
@@ -105,5 +110,50 @@ export const concernsRepository = {
       (row.content_type ?? '').startsWith('image/') || row.content_type === 'application/pdf';
     const url = await storage.signedDownloadUrl(row.storage_key, row.file_name ?? 'file', inline);
     return { found: true as const, url };
+  },
+
+  // ---- Handlers ----
+  async inbox(actorId: string, tab: string) {
+    const [items, [counts]] = await Promise.all([
+      callFn('rc_inbox', [actorId, tab], InboxRowSchema),
+      callFn('rc_inbox_counts', [actorId], InboxCountsRowSchema),
+    ]);
+    return {
+      items,
+      counts: counts ?? { open: 0, waiting: 0, late: 0, closedQuarter: 0, closeDays: null },
+    };
+  },
+  async handlerCase(actorId: string, id: string) {
+    const [row] = await callFn('rc_handler_case', [actorId, id], z.object({ data: z.unknown() }));
+    if (!row) throw new Error('rc_handler_case returned no row');
+    return HandlerCaseSchema.parse(row.data);
+  },
+  update: (actorId: string, input: UpdateCaseInput) => {
+    const { id, ...change } = input;
+    return execFn('rc_update', [actorId, id, jsonArg(change)]);
+  },
+  async handlerReply(actorId: string, id: string, body: string, internal: boolean) {
+    const [row] = await callFn(
+      'rc_handler_message',
+      [actorId, id, body, internal],
+      z.object({ message_id: z.uuid() }),
+    );
+    return { messageId: row?.message_id ?? null };
+  },
+  close: (actorId: string, id: string, outcome: string, note: string) =>
+    execFn('rc_close', [actorId, id, outcome, note]),
+  async handlerFileUrl(actorId: string, fileId: string) {
+    const [row] = await callFn(
+      'rc_handler_file',
+      [actorId, fileId],
+      z.object({ storage_key: z.string(), file_name: z.string(), content_type: z.string() }),
+    );
+    if (!row) throw new Error('rc_handler_file returned no row');
+    const inline = row.content_type.startsWith('image/') || row.content_type === 'application/pdf';
+    return { url: await storage.signedDownloadUrl(row.storage_key, row.file_name, inline) };
+  },
+  async stats(actorId: string, year: number) {
+    const [row] = await callFn('rc_stats', [actorId, year], z.object({ data: z.unknown() }));
+    return StatsSchema.parse(row?.data);
   },
 };

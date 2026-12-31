@@ -1799,7 +1799,8 @@ begin
 end;
 $$;
 
--- 30g. Concerns. Rahul has a named one under way; the others are for the handlers (Step 55B).
+-- 30g. Concerns. Rahul has a named one under way; the others fill the handlers' inbox, one of
+-- them late and with the CEO.
 -- The anonymous harassment case opens with the demo case code RC-7Q4M-9KX2-HB6T.
 do $$
 declare
@@ -1858,6 +1859,8 @@ begin
   values ('safety', false, v_neha, 'The parking lot lights have been out for two weeks.', 'closed', v_hr,
           now() - interval '50 days', v_today - 48, v_today - 20, now() - interval '49 days',
           now() - interval '40 days', 'upheld', 'Facilities replaced the lights and added two more near the gate. Thank you for telling us.');
+  -- The late one has missed its deadline: it goes to the CEO, as the daily job would.
+  perform job_concerns_run(now());
 end;
 $$;
 

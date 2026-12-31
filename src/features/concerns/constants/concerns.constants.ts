@@ -1,3 +1,5 @@
+import { RoleKey } from '@/shared/enums/role-key.enum';
+
 export const CONCERN_KINDS = ['harassment', 'ethics', 'safety', 'unfair'] as const;
 export type ConcernKind = (typeof CONCERN_KINDS)[number];
 export const CONCERN_STATUSES = [
@@ -73,13 +75,45 @@ export const CASE_RULES = [
   'not_found',
 ] as const;
 
+export const HANDLE_RULES = [
+  'not_found',
+  'closed',
+  'invalid_body',
+  'invalid_status',
+  'invalid_handler',
+  'invalid_outcome',
+  'invalid_note',
+] as const;
+
+/** Who may open the handlers' pages. Friendly gates: the real checks are in SQL (rc_can_handle). */
+export const CONCERN_HANDLER_ROLES: readonly RoleKey[] = [
+  RoleKey.Hr,
+  RoleKey.InternalCommittee,
+  RoleKey.EthicsOfficer,
+  RoleKey.Ceo,
+];
+export const CONCERN_REPORT_ROLES: readonly RoleKey[] = [RoleKey.Hr, RoleKey.Ceo];
+
+export const INBOX_TABS = ['open', 'waiting', 'closed'] as const;
+export type InboxTab = (typeof INBOX_TABS)[number];
+/** Statuses a handler can set by hand; closing has its own form. */
+export const HANDLER_STATUSES = ['acknowledged', 'investigating', 'waiting'] as const;
+export const CLOSING_NOTE_MIN = 10;
+export const CLOSING_NOTE_MAX = 4000;
+
 export const CONCERN_ENDPOINTS = {
   mine: '/api/v1/concerns/mine',
+  inbox: '/api/v1/concerns/manage',
+  handlerCase: (id: string) => `/api/v1/concerns/manage/${id}`,
+  stats: '/api/v1/concerns/stats',
 } as const;
 
 export const concernKeys = {
   all: ['concerns'] as const,
   mine: () => [...concernKeys.all, 'mine'] as const,
+  inbox: (tab: string) => [...concernKeys.all, 'inbox', tab] as const,
+  handlerCase: (id: string) => [...concernKeys.all, 'handler', id] as const,
+  stats: (year: number) => [...concernKeys.all, 'stats', year] as const,
   /** A case by id, or by code: the code stays in memory only, never in a URL. */
   case: (ref: { id: string | null; code: string | null }) =>
     [...concernKeys.all, 'case', ref.id ?? 'code', ref.code ?? ''] as const,

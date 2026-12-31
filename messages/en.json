@@ -170,7 +170,8 @@
     "surveys": "Surveys",
     "knowledge": "Knowledge",
     "booking": "Booking",
-    "concerns": "Report a concern"
+    "concerns": "Report a concern",
+    "concernsManage": "Concerns"
   },
   "auth": {
     "signOut": "Sign out"
@@ -5826,7 +5827,121 @@
       "invalid_file": "That file can't be added.",
       "too_many_files": "A case can have 10 files.",
       "not_found": "This case isn't available.",
-      "failed": "Couldn't do that. Try again."
+      "failed": "Couldn't do that. Try again.",
+      "invalid_status": "Choose acknowledged, looking into it or waiting.",
+      "invalid_handler": "That person can't handle this kind of concern.",
+      "invalid_outcome": "Choose an outcome.",
+      "invalid_note": "Tell the reporter what happened: at least 10 characters."
+    },
+    "inbox": {
+      "title": "Concerns",
+      "subtitle": "Reports you handle. You see only the kinds you're a handler for; harassment cases stay with the Internal Committee.",
+      "report": "Report",
+      "counts": {
+        "open": "Open",
+        "waiting": "Waiting for you",
+        "waitingHint": "not acknowledged yet",
+        "late": "Late",
+        "lateHint": "goes to the CEO",
+        "closed": "Closed this quarter",
+        "closeDays": "in {days} days on average"
+      },
+      "tabs": {
+        "label": "Which cases",
+        "open": "Open",
+        "waiting": "Waiting for you",
+        "closed": "Closed"
+      },
+      "empty": {
+        "open": "Nothing open.",
+        "waiting": "Nothing waiting to be acknowledged.",
+        "closed": "Nothing closed yet."
+      },
+      "columns": {
+        "case": "Case",
+        "kind": "Kind",
+        "from": "From",
+        "received": "Received",
+        "status": "Status",
+        "due": "Next deadline",
+        "handler": "Handler"
+      },
+      "anonymous": "Anonymous",
+      "escalated": "With the CEO",
+      "nobody": "Not picked up",
+      "due": {
+        "ack": "Acknowledge by {day}",
+        "ackLate": "Late: acknowledge was due {day}",
+        "outcome": "Outcome by {day}",
+        "outcomeLate": "Late: outcome was due {day}",
+        "done": "–",
+        "doneLate": "–"
+      }
+    },
+    "handle": {
+      "back": "Concerns",
+      "notFound": "No such case",
+      "notFoundHint": "It may not be one you handle.",
+      "anonymous": "From someone anonymous",
+      "from": "From {name}",
+      "received": "received {day}",
+      "late": "Late",
+      "escalated": "With the CEO",
+      "report": "The report",
+      "thread": "Messages or notes",
+      "withReporter": "With the reporter",
+      "notes": "Internal notes",
+      "noMessages": "No messages yet.",
+      "noNotes": "No notes yet.",
+      "reporter": "Reporter",
+      "reporterHint": "The reporter sees these, with no names: they see you as \"{group}\".",
+      "notesHint": "Only handlers of this kind of concern see these, never the reporter.",
+      "writeReporter": "Write to the reporter",
+      "writeNote": "A note for the other handlers",
+      "sendReporter": "Send to reporter",
+      "addNote": "Add note",
+      "sent": "Sent to the reporter.",
+      "noteAdded": "Note added.",
+      "status": "Status",
+      "handler": "Handler",
+      "handlerHint": "Anyone in the {group} can take it over.",
+      "nobody": "Nobody yet",
+      "updated": "Saved.",
+      "acknowledged": "Acknowledged {day} (due {due})",
+      "ackBy": "Acknowledge by {day}",
+      "outcomeBy": "Outcome due by {day}",
+      "escalateHint": "If a deadline passes, it goes to the CEO, who then sees this case too.",
+      "escalatedHint": "It missed a deadline and the CEO can see it now.",
+      "closeTitle": "Close the case",
+      "outcome": "Outcome",
+      "tellReporter": "What to tell the reporter",
+      "tellNamed": "They get a notification and see this on their case.",
+      "tellAnonymous": "They see this when they next open the case with their code.",
+      "close": "Close case",
+      "keepOpen": "Keep it open",
+      "closeConfirm": "Close {ref}?",
+      "closeConfirmBody": "The reporter sees the outcome and your note. Nobody can reply after this.",
+      "closedToast": "Case closed."
+    },
+    "report": {
+      "title": "Concerns · report",
+      "subtitle": "Counts only: no names, no details. Any group of 1 or 2 shows as \"fewer than 3\", so nobody can be picked out.",
+      "year": "Year",
+      "received": "Received",
+      "anonymous": "{count} of them anonymous",
+      "ackInTime": "Acknowledged in time",
+      "ackDays": "{days} days on average",
+      "closeDays": "Time to close",
+      "days": "{days} days",
+      "closeDaysHarassment": "harassment: {days} days",
+      "escalated": "Went to the CEO",
+      "escalatedHint": "missed a deadline",
+      "byQuarter": "By kind, each quarter",
+      "few": "fewer than 3",
+      "atLeast": "{count}+",
+      "fewHint": "A kind with 1 or 2 in a quarter still draws a short bar so trends stay visible; its number reads \"fewer than 3\" and the total shows as at least.",
+      "outcomes": "How they ended",
+      "stillOpen": "Still open"
     }
   }
 }

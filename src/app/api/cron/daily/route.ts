@@ -8,6 +8,7 @@ import { runExitLetterReminders, runExitLetters } from '@/server/jobs/exit-lette
 import { sendDueAnnouncements } from '@/server/announcements/send-due';
 import { sendDueEvents } from '@/server/events/send-due';
 import { runBookingRelease } from '@/server/booking/release';
+import { runConcernsJob } from '@/server/concerns/run-job';
 import { runKnowledgeReviews } from '@/server/knowledge/reviews';
 import { runSurveys } from '@/server/surveys/run-job';
 import { runNotificationEmails, runNotificationsPurge } from '@/server/jobs/notifications';
@@ -36,6 +37,7 @@ const JOBS = {
   surveys: () => runSurveys(),
   knowledgeReviews: () => runKnowledgeReviews(),
   bookingRelease: () => runBookingRelease(),
+  concerns: () => runConcernsJob(),
   // Last: whatever the jobs above queued.
   notificationEmails: () => runNotificationEmails(),
   notificationsPurge: () => runNotificationsPurge(),

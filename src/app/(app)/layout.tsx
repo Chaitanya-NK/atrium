@@ -4,6 +4,7 @@ import { UserCard } from '@/features/auth';
 import { NotificationBell } from '@/features/notifications';
 import { GlobalSearch } from '@/features/search';
 import { getSession } from '@/server/auth/get-session';
+import { concernsWaitingCount } from '@/server/concerns/waiting-count';
 import { isWelcomeOnly } from '@/server/onboarding/welcome-only';
 import { leavingState } from '@/server/exits/leaving';
 import { policiesDueCount } from '@/server/policies/due-count';
@@ -19,9 +20,10 @@ async function Shell({ children }: { children: ReactNode }) {
   if (!session) redirect(ROUTES.login);
   // Until their start date, a joiner has only the welcome page.
   if (await isWelcomeOnly(session.userId)) redirect(ROUTES.welcome);
-  const [policies, surveys, leaving, preferences] = await Promise.all([
+  const [policies, surveys, concernsManage, leaving, preferences] = await Promise.all([
     policiesDueCount(session.userId),
     surveysWaitingCount(session.userId),
+    concernsWaitingCount(session.userId),
     leavingState(session.userId),
     preferencesFor(session.userId),
   ]);
@@ -30,7 +32,7 @@ async function Shell({ children }: { children: ReactNode }) {
       <div className="flex min-h-dvh">
         <AppSidebar
           roles={session.roles}
-          badges={{ policies, surveys, leaving: leaving.todo }}
+          badges={{ policies, surveys, concernsManage, leaving: leaving.todo }}
           flags={{ leaving: leaving.leaving }}
           headerAction={<NotificationBell />}
           search={<GlobalSearch roles={session.roles} flags={{ leaving: leaving.leaving }} />}

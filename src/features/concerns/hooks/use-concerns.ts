@@ -1,10 +1,14 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { uploadToStorage } from '@/shared/lib/direct-upload';
 import { concernsApi } from '../api/concerns.api';
-import { concernKeys, type ConcernFileType } from '../constants/concerns.constants';
-import type { CaseRef, ReportInput } from '../schemas/concerns.schema';
+import {
+  concernKeys,
+  type ConcernFileType,
+  type ConcernOutcome,
+} from '../constants/concerns.constants';
+import type { CaseRef, ReportInput, UpdateCaseInput } from '../schemas/concerns.schema';
 
 export const useMyConcerns = () =>
   useQuery({ queryKey: concernKeys.mine(), queryFn: concernsApi.mine });
@@ -95,6 +99,64 @@ export function useReplyCase(ref: CaseRef) {
 export async function openEvidence(ref: CaseRef, fileId: string): Promise<boolean> {
   const result = await concernsApi.fileUrl({ ref, fileId });
   if (!result.ok || !result.data.found) return false;
+  window.open(result.data.url, '_blank', 'noopener');
+  return true;
+}
+
+// ---- Handlers ----
+
+export const useInbox = (tab: string) =>
+  useQuery({
+    queryKey: concernKeys.inbox(tab),
+    queryFn: () => concernsApi.inbox(tab),
+    placeholderData: keepPreviousData,
+  });
+
+export const useHandlerCase = (id: string) =>
+  useQuery({ queryKey: concernKeys.handlerCase(id), queryFn: () => concernsApi.handlerCase(id) });
+
+export const useConcernStats = (year: number) =>
+  useQuery({
+    queryKey: concernKeys.stats(year),
+    queryFn: () => concernsApi.stats(year),
+    placeholderData: keepPreviousData,
+  });
+
+function useRefreshHandling() {
+  const queryClient = useQueryClient();
+  return () => {
+    void queryClient.invalidateQueries({ queryKey: concernKeys.all });
+    void queryClient.invalidateQueries({ queryKey: ['notifications'] });
+  };
+}
+
+export function useUpdateCase() {
+  const refresh = useRefreshHandling();
+  return useMutation({
+    mutationFn: (i: UpdateCaseInput) => concernsApi.update(i),
+    onSuccess: refresh,
+  });
+}
+
+export function useHandlerReply() {
+  const refresh = useRefreshHandling();
+  return useMutation({
+    mutationFn: (i: { id: string; body: string; internal: boolean }) => concernsApi.handlerReply(i),
+    onSuccess: refresh,
+  });
+}
+
+export function useCloseCase() {
+  const refresh = useRefreshHandling();
+  return useMutation({
+    mutationFn: (i: { id: string; outcome: ConcernOutcome; note: string }) => concernsApi.close(i),
+    onSuccess: refresh,
+  });
+}
+
+export async function openHandlerFile(fileId: string): Promise<boolean> {
+  const result = await concernsApi.handlerFileUrl({ fileId });
+  if (!result.ok) return false;
   window.open(result.data.url, '_blank', 'noopener');
   return true;
 }
