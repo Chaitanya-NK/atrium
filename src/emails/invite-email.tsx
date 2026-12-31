@@ -98,7 +98,7 @@ InviteEmail.PreviewProps = {
   team: 'Design · Bengaluru',
   managerName: 'Kavya Menon',
   startDate: 'Tue, 5 Jan 2027',
-  inviteUrl: 'http://localhost:3000/accept-invite?token=Qm9vdHN0cmFwLWludml0ZS10b2tlbi1leGFtcGxl',
+  inviteUrl: 'http://localhost:3000/accept-invite?token=example-invite-token',
   expiresInDays: 7,
   expiresAt: '22 Dec 2026, 7:30 pm IST',
 } satisfies InviteEmailProps;

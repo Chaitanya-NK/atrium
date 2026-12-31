@@ -1,0 +1,6 @@
+# Findings that aren't secrets. gitleaks skips these exact commit:file:rule:line entries.
+# The email previews (react-email PreviewProps) carried made-up example tokens: base64 of
+# "Bootstrap-invite-token-example" and "Bootstrap-reset-token-example".
+b2d898e127a4e2a712720e5e14002b3975d4aae3:src/emails/invite-email.tsx:generic-api-key:101
+0614a9033c45e0cb939b1db4b348d81f4560fce1:src/emails/invite-email.tsx:generic-api-key:101
+23638867d13fdd9f3f3a023c05b13e4fb9734c55:src/emails/password-reset-email.tsx:generic-api-key:83

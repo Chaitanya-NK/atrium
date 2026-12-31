@@ -80,7 +80,7 @@ export default function PasswordResetEmail({
 PasswordResetEmail.PreviewProps = {
   name: 'Arjun',
   email: 'arjun.rao@lumen.example',
-  resetUrl: 'http://localhost:3000/reset-password?token=Qm9vdHN0cmFwLXJlc2V0LXRva2VuLWV4YW1wbGU',
+  resetUrl: 'http://localhost:3000/reset-password?token=example-reset-token',
   expiresInMinutes: 30,
   expiresAt: '15 Dec 2026, 4:59 pm IST',
   requestedAt: '15 Dec 2026, 4:29 pm IST',
