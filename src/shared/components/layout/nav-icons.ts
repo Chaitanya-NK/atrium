@@ -59,6 +59,7 @@ export const NAV_ICONS: Record<NavKey, IconComponent> = {
   allocation: GaugeIcon,
   moments: SparkleIcon,
   announcements: MegaphoneIcon,
+  events: CalendarStarIcon,
   policies: BookCheckIcon,
   attendance: ClockIcon,
   leaves: CalendarIcon,

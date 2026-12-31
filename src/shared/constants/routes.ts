@@ -13,6 +13,7 @@ export const ROUTES = {
   people: '/people',
   moments: '/moments',
   announcements: '/announcements',
+  events: '/events',
   /** One announcement, open in the reading panel. */
   announcement: (id: string) => `/announcements?id=${id}`,
   newAnnouncement: '/announcements/new',

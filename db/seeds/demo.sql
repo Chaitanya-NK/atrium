@@ -11,6 +11,7 @@ on conflict (email) do nothing;
 
 delete from notifications;
 delete from announcements;
+delete from events;
 
 -- 1. Clear previous demo rows. Children before parents: leave rows point at employees,
 --    employees point at users, and department heads point at employees.
@@ -1303,6 +1304,69 @@ begin
   from announcement_reads r join employees e on e.id = r.employee_id
   where r.announcement_id = v_id and r.confirmed_at is not null
     and n.ref = 'announcement:' || v_id || ':' || e.user_id;
+end;
+$$;
+
+-- 30c. Events: a lunch in Bengaluru with places left, an online critique, a cricket match
+-- that's full with people waiting, and last week's all-hands.
+do $$
+declare
+  v_hr  uuid := (select id from employees where emp_code = 'LUM005');
+  v_ceo uuid := (select id from employees where emp_code = 'LUM001');
+  v_blr uuid := (select id from locations where name = 'Bengaluru');
+  v_hyd uuid := (select id from locations where name = 'Hyderabad');
+  v_des uuid := (select id from departments where name = 'Design');
+  v_eng uuid := (select id from departments where name = 'Engineering');
+  v_day date := att_local_today();
+  v_id  uuid;
+  v_at  timestamptz;
+begin
+  insert into events (title, about, starts_at, ends_at, reply_by, mode, location_id, venue, capacity,
+                      audience_all, created_by, sent_at)
+  values ('New year lunch',
+          'Lunch for everyone in Bengaluru, with a short look back at the year from Meera. Vegetarian and vegan options; tell us about allergies in the note.',
+          ((v_day + 10)::timestamp + time '13:00') at time zone 'Asia/Kolkata',
+          ((v_day + 10)::timestamp + time '15:00') at time zone 'Asia/Kolkata',
+          v_day + 7, 'in_person', v_blr, '4th floor terrace', 40, false, v_hr, now() - interval '1 day')
+  returning id into v_id;
+  insert into event_audience values (v_id, 'location', v_blr);
+  insert into event_rsvps (event_id, employee_id, answer, going_since)
+  select v_id, e.id, case when row_number() over (order by e.emp_code) % 4 = 0 then 'maybe' else 'going' end::event_answer,
+         now() - interval '20 hours' + (row_number() over (order by e.emp_code)) * interval '1 minute'
+  from employees e where e.location_id = v_blr and e.status in ('active', 'notice_period');
+  update event_rsvps set going_since = null where answer <> 'going';
+
+  insert into events (title, about, starts_at, ends_at, mode, meeting_url, audience_all, created_by, sent_at)
+  values ('Design critique: Nova onboarding', 'Kavya walks through the new onboarding screens for Nova. Bring opinions.',
+          ((v_day + 14)::timestamp + time '16:00') at time zone 'Asia/Kolkata',
+          ((v_day + 14)::timestamp + time '17:00') at time zone 'Asia/Kolkata',
+          'online', 'https://meet.google.com/abc-defg-hij', false, v_hr, now() - interval '2 hours')
+  returning id into v_id;
+  insert into event_audience values (v_id, 'department', v_des), (v_id, 'department', v_eng);
+
+  insert into events (title, about, starts_at, ends_at, mode, location_id, venue, capacity,
+                      audience_all, created_by, sent_at)
+  values ('Cricket: Hyderabad vs Bengaluru',
+          'Two teams of 11. Breakfast after the match. When it''s full, say Going to join the waitlist.',
+          ((v_day + 25)::timestamp + time '07:00') at time zone 'Asia/Kolkata',
+          ((v_day + 25)::timestamp + time '11:00') at time zone 'Asia/Kolkata',
+          'in_person', v_hyd, 'Gachibowli stadium', 6, true, v_hr, now() - interval '3 days')
+  returning id into v_id;
+  insert into event_rsvps (event_id, employee_id, answer, going_since)
+  select v_id, e.id, 'going', now() - interval '3 days' + (row_number() over (order by e.emp_code)) * interval '5 minutes'
+  from employees e
+  where e.status in ('active', 'notice_period') and e.emp_code not in ('LUM014', 'LUM005')
+  order by e.emp_code limit 8;
+
+  v_at := ((v_day - 11)::timestamp + time '17:00') at time zone 'Asia/Kolkata';
+  insert into events (title, about, starts_at, ends_at, mode, location_id, venue, meeting_url,
+                      audience_all, created_by, sent_at)
+  values ('Q4 all-hands', 'The quarter in review, and plans for Q1.', v_at, v_at + interval '1 hour',
+          'both', v_hyd, 'Town hall', 'https://meet.google.com/xyz-abcd-efg', true, v_ceo, v_at - interval '7 days')
+  returning id into v_id;
+  insert into event_rsvps (event_id, employee_id, answer, going_since)
+  select v_id, e.id, 'going', v_at - interval '6 days'
+  from employees e where e.status in ('active', 'notice_period') and e.emp_code <= 'LUM030';
 end;
 $$;
 

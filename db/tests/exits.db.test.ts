@@ -156,23 +156,28 @@ describe('personal email', () => {
 describe('the daily job', () => {
   it('sends approved letters from the last day on, files them once, and reminds HR once a day', async () => {
     const result = await inRollback(owner, async (tx) => {
-      const dueBefore = await tx`select letter_id from job_exit_letters_due('2027-01-03')`;
+      // The seed puts Varun's last day a few days from today: work from that, not a fixed date.
+      const [days] = await tx<{ before: string; last: string; earlier: string }[]>`
+        select (last_working_day - 1)::text as before, last_working_day::text as last,
+               (last_working_day - 2)::text as earlier
+        from employees where id = ${varun}`;
+      const { before, last, earlier } = days!;
+      const dueBefore = await tx`select letter_id from job_exit_letters_due(${before})`;
       const due = await tx<{ letter_id: string; personal_email: string; heading: string }[]>`
-        select letter_id, personal_email, heading from job_exit_letters_due('2027-01-04')`;
+        select letter_id, personal_email, heading from job_exit_letters_due(${last})`;
       const id = due[0]!.letter_id;
       await tx`select job_exit_letter_sent(${id}, ${'letters/t-' + id + '.pdf'}, 'relieving.pdf', 2000)`;
       await tx`select job_exit_letter_sent(${id}, ${'letters/t2-' + id + '.pdf'}, 'relieving.pdf', 2000)`;
       const docs = await tx<{ category: string; title: string }[]>`
         select category, title from employee_documents where employee_id = ${varun} and category = 'letters'`;
-      const after = await tx`select letter_id from job_exit_letters_due('2027-01-04')`;
+      const after = await tx`select letter_id from job_exit_letters_due(${last})`;
       const changeSent = await ruleOf(
         tx,
-        (sp) =>
-          sp`select exit_letter_approve(${hrUser}, ${varun}, 'relieving', false, '2027-01-04')`,
+        (sp) => sp`select exit_letter_approve(${hrUser}, ${varun}, 'relieving', false, ${last})`,
       );
       const first = await tx<{ name: string; missing: number }[]>`
-        select name, missing from job_exit_letter_reminders('2027-01-02')`;
-      const again = await tx`select * from job_exit_letter_reminders('2027-01-02')`;
+        select name, missing from job_exit_letter_reminders(${earlier})`;
+      const again = await tx`select * from job_exit_letter_reminders(${earlier})`;
       return {
         dueBefore: dueBefore.length,
         due,

@@ -7,8 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslations } from 'next-intl';
 import {
   Button,
-  Chip,
-  ChipGroup,
   DatePicker,
   DateTimePicker,
   EmptyState,
@@ -24,27 +22,16 @@ import { MailIcon, MegaphoneIcon } from '@kineticui/icons';
 import { usePreferences } from '@/shared/components/preferences/user-preferences';
 import { ROUTES } from '@/shared/constants/routes';
 import { fromDateOnly, toDateOnly } from '@/shared/utils/date.utils';
-import {
-  AUDIENCE_KINDS,
-  BODY_MAX,
-  TITLE_MAX,
-  type AudienceKind,
-} from '../constants/announcements.constants';
-import {
-  useAnnouncements,
-  useAudienceOptions,
-  useReach,
-  useSaveAnnouncement,
-} from '../hooks/use-announcements';
+import { BODY_MAX, TITLE_MAX } from '../constants/announcements.constants';
+import { useAnnouncements, useReach, useSaveAnnouncement } from '../hooks/use-announcements';
 import {
   createAnnouncementFormSchema,
   type Announcement,
   type AnnouncementFormValues,
 } from '../schemas/announcements.schema';
 import { encodeGroups, firstLine } from '../utils/announcements.utils';
+import { AudiencePicker, type AudienceGroup } from '../components/audience-picker';
 
-const EVERYONE = 'everyone';
-const GROUPS = 'groups';
 const NOW = 'now';
 const LATER = 'later';
 
@@ -84,7 +71,6 @@ function AnnouncementForm({ existing }: { existing: Announcement | null }) {
   const tf = useTranslations('announcements.form');
   const router = useRouter();
   const { clock24h } = usePreferences().preferences;
-  const options = useAudienceOptions(true);
   const save = useSaveAnnouncement();
   const sent = !!existing && !existing.draft && !existing.scheduled;
 
@@ -132,10 +118,6 @@ function AnnouncementForm({ existing }: { existing: Announcement | null }) {
     router.push(ROUTES.announcement(result.data.id));
   };
 
-  const byKind = (kind: AudienceKind) =>
-    (options.data?.options ?? []).filter((o) => o.kind === kind);
-  const picked = new Set((v.audience ?? []).map((g) => `${g.kind}:${g.id}`));
-
   return (
     <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-7 py-6">
       <header>
@@ -155,57 +137,13 @@ function AnnouncementForm({ existing }: { existing: Announcement | null }) {
             </FormField>
             <FormField name="audience" label={tf('audience')}>
               {(field) => (
-                <div className="flex flex-col gap-3">
-                  {sent ? (
-                    <span className="text-muted text-sm">
-                      {v.audienceAll ? tf('everyone') : tf('chooseGroups')}
-                    </span>
-                  ) : (
-                    <SegmentedControl
-                      aria-label={tf('audience')}
-                      defaultValue={EVERYONE}
-                      value={v.audienceAll ? EVERYONE : GROUPS}
-                      onValueChange={(next) =>
-                        form.setValue('audienceAll', next === EVERYONE, { shouldDirty: true })
-                      }
-                      options={[
-                        { value: EVERYONE, label: tf('everyone') },
-                        { value: GROUPS, label: tf('chooseGroups') },
-                      ]}
-                      className="self-start whitespace-nowrap"
-                    />
-                  )}
-                  {!v.audienceAll
-                    ? AUDIENCE_KINDS.map((kind) => (
-                        <div key={kind} className="flex flex-col gap-1.5">
-                          <span className="text-subtle text-xs">{tf(`kinds.${kind}`)}</span>
-                          <ChipGroup
-                            aria-label={tf(`kinds.${kind}`)}
-                            value={[...picked].filter((p) => p.startsWith(`${kind}:`))}
-                            onValueChange={(values) => {
-                              const current = (field.value ??
-                                []) as AnnouncementFormValues['audience'];
-                              const others = current.filter((g) => g.kind !== kind);
-                              field.onChange([
-                                ...others,
-                                ...values.map((x) => ({ kind, id: x.split(':')[1] ?? '' })),
-                              ]);
-                            }}
-                            className="flex-wrap"
-                          >
-                            {byKind(kind).map((o) => (
-                              <Chip key={o.id} value={`${kind}:${o.id}`} size="sm" disabled={sent}>
-                                {o.name} · {o.people}
-                              </Chip>
-                            ))}
-                          </ChipGroup>
-                        </div>
-                      ))
-                    : null}
-                  <span className="text-subtle text-xs">
-                    {tf('reach', { count: reach.data?.people ?? 0 })}
-                  </span>
-                </div>
+                <AudiencePicker
+                  all={v.audienceAll ?? true}
+                  onAllChange={(next) => form.setValue('audienceAll', next, { shouldDirty: true })}
+                  value={(field.value ?? []) as AudienceGroup[]}
+                  onChange={field.onChange}
+                  locked={sent}
+                />
               )}
             </FormField>
             <div className="grid gap-4 sm:grid-cols-2">

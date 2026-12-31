@@ -6,7 +6,9 @@ import NotificationEmail from '@/emails/notification-email';
 import { callFn, execFn } from '@/server/db/call';
 import { sendEmail } from '@/server/email/send-email';
 import { ROUTES } from '@/shared/constants/routes';
+import { buildIcs } from '@/shared/utils/ics';
 import { firstName } from '@/shared/utils/string.utils';
+import type { EmailAttachment } from '@/server/email/email.types';
 import type { NotificationKindName } from './kinds';
 
 const BATCH = 50;
@@ -45,6 +47,44 @@ const ClaimRow = z.object({
   link: z.string().nullable(),
 });
 
+const EVENT_LINK = /^\/events\?id=([0-9a-f-]{36})$/;
+
+const IcsRowSchema = z.object({
+  id: z.uuid(),
+  title: z.string(),
+  about: z.string(),
+  starts_at: z.date(),
+  ends_at: z.date(),
+  place: z.string().nullable(),
+  meeting_url: z.string().nullable(),
+  organiser: z.string(),
+  cancelled: z.boolean(),
+  updated_at: z.date(),
+});
+
+/** An email about an event carries its calendar file (an update or a cancellation too). */
+async function eventAttachment(link: string | null, email: string): Promise<EmailAttachment[]> {
+  const id = link?.match(EVENT_LINK)?.[1];
+  if (!id) return [];
+  const [row] = await callFn('job_event_ics', [id, email], IcsRowSchema);
+  if (!row) return [];
+  const ics = buildIcs({
+    uid: `${row.id}@atrium`,
+    title: row.title,
+    description: `${row.about}\n\n${env.ATRIUM_APP_URL}/events?id=${row.id}`.trim(),
+    start: row.starts_at,
+    end: row.ends_at,
+    location: row.place,
+    url: null,
+    organiser: row.organiser,
+    cancelled: row.cancelled,
+    updated: row.updated_at,
+  });
+  return [
+    { fileName: 'event.ics', contentType: 'text/calendar', content: new TextEncoder().encode(ics) },
+  ];
+}
+
 /**
  * Sends the notification emails waiting in the database: called right after a change, and by
  * the daily job for anything left. Each is claimed before it's sent, so two runs never send one
@@ -56,8 +96,11 @@ export async function flushNotificationEmails(): Promise<number> {
     const rows = await callFn('job_notification_emails_claim', [BATCH], ClaimRow);
     for (const row of rows) {
       try {
+        const attachments =
+          row.kind === 'company' ? await eventAttachment(row.link, row.email) : [];
         await sendEmail({
           to: row.email,
+          attachments,
           subject: `${row.lead}${row.bold}${row.rest}`.slice(0, 140),
           body: (
             <NotificationEmail
