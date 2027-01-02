@@ -9,7 +9,9 @@ in `Jenkinsfile` and `scripts/ci.sh`; with Docker running you can run any of it 
 
 Pushing to `main` doesn't deploy: Vercel's deploy-on-commit is off (`vercel.json`). To deploy, open
 **Atrium → Production** in Jenkins, **Build with Parameters**, and pick patch, minor or major. It
-checks `main`, waits for you to press **Deploy**, then:
+checks `main` and rehearses its migrations on a throwaway copy of the production database
+(**Atrium → Rehearse migrations**, `scripts/rehearse.sh`: a Neon branch, migrated twice, then
+deleted). If they fail there, it stops. Otherwise it waits for you to press **Deploy**, then:
 
 1. **Migrate**: `scripts/release.sh migrate` on the production database.
 2. **Deploy**: builds the version on Vercel and makes it live (`scripts/release.sh deploy`).

@@ -105,6 +105,9 @@ describe('booking a desk', () => {
       await tx`delete from bookings where space_id = ${d6}`;
       await tx`delete from bookings where employee_id = (select id from employees where user_id = ${hrUser})
                and day between ${first}::date and ${third}::date`;
+      // The demo seed may have booked Arjun somewhere that day: one desk per person.
+      await tx`delete from bookings where employee_id = (select id from employees where user_id = ${arjunUser})
+               and day = ${second}::date`;
       await book(tx, arjunUser, d6, second);
       const [{ result: series } = { result: { booked: [], skipped: [] } }] = await book(
         tx,
